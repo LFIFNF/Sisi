@@ -1,0 +1,2 @@
+09-29 11:14:37.707  9108  9124 I TestRunner: started: hidingPurgingAndRestoringOnlyChangeDisplayData(app.sishi.data.V031DataTest)
+09-29 11:14:37.891  9108  9124 I TestRunner: finished: hidingPurgingAndRestoringOnlyChangeDisplayData(app.sishi.data.V031DataTest)

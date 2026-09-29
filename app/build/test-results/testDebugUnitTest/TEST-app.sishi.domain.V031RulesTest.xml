@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.sishi.domain.V031RulesTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-09-29T19:44:34.591Z" hostname="DESKTOP-GQ9JSTA" time="0.068">
+  <properties/>
+  <testcase name="actualLegacyZipDecodesWithSumAndDefaultSettings" classname="app.sishi.domain.V031RulesTest" time="0.021"/>
+  <testcase name="thresholdIsStrictlyMoreThanTen" classname="app.sishi.domain.V031RulesTest" time="0.003"/>
+  <testcase name="thresholdDoesNotRemoveDateHistoryOrOldRowsFromQualifiedGroup" classname="app.sishi.domain.V031RulesTest" time="0.009"/>
+  <testcase name="thresholdIncludesDay99ButExcludes100FutureAndBlank" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
+  <testcase name="foldingDefaultsAndSavedExpansionAreIndependentOfExport" classname="app.sishi.domain.V031RulesTest" time="0.015"/>
+  <testcase name="slotsAndDaysStaySeparateAndSpendUsesEffectiveBalance" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="maximumCountsTiesOnceAndDoesNotRewriteScores" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
+  <testcase name="missingSourceCountsAsLooseButRealProjectDoesNot" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
+  <testcase name="capturedMemberStaysHiddenAfterRenameAndSourceDeletion" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="newBackupRoundTripKeepsEmptySlotRulesAndPurgedMarkers" classname="app.sishi.domain.V031RulesTest" time="0.013"/>
+  <testcase name="newBackupRejectsMissingPolicyWhileLegacyGetsSum" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="hiddenParentAndPurgedRulesSuppressBothViewsWithoutChangingScores" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="projectCompletionDateExportIsNoLongerAnAllowedEntryPoint" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="maxHandlesNegativeZeroAndUnscored" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
+  <testcase name="dividerOnlyAppearsWhenBothSectionsHaveContents" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <testcase name="treeUsesIdentityAndIncludesUncompletedAncestors" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

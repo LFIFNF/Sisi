@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.13.0" type="conditional_incidents">
+
+    <incident
+        id="ExactAlarm"
+        severity="error"
+        message="`USE_EXACT_ALARM` can only be used when targeting API level 33 or higher">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*manifest*0}"
+            line="7"
+            column="36"
+            startOffset="393"
+            endLine="7"
+            endColumn="70"
+            endOffset="427"/>
+        <map>
+            <condition targetLT="33"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="31-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="5"
+            column="5"
+            startOffset="181"
+            endLine="5"
+            endColumn="32"
+            endOffset="208"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="31-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="31-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="6"
+            column="5"
+            startOffset="213"
+            endLine="6"
+            endColumn="33"
+            endOffset="241"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="31-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="31-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="7"
+            column="5"
+            startOffset="246"
+            endLine="7"
+            endColumn="35"
+            endOffset="276"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="31-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="31-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="8"
+            column="5"
+            startOffset="281"
+            endLine="8"
+            endColumn="36"
+            endOffset="312"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="31-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="28-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="11"
+            column="5"
+            startOffset="403"
+            endLine="11"
+            endColumn="67"
+            endOffset="465"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `widgetFeatures` is only used in API level 28 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="28-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="31-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/xml/today_widget_info.xml"
+            line="13"
+            column="5"
+            startOffset="511"
+            endLine="13"
+            endColumn="57"
+            endOffset="563"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `previewLayout` is only used in API level 31 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="31-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 27">
+        <fix-replace
+            description="Delete tools:targetApi"
+            replacement=""
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/themes.xml"
+                startOffset="490"
+                endOffset="510"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/themes.xml"
+            line="8"
+            column="55"
+            startOffset="490"
+            endLine="8"
+            endColumn="75"
+            endOffset="510"/>
+        <map>
+            <condition minGE="27-∞"/>
+        </map>
+    </incident>
+
+</incidents>

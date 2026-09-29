@@ -1,0 +1,36 @@
+{
+    "logs": [
+        {
+            "outputFile": "app.sishi.app-mergeDebugResources-68:/values-v23/values-v23.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\da022c0e4462015be3da36d0b267da77\\workspace\\transformed\\work-runtime-2.10.1\\res\\values-v23\\values-v23.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,121",
+                        "endColumns": "65,62",
+                        "endOffsets": "116,179"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\7881735a173237c4a143ce33c72cc8fb\\workspace\\transformed\\glance-appwidget-1.1.1\\res\\values-v23\\values-v23.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "55",
+                        "endOffsets": "106"
+                    },
+                    "to": {
+                        "startLines": "4",
+                        "startColumns": "4",
+                        "startOffsets": "184",
+                        "endColumns": "55",
+                        "endOffsets": "235"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,80 @@
+package app.sishi.domain
+
+import app.sishi.data.backup.*
+import app.sishi.data.db.*
+import app.sishi.data.session.DataSnapshot
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+class BackupTest {
+    private fun fixture(today: LocalDate = LocalDate.of(2026,9,29)) = TestDataService.fixture(
+        File("src/main/assets/v0.3-fixture.json").readText(), today, ModeSettings())
+    private fun withFile(block: (File) -> Unit) { val file=File.createTempFile("sishi-test", ".zip"); try { block(file) } finally { file.delete() } }
+    @Test fun fixtureCountsAndScoresMatchSpecification() {
+        val s=fixture(); val groups=groupRecords(s.arrangements)
+        assertEquals(4,s.nodes.size); assertEquals(15,s.arrangements.size)
+        assertEquals(12,s.arrangements.count { it.record.isNotBlank() }); assertEquals(6,groups.size)
+        val reading=groups.first { it.name == "阅读" }; assertEquals(7,reading.months.sumOf { it.entries.size }); assertEquals(4,reading.months.size)
+        assertEquals(12,balance(s.arrangements,s.spends))
+    }
+    @Test fun fixtureDatesWorkAcrossYearAndLeapBoundaries() {
+        listOf(LocalDate.of(2026,1,1),LocalDate.of(2024,2,29),LocalDate.of(2026,12,31)).forEach { today ->
+            val s=fixture(today); assertEquals(today.plusDays(3).toString(), s.arrangements.first { it.id=="test_arr_07" }.date)
+            assertEquals(4,groupRecords(s.arrangements).first { it.name=="阅读" }.months.size)
+        }
+    }
+    @Test fun fullBackupRoundTripPreservesEveryFieldAndMultilineBody() = withFile { file ->
+        val s=fixture().copy(revision=42,settings=ModeSettings(widgetFontPercent=125,autoBackupEnabled=true))
+        BackupCodec.encode(file,s,"test","manual","0.3",45)
+        val read=BackupCodec.decode(file)
+        assertEquals(s,read.data); assertEquals("test",read.manifest.getString("mode"))
+    }
+    @Test fun emptyDatabaseRoundTrip() = withFile { file ->
+        val s=DataSnapshot(emptyList(),emptyList(),emptyList(),emptyList(),ModeSettings(),0)
+        BackupCodec.encode(file,s,"normal","before_restore","0.3",45);assertEquals(s,BackupCodec.decode(file).data)
+    }
+    @Test fun missingArrangementSourceAllowedButMissingNodeParentRejected() {
+        val s=fixture(); BackupCodec.validate(s)
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.validate(s.copy(nodes=s.nodes.map { it.copy(parentId="missing") })) }
+    }
+    @Test fun duplicateIdsAndCyclesRejected() {
+        val s=fixture()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.validate(s.copy(arrangements=s.arrangements+s.arrangements.first())) }
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.validate(s.copy(nodes=s.nodes.map { it.copy(parentId=it.id) })) }
+    }
+    @Test fun invalidSettingsAndSlotRejected() {
+        val s=fixture()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.validate(s.copy(settings=ModeSettings(widgetFontPercent=200))) }
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.validate(s.copy(arrangements=listOf(s.arrangements.first().copy(slot="invalid")))) }
+    }
+    @Test fun corruptAndIncompleteZipRejected() = withFile { file ->
+        file.writeText("not a backup")
+        assertThrows(Exception::class.java) { BackupCodec.decode(file) }
+        ZipOutputStream(file.outputStream()).use { z -> z.putNextEntry(ZipEntry("../payload.json"));z.write("{}".toByteArray()) }
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+    }
+    @Test fun wrongChecksumAndFutureVersionRejected() = withFile { file ->
+        BackupCodec.encode(file,fixture(),"test","manual","0.3",45)
+        val backup=BackupCodec.decode(file)
+        val payload=BackupCodec.payload(backup.data).toString().toByteArray()
+        fun write() { ZipOutputStream(file.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("manifest.json"));z.write(backup.manifest.toString().toByteArray());z.closeEntry()
+            z.putNextEntry(ZipEntry("payload.json"));z.write(payload);z.closeEntry()
+        } }
+        backup.manifest.put("payloadSha256","bad");write()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+        backup.manifest.put("payloadSha256",BackupCodec.hash(payload)).put("formatVersion",2);write()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+    }
+    @Test fun strictFieldTypesRejectCoercionAndOverflow() {
+        val p=BackupCodec.payload(fixture())
+        p.getJSONArray("arrangements").getJSONObject(0).put("score", "3")
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.parse(p) }
+        p.getJSONArray("arrangements").getJSONObject(0).put("score", Long.MAX_VALUE)
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.parse(p) }
+    }
+}

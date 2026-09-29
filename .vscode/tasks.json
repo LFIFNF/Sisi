@@ -1,0 +1,34 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Android: Start emulator",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/android-dev.ps1", "-Action", "Start"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Android: Build and run app",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/android-dev.ps1", "-Action", "Run"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Android: List devices",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/android-dev.ps1", "-Action", "Devices"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Android: Stop emulator",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/android-dev.ps1", "-Action", "Stop"],
+            "problemMatcher": []
+        }
+    ]
+}

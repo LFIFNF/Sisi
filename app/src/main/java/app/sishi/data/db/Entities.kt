@@ -1,0 +1,78 @@
+package app.sishi.data.db
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
+
+/** 项目树节点，对应 Web `node` 表。 */
+@Entity(tableName = "node")
+data class NodeEntity(
+    @PrimaryKey val id: String,          // n_…
+    val parentId: String?,               // 主题为 null
+    val name: String,                    // 非空
+    val collapsed: Int,                  // 0/1，仅 UI
+    val completedAt: String?,            // 逻辑日 YYYY-MM-DD，未完成 null
+    val createdAt: String,               // ISO-8601
+    val sortIndex: Int                   // 同级顺序
+)
+
+/** 某日某时段的安排。 */
+@Entity(tableName = "arrangement")
+data class ArrangementEntity(
+    @PrimaryKey val id: String,          // a_…
+    val date: String,                    // 逻辑日 YYYY-MM-DD
+    val slot: String,                    // morning/afternoon/evening/night
+    val title: String,                   // 展示名；挂项目时等于节点名
+    val nodeId: String?,                 // null = 临时安排；来源删除后保留 ID，展示使用 title 快照
+    val score: Int?,                     // 可空；正负都允许
+    val completedAt: String?,            // 完成日
+    val createdAt: String,               // ISO-8601
+    val isProgress: Int = 0,              // 0=普通/原始任务，1=已由「添加进度」生成或替换
+    @ColumnInfo(defaultValue = "''") val record: String = ""
+)
+
+
+/** 花掉的积分。 */
+@Entity(tableName = "spend")
+data class SpendEntity(
+    @PrimaryKey val id: String,          // s_…
+    val date: String,                    // 逻辑日
+    val amount: Int,                     // ≥ 1
+    val note: String,                    // 必填
+    val createdAt: String
+)
+
+/** 临时安排常用名。 */
+@Entity(tableName = "name_use")
+data class NameUseEntity(
+    @PrimaryKey val name: String,
+    val count: Int,
+    val lastUsedAt: String
+)
+
+@Entity(tableName = "mode_settings")
+data class ModeSettings(
+    @PrimaryKey val id: Int = 1,
+    val widgetFontPercent: Int = 100,
+    val widgetBaseSp: Int = 27,
+    val nightBelongsToPrevious: Boolean = true,
+    val autoBackupEnabled: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val recordScoringEnabled: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val singleSlotScoreLimitEnabled: Boolean = false
+)
+
+@Entity(tableName = "dataset_meta")
+data class DatasetMeta(@PrimaryKey val id: Int = 1, val revision: Long = 0, val settingsInitialized: Boolean = false)
+
+@Entity(tableName = "slot_score_policy", primaryKeys = ["date", "slot"])
+data class SlotScorePolicy(val date: String, val slot: String, val rule: String)
+
+@Entity(tableName = "history_suppression")
+data class HistorySuppression(@PrimaryKey val scopeKey: String, val scopeType: String, val scopeValue: String,
+    val state: String, val labelSnapshot: String, val hiddenAt: String, val updatedAt: String)
+
+@Entity(tableName = "history_suppression_member", primaryKeys = ["scopeKey", "memberType", "memberId"])
+data class HistorySuppressionMember(val scopeKey: String, val memberType: String, val memberId: String)
+
+@Entity(tableName = "history_expansion")
+data class HistoryExpansion(@PrimaryKey val rowKey: String, val expanded: Boolean, val updatedAt: String)

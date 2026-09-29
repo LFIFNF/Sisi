@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="app.sishi.data.V031DataTest" tests="15" failures="0" errors="0" skipped="0" time="8.591" timestamp="2026-09-29T11:15:56" hostname="localhost">
+  <properties>
+    <property name="device" value="Sishi_API_36_1(AVD) - 16" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="hidingPurgingAndRestoringOnlyChangeDisplayData" classname="app.sishi.data.V031DataTest" time="0.146" />
+  <testcase name="restoredMetadataAndPolicyRollBackTogether" classname="app.sishi.data.V031DataTest" time="0.055" />
+  <testcase name="scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic" classname="app.sishi.data.V031DataTest" time="0.055" />
+  <testcase name="firstScorePolicySurvivesSwitchesClearingAndMoves" classname="app.sishi.data.V031DataTest" time="0.161" />
+  <testcase name="migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum" classname="app.sishi.data.V031DataTest" time="0.131" />
+  <testcase name="capturedNewMemberSurvivesRenameAndSourceDeletion" classname="app.sishi.data.V031DataTest" time="0.107" />
+  <testcase name="cancelCompleteRetainsNodeAndSingleArrangementScopes" classname="app.sishi.data.V031DataTest" time="0.105" />
+  <testcase name="migratesTwoThroughFourWithoutDroppingRecords" classname="app.sishi.data.V031DataTest" time="0.079" />
+  <testcase name="migratesVersionTwoWithoutDroppingData" classname="app.sishi.data.V03DataTest" time="0.056" />
+  <testcase name="restoreFailureRollsBackDataAndSettingsTogether" classname="app.sishi.data.V03DataTest" time="0.002" />
+  <testcase name="switchRequiresBackupAndOldSessionCannotWrite" classname="app.sishi.data.V03DataTest" time="0.105" />
+  <testcase name="mutationRollsBackAndNoOpDoesNotIncreaseRevision" classname="app.sishi.data.V03DataTest" time="0.03" />
+  <testcase name="dateYearAndMonthFoldButEntriesRemainVisibleWithoutTheirOldExpansion" classname="app.sishi.ui.history.V032HistoryUiTest" time="3.448" />
+  <testcase name="largeFontKeepsProjectTimestampBelowSummaryAndCompletedEntryMenu" classname="app.sishi.ui.history.V032HistoryUiTest" time="1.581" />
+  <testcase name="projectRecordAndTimeAreOneVisibleNonExpandableItem" classname="app.sishi.ui.history.V032HistoryUiTest" time="1.647" />
+</testsuite>

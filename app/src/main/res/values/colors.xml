@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#EBE4D6</color>
+    <color name="paper">#F7F1E6</color>
+    <color name="fg">#1C1814</color>
+    <color name="muted">#7A7268</color>
+    <color name="faint">#B4AAA0</color>
+    <color name="line">#E4D9C8</color>
+    <color name="accent">#2C4A3C</color>
+    <color name="accent_fg">#F7F1E6</color>
+    <color name="spend">#8A3B32</color>
+    <color name="dark_orange">#B26A00</color>
+    <color name="widget_hl_bg">#423D36</color>
+    <color name="widget_hl_fg">#F0E2B0</color>
+    <color name="today_soft">#DFE8E2</color>
+    <color name="icon_bg">#F7F1E6</color>
+    <color name="icon_dot">#2C4A3C</color>
+</resources>

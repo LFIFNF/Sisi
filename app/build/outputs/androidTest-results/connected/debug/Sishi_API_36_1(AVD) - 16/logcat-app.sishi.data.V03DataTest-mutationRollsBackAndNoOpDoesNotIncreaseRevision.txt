@@ -1,0 +1,2 @@
+09-29 11:14:38.840  9108  9124 I TestRunner: started: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)
+09-29 11:14:38.872  9108  9124 I TestRunner: finished: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)

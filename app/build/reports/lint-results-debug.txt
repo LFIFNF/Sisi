@@ -1,0 +1,513 @@
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:85: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            if (System.currentTimeMillis() < last) prefs.edit().putString("auto-error-$mode", "系统时间早于最近备份，请检查时间或手动备份").commit()
+                                                                                                                       ~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:88: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                prefs.edit().putString("auto-error-$mode", "请选择自动备份目录").commit()
+                                                                        ~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:106: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            catch (e: SecurityException) { prefs.edit().putString("auto-error-$mode", "备份目录授权已失效，请重新选择目录").commit() }
+                                                                                                           ~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:107: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            catch (e: Exception) { prefs.edit().putString("auto-error-$mode", e.message ?: "自动备份失败").commit(); done = false }
+                                                                                                     ~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:121: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .putString("auto-error-$mode", if (keep.size > 30) "备份成功；旧文件清理待重试" else null).commit()
+                                                                                          ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayViewModel.kt:118: Error: Suspicious indentation: This is indented but is not continuing the previous expression (val captured = sheet...) [SuspiciousIndentation]
+            when (val s = captured) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+    E:\sisi\app\src\main\java\app\sishi\ui\today\TodayViewModel.kt:117: Previous statement here
+
+   Explanation for issues of type "SuspiciousIndentation":
+   This check looks for cases where the indentation suggests a grouping that
+   isn't actually there in the code. A common example of this would be
+   something like
+   if (column > width)
+       line++
+       column = 0
+   Here, the column = 0 line will be executed every single time, not just if
+   the condition is true.
+
+   Available options:
+
+   **always-run** (default is false):
+   Whether this check should be included while editing.
+
+   While you're editing, it's common to have a temporary situation where you have suspicious indentation scenarios -- e.g. you start typing an `if` statement on the line above something you want to make conditional, and you haven't indented it yet. It can be distracting and misleading to suddenly have both statements light up as errors. Therefore, lint will avoid including this check when running on the fly in the editor, unless it looks like the file has not been recently edited. With this option, you can turn it on in all cases.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="SuspiciousIndentation">
+           <option name="always-run" value="false" />
+       </issue>
+   </lint>
+   ```
+
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:6: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:7: Warning: Attribute maxResizeWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:maxResizeWidth="294dp"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:8: Warning: Attribute maxResizeHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:maxResizeHeight="320dp"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:11: Warning: Attribute widgetFeatures is only used in API level 28 and higher (current min is 26) [UnusedAttribute]
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\xml\today_widget_info.xml:13: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:previewLayout="@layout/widget_today_preview"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+E:\sisi\gradle\libs.versions.toml:2: Warning: A newer version of com.android.application than 8.13.0 is available: 9.4.1. (There is also a newer version of 8.13.𝑥 available, if upgrading to 9.4.1 is difficult: 8.13.2) [AndroidGradlePluginVersion]
+agp = "8.13.0"
+      ~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+E:\sisi\app\build.gradle.kts:55: Warning: A newer version of androidx.work:work-runtime-ktx than 2.10.1 is available: 2.12.0 [GradleDependency]
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\build.gradle.kts:56: Warning: A newer version of androidx.room:room-testing than 2.7.0 is available: 2.8.5 [GradleDependency]
+    androidTestImplementation("androidx.room:room-testing:2.7.0")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\gradle\libs.versions.toml:5: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1 [GradleDependency]
+coreKtx = "1.15.0"
+          ~~~~~~~~
+E:\sisi\gradle\libs.versions.toml:6: Warning: A newer version of androidx.lifecycle:lifecycle-process than 2.9.0 is available: 2.11.0 [GradleDependency]
+lifecycle = "2.9.0"
+            ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:6: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.0 is available: 2.11.0 [GradleDependency]
+lifecycle = "2.9.0"
+            ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:6: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.9.0 is available: 2.11.0 [GradleDependency]
+lifecycle = "2.9.0"
+            ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:6: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.0 is available: 2.11.0 [GradleDependency]
+lifecycle = "2.9.0"
+            ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:7: Warning: A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0 [GradleDependency]
+activityCompose = "1.9.3"
+                  ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:8: Warning: A newer version of androidx.compose:compose-bom than 2025.05.00 is available: 2026.09.00 [GradleDependency]
+composeBom = "2025.05.00"
+             ~~~~~~~~~~~~
+E:\sisi\gradle\libs.versions.toml:9: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.5 is available: 2.10.2 [GradleDependency]
+navigationCompose = "2.8.5"
+                    ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:10: Warning: A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5 [GradleDependency]
+room = "2.7.0"
+       ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:10: Warning: A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5 [GradleDependency]
+room = "2.7.0"
+       ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:10: Warning: A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5 [GradleDependency]
+room = "2.7.0"
+       ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:12: Warning: A newer version of androidx.glance:glance-appwidget than 1.1.1 is available: 1.2.0 [GradleDependency]
+glance = "1.1.1"
+         ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:12: Warning: A newer version of androidx.glance:glance-material3 than 1.1.1 is available: 1.2.0 [GradleDependency]
+glance = "1.1.1"
+         ~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+E:\sisi\app\build.gradle.kts:57: Warning: A newer version of org.json:json than 20240303 is available: 20260814 [NewerVersionAvailable]
+    testImplementation("org.json:json:20240303")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.20 [NewerVersionAvailable]
+kotlin = "2.2.0"
+         ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.20 [NewerVersionAvailable]
+kotlin = "2.2.0"
+         ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.9.0 is available: 1.11.0 [NewerVersionAvailable]
+coroutines = "1.9.0"
+             ~~~~~~~
+E:\sisi\gradle\libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.9.0 is available: 1.11.0 [NewerVersionAvailable]
+coroutines = "1.9.0"
+             ~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:364: Warning: Composable functions that return Unit should start with an uppercase letter [ComposableNaming from androidx.compose.runtime]
+private fun divider() {
+            ~~~~~~~
+
+   Explanation for issues of type "ComposableNaming":
+   @Composable functions without a return type should use similar naming to
+   classes, starting with an uppercase letter and ending with a noun.
+   @Composable functions with a return type should be treated as normal Kotlin
+   functions, starting with a lowercase letter.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:253: Error: Reading Configuration using LocalContext.current.resources.configuration [LocalContextConfigurationRead from androidx.compose.ui]
+    val slotLabelWidth = (slotSp * LocalContext.current.resources.configuration.fontScale).dp
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LocalContextConfigurationRead":
+   Changes to the Configuration object will not cause LocalContext reads to be
+   invalidated, so you may end up with stale values when the Configuration
+   changes. Instead, use LocalConfiguration.current to retrieve the
+   Configuration - this will recompose callers when the Configuration object
+   changes.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+E:\sisi\app\src\main\java\app\sishi\ui\sheet\ArrangementSheet.kt:177: Error: StateFlow.value should not be called within composition [StateFlowValueCalledInComposition from androidx.compose.runtime]
+            val formRepository = remember(session.state.value) { session.repository() }
+                                                        ~~~~~
+
+   Explanation for issues of type "StateFlowValueCalledInComposition":
+   Calling StateFlow.value within composition will not observe changes to the
+   StateFlow, so changes might not be reflected within the composition.
+   Instead you should use stateFlow.collectAsState() to observe changes to the
+   StateFlow, and recompose when it changes.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+E:\sisi\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+E:\sisi\app\src\main\java\app\sishi\ui\history\HistoryViewModel.kt:27: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var segment by mutableStateOf(0)
+                   ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:90: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var dragY by remember { mutableStateOf(0f) }
+                            ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:91: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var dragOffset by remember { mutableStateOf(0f) }
+                                 ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:157: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
+                                ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:615: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var year by remember { mutableStateOf(selected.year) }
+                           ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:688: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var titleClicks by remember { mutableStateOf(0) }
+                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+E:\sisi\app\src\main\res\values\colors.xml:7: Warning: The resource R.color.faint appears to be unused [UnusedResources]
+    <color name="faint">#B4AAA0</color>
+           ~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:10: Warning: The resource R.color.accent_fg appears to be unused [UnusedResources]
+    <color name="accent_fg">#F7F1E6</color>
+           ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:11: Warning: The resource R.color.spend appears to be unused [UnusedResources]
+    <color name="spend">#8A3B32</color>
+           ~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:12: Warning: The resource R.color.dark_orange appears to be unused [UnusedResources]
+    <color name="dark_orange">#B26A00</color>
+           ~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:15: Warning: The resource R.color.today_soft appears to be unused [UnusedResources]
+    <color name="today_soft">#DFE8E2</color>
+           ~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:16: Warning: The resource R.color.icon_bg appears to be unused [UnusedResources]
+    <color name="icon_bg">#F7F1E6</color>
+           ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\colors.xml:17: Warning: The resource R.color.icon_dot appears to be unused [UnusedResources]
+    <color name="icon_dot">#2C4A3C</color>
+           ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher_round.xml:2: Warning: The application adaptive roundIcon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+
+   Explanation for issues of type "IconDuplicates":
+   If an icon is repeated under different names, you can consolidate and just
+   use one of the icons and delete the others to make your application
+   smaller. However, duplicated icons usually are not intentional and can
+   sometimes point to icons that were accidentally overwritten or accidentally
+   not updated.
+
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:88: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putString("auto-error-$mode", "请选择自动备份目录").commit()
+                ~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:101: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                    check(prefs.edit().putLong("auto-time-$mode", System.currentTimeMillis()).putLong("auto-revision-$mode", snapshot.revision)
+                          ~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:106: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            catch (e: SecurityException) { prefs.edit().putString("auto-error-$mode", "备份目录授权已失效，请重新选择目录").commit() }
+                                           ~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:107: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            catch (e: Exception) { prefs.edit().putString("auto-error-$mode", e.message ?: "自动备份失败").commit(); done = false }
+                                   ~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:117: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            if (i < index.length()-30 && runCatching { DocumentsContract.deleteDocument(resolver, Uri.parse(uri)) }.getOrDefault(false)) continue
+                                                                                                  ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:120: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putString("auto-files-$mode", JSONArray(keep).toString())
+        ~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\settings\DataControls.kt:77: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                check(session.device.edit().putString("auto-dir-${token.mode}", uri.toString()).commit())
+                      ~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\data\SettingsStore.kt:45: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    fun setDeveloperEnabled(context: Context, enabled: Boolean) { session(context).device.edit().putBoolean("developer_enabled", enabled).apply() }
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+E:\sisi\app\build.gradle.kts:55: Warning: Use version catalog instead [UseTomlInstead]
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\build.gradle.kts:56: Warning: Use version catalog instead [UseTomlInstead]
+    androidTestImplementation("androidx.room:room-testing:2.7.0")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\build.gradle.kts:57: Warning: Use version catalog instead [UseTomlInstead]
+    testImplementation("org.json:json:20240303")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseTomlInstead":
+   If your project is using a libs.versions.toml file, you should place all
+   Gradle dependencies in the TOML file. This lint check looks for version
+   declarations outside of the TOML file and suggests moving them (and in the
+   IDE, provides a quickfix to performing the operation automatically).
+
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:37: Warning: Hardcoded string "↻", should use @string resource [HardcodedText]
+            android:text="↻"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:67: Warning: Hardcoded string "早", should use @string resource [HardcodedText]
+            android:text="早"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:78: Warning: Hardcoded string "英语 +4", should use @string resource [HardcodedText]
+            android:text="英语 +4"
+            ~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:106: Warning: Hardcoded string "午", should use @string resource [HardcodedText]
+            android:text="午"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:116: Warning: Hardcoded string "设计 +6", should use @string resource [HardcodedText]
+            android:text="设计 +6"
+            ~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:143: Warning: Hardcoded string "晚", should use @string resource [HardcodedText]
+            android:text="晚"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:153: Warning: Hardcoded string "吃饭", should use @string resource [HardcodedText]
+            android:text="吃饭"
+            ~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:180: Warning: Hardcoded string "夜", should use @string resource [HardcodedText]
+            android:text="夜"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:190: Warning: Hardcoded string "睡觉", should use @string resource [HardcodedText]
+            android:text="睡觉"
+            ~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+3 errors, 78 warnings, 6 hints

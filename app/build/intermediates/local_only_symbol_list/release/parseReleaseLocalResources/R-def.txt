@@ -1,0 +1,34 @@
+R_DEF: Internal format may change without notice
+local
+color accent
+color accent_fg
+color bg
+color dark_orange
+color faint
+color fg
+color ic_launcher_background
+color icon_bg
+color icon_dot
+color line
+color muted
+color paper
+color spend
+color today_soft
+color widget_hl_bg
+color widget_hl_fg
+drawable ic_launcher_foreground
+drawable widget_bg
+drawable widget_slot_highlight
+layout widget_today_loading
+layout widget_today_preview
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+string widget_description
+string widget_loading
+string widget_preview_date
+string widget_preview_score
+style Theme.Sishi
+xml backup_rules
+xml data_extraction_rules
+xml today_widget_info

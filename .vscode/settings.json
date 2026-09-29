@@ -1,0 +1,8 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "terminal.integrated.env.windows": {
+        "ANDROID_HOME": "C:\\Users\\sspgf\\AppData\\Local\\Android\\Sdk",
+        "ANDROID_AVD_HOME": "${workspaceFolder}\\.android-local\\avd",
+        "PATH": "C:\\Users\\sspgf\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\sspgf\\AppData\\Local\\Android\\Sdk\\emulator;${env:PATH}"
+    }
+}

@@ -1,0 +1,4 @@
+09-29 11:14:38.739  9108  9124 I TestRunner: started: switchRequiresBackupAndOldSessionCannotWrite(app.sishi.data.V03DataTest)
+09-29 11:14:38.796  9108  9139 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+09-29 11:14:38.820  9108  9139 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+09-29 11:14:38.836  9108  9124 I TestRunner: finished: switchRequiresBackupAndOldSessionCannotWrite(app.sishi.data.V03DataTest)

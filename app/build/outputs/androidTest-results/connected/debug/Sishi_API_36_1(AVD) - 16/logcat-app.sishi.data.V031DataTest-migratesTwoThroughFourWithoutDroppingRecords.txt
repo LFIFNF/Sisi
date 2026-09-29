@@ -1,0 +1,2 @@
+09-29 11:14:38.562  9108  9124 I TestRunner: started: migratesTwoThroughFourWithoutDroppingRecords(app.sishi.data.V031DataTest)
+09-29 11:14:38.635  9108  9124 I TestRunner: finished: migratesTwoThroughFourWithoutDroppingRecords(app.sishi.data.V031DataTest)

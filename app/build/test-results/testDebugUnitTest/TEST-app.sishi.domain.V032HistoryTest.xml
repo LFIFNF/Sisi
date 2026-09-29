@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.sishi.domain.V032HistoryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-29T19:44:34.661Z" hostname="DESKTOP-GQ9JSTA" time="0.006">
+  <properties/>
+  <testcase name="projectArrangementIsOneLeafEvenWithLegacyFoldedState" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="completionOnlyRowsKeepGroupingDateAndNodesDoNotInventSlots" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="monthWithOneArrangementStillExportsWithoutLeakingOtherMonthsOrGroups" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
+  <testcase name="newCurrentMonthAndYearExpandAfterClockChangesWithoutSavedChoice" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="oldMonthChoiceWinsButOldDayAndEntryChoicesDoNotHideRecords" classname="app.sishi.domain.V032HistoryTest" time="0.0"/>
+  <testcase name="dateOrderingUsesDateThenSlotThenCreationThenIdentity" classname="app.sishi.domain.V032HistoryTest" time="0.0"/>
+  <testcase name="dateViewHasOnlyYearAndMonthGroupsWithCurrentDefaults" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

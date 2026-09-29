@@ -1,0 +1,2 @@
+09-29 11:14:38.202  9108  9124 I TestRunner: started: migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum(app.sishi.data.V031DataTest)
+09-29 11:14:38.356  9108  9124 I TestRunner: finished: migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum(app.sishi.data.V031DataTest)

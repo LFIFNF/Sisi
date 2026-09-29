@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">四时</string>
+    <string name="widget_description">查看今天早午晚夜的安排</string>
+    <string name="widget_loading">四时</string>
+    <string name="widget_preview_date">18日</string>
+    <string name="widget_preview_score">+10</string>
+</resources>

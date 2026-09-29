@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.sishi.data.WidgetFontTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-29T19:44:34.351Z" hostname="DESKTOP-GQ9JSTA" time="0.018">
+  <properties/>
+  <testcase name="upgrade preserves supported settings and maps removed defaults" classname="app.sishi.data.WidgetFontTest" time="0.014"/>
+  <testcase name="unsupported percentage is rejected" classname="app.sishi.data.WidgetFontTest" time="0.0"/>
+  <testcase name="default baseline is 27sp with original text proportions" classname="app.sishi.data.WidgetFontTest" time="0.002"/>
+  <testcase name="out of range baseline is rejected" classname="app.sishi.data.WidgetFontTest" time="0.0"/>
+  <testcase name="custom baseline scales every percentage and text role" classname="app.sishi.data.WidgetFontTest" time="0.0"/>
+  <testcase name="removed 200 percent is rejected" classname="app.sishi.data.WidgetFontTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

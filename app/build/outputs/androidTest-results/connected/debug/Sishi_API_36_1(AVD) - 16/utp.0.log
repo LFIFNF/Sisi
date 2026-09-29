@@ -1,0 +1,54 @@
+信息: Constructing runner from config.
+信息: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "app.sishi"
+    test_package: "app.sishi.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/app.sishi/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+信息: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "E:\\sisi\\app\\build\\outputs\\apk\\debug\\app-debug.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "E:\\sisi\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+instrumentation_target_package_id: "app.sishi"
+
+信息: No installables found in test fixture. Nothing to install.
+信息: Installing [E:\sisi\app\build\outputs\apk\debug\app-debug.apk] on device emulator-5580.
+信息: Installing [E:\sisi\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk] on device emulator-5580.
+信息: Start logcat streaming.
+信息: Running Android Instrumentation driver.
+信息: Copying files from device to host: /sdcard/Android/media/app.sishi/additional_test_output to E:\sisi\app\build\outputs\connected_android_test_additional_output\debugAndroidTest\connected\Sishi_API_36_1(AVD) - 16
+信息: Stop logcat streaming.
+信息: Uninstalling app.sishi for device emulator-5580.
+信息: Uninstalling app.sishi.test for device emulator-5580.
+信息: Execute app.sishi.data.V031DataTest.hidingPurgingAndRestoringOnlyChangeDisplayData: PASSED
+信息: Execute app.sishi.data.V031DataTest.restoredMetadataAndPolicyRollBackTogether: PASSED
+信息: Execute app.sishi.data.V031DataTest.scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic: PASSED
+信息: Execute app.sishi.data.V031DataTest.firstScorePolicySurvivesSwitchesClearingAndMoves: PASSED
+信息: Execute app.sishi.data.V031DataTest.migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum: PASSED
+信息: Execute app.sishi.data.V031DataTest.capturedNewMemberSurvivesRenameAndSourceDeletion: PASSED
+信息: Execute app.sishi.data.V031DataTest.cancelCompleteRetainsNodeAndSingleArrangementScopes: PASSED
+信息: Execute app.sishi.data.V031DataTest.migratesTwoThroughFourWithoutDroppingRecords: PASSED
+信息: Execute app.sishi.data.V03DataTest.migratesVersionTwoWithoutDroppingData: PASSED
+信息: Execute app.sishi.data.V03DataTest.restoreFailureRollsBackDataAndSettingsTogether: PASSED
+信息: Execute app.sishi.data.V03DataTest.switchRequiresBackupAndOldSessionCannotWrite: PASSED
+信息: Execute app.sishi.data.V03DataTest.mutationRollsBackAndNoOpDoesNotIncreaseRevision: PASSED
+信息: Execute app.sishi.ui.history.V032HistoryUiTest.dateYearAndMonthFoldButEntriesRemainVisibleWithoutTheirOldExpansion: PASSED
+信息: Execute app.sishi.ui.history.V032HistoryUiTest.largeFontKeepsProjectTimestampBelowSummaryAndCompletedEntryMenu: PASSED
+信息: Execute app.sishi.ui.history.V032HistoryUiTest.projectRecordAndTimeAreOneVisibleNonExpandableItem: PASSED

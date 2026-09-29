@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.sishi.domain.RulesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-09-20T14:38:04.922Z" hostname="DESKTOP-GQ9JSTA" time="0.023">
+  <properties/>
+  <testcase name="completeFromDay 挂项目的走 completeNode" classname="app.sishi.domain.RulesTest" time="0.011"/>
+  <testcase name="topNameUses 排序 count DESC lastUsedAt DESC 且限 10 条" classname="app.sishi.domain.RulesTest" time="0.002"/>
+  <testcase name="deleteNode 删除中间节点时 子孙全部删除 不提升" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="completeNode 整棵进历史 未来安排删除 过去得分保留" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="balance 得分减支出" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="cancelNodeComplete 该节点及其安排全部去掉完成标记" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="deleteNode 彻底删除 自己与全部子孙及全部安排" classname="app.sishi.domain.RulesTest" time="0.001"/>
+  <testcase name="completeNode 已完成节点不重复打标" classname="app.sishi.domain.RulesTest" time="0.001"/>
+  <testcase name="validateSpend 金额备注与余额" classname="app.sishi.domain.RulesTest" time="0.006"/>
+  <testcase name="completeFromDay 临时安排只打标不碰项目树" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="cancelArrangementComplete 只去掉这一条" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="rememberName 已有则 count+1 没有则插入" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <testcase name="dayScore 只算当天" classname="app.sishi.domain.RulesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

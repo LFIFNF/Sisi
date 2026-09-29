@@ -1,0 +1,407 @@
+package app.sishi.ui.sheet
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.sishi.data.db.ArrangementEntity
+import app.sishi.data.db.NameUseEntity
+import app.sishi.data.db.NodeEntity
+import app.sishi.domain.Slot
+import app.sishi.domain.dayLabelSelected
+import app.sishi.domain.label
+import app.sishi.domain.topNameUses
+import app.sishi.ui.theme.Accent
+import app.sishi.ui.theme.DarkOrange
+import app.sishi.ui.theme.Faint
+import app.sishi.ui.theme.Spend
+import java.time.LocalDate
+
+/**
+ * 添加 / 编辑安排 Sheet。
+ * - 编辑态：禁止「从项目里选」，用被点中那条填表（禁止沿用上一次表单）。
+ * - 挂项目的安排：标题跟节点（只读）；临时安排可编辑标题。
+ * - 常用词：横排自动换行；「常用」右侧 + 手动添加当前标题（不再自动记常用词）。
+ * - 关闭即保存：下滑 / 点外部关闭 = 保存当前表单；底部「关闭且不保存」才放弃。
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun ArrangementSheet(
+    initial: ArrangementEntity?,       // null = 新增
+    initialDate: LocalDate,            // 新增 = 点击的日期；编辑 = 该安排的日期
+    nodes: List<NodeEntity>,           // 进行中的节点（从项目里选）
+    nameUses: List<NameUseEntity>,     // 常用（仅新临时展示）
+    defaultSlot: Slot,
+    onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) -> Unit,
+    onRememberName: (String) -> Unit,
+    onForgetName: (String) -> Unit,
+    onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
+    onDismiss: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val session = (context.applicationContext as app.sishi.SishiApp).container.session
+    val settings by session.settings.collectAsState()
+    val isEdit = initial != null
+    var date by remember { mutableStateOf(initialDate) }
+    var record by remember(initial?.id) { mutableStateOf(initial?.record ?: "") }
+    var title by remember { mutableStateOf(initial?.title ?: "") }
+    var slot by remember { mutableStateOf(initial?.let { Slot.fromStorage(it.slot) } ?: defaultSlot) }
+    var scoreText by remember { mutableStateOf(initial?.score?.toString() ?: "") }
+    var nodeId by remember { mutableStateOf(initial?.nodeId) }
+    val scoreEnabled = !settings.recordScoringEnabled || record.isNotBlank()
+    androidx.compose.runtime.LaunchedEffect(scoreEnabled) {
+        if (!scoreEnabled) scoreText = initial?.score?.toString() ?: ""
+    }
+
+    val titleLocked = (nodeId != null)
+    val trimmed = title.trim()
+    val canSave = trimmed.isNotEmpty()
+
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<String?>(null) }
+    fun saveAndClose() {
+        if (saving) return
+        if (!canSave) { onDismiss(); return }
+        saving = true
+        scope.launch {
+            try { onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record); onDismiss() }
+            catch (e: Exception) { saveError = e.message ?: "保存失败，请重试" }
+            finally { saving = false }
+        }
+    }
+
+    ModalBottomSheet(onDismissRequest = { saveAndClose() }) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight(0.85f)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp)
+        ) {
+            Text(
+                text = if (isEdit) "编辑安排" else "添加安排",
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge
+            )
+            saveError?.let { Text(it) }
+            if (saving) Text("正在保存…")
+            Spacer8()
+
+            if (titleLocked) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = {},
+                    label = { Text("名称（跟项目）") },
+                    readOnly = true,
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("名称") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+            }
+
+            if (isEdit) {
+            OutlinedTextField(
+                value = record, onValueChange = { record = it },
+                placeholder = { Text("添加记录...") }, minLines = 2,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer8()
+            // 分数：1–6 可再点取消（无自由输入框）
+            Text(
+                text = "分数",
+                style = MaterialTheme.typography.labelMedium
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                listOf(1, 2, 3, 4, 5, 6).forEach { s ->
+                    FilterChip(
+                        enabled = scoreEnabled,
+                        selected = scoreText == s.toString(),
+                        onClick = {
+                            scoreText = if (scoreText == s.toString()) "" else s.toString()
+                        },
+                        label = { Text("+$s") }
+                    )
+                }
+            }
+            if (!scoreEnabled) Text("添加记录后可评分；已有分数保留")
+            if (!scoreEnabled || (scoreText.toIntOrNull()?.let { it !in 1..6 } == true))
+                Text("当前分数：${scoreText.ifBlank { "未评分" }}", style = MaterialTheme.typography.labelSmall)
+            val formRepository = remember(session.state.value) { session.repository() }
+            val snapshot by formRepository.historyData.collectAsState(initial = null)
+            val rule = snapshot?.policies?.firstOrNull { it.date == date.toString() && it.slot == slot.storage }?.rule
+            Text(if (rule != null) "此时段：${if (rule == "MAX") "最高分计分" else "相加计分"}（已锁定）"
+                else "首次评分将采用：${if (settings.singleSlotScoreLimitEnabled) "最高分计分" else "相加计分"}", style = MaterialTheme.typography.labelSmall)
+            }
+
+            Spacer8()
+
+            if (!titleLocked) {
+                // 常用输入历史：横排自动换行；「常用」右侧 + 手动添加当前标题（仅新增临时）
+                if (!isEdit) {
+                    val top = topNameUses(nameUses)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "常用",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = { onRememberName(trimmed) },
+                            enabled = trimmed.isNotEmpty()
+                        ) {
+                            Icon(
+                                Icons.Outlined.Add,
+                                contentDescription = "添加常用词",
+                                tint = Accent
+                            )
+                        }
+                    }
+                    if (top.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            top.forEach { n ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { title = n.name }) { Text(n.name) }
+                                    TextButton(onClick = { onForgetName(n.name) }) {
+                                        Text(
+                                            text = "×",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Faint
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            
+            }
+
+            Spacer8()
+
+            // 从项目里选：仅新增（紧跟在「常用」下方）
+            if (!isEdit) {
+                Text(
+                    text = "选择项目",
+                    style = androidx.compose.material3.MaterialTheme.typography.labelMedium
+                )
+                ProjectTreeList(
+                    nodes = nodes,
+                    onPick = { node ->
+                        nodeId = node.id
+                        title = node.name
+                    }
+                )
+            }
+
+            Spacer8()
+
+            // 日期：5 个可选日期（选中日居中，±2），与项目栏「排进日程」一致
+            Text(
+                text = "日期",
+                style = androidx.compose.material3.MaterialTheme.typography.labelMedium
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                (-2..2).map { date.plusDays(it.toLong()) }.forEach { d ->
+                    FilterChip(
+                        selected = date == d,
+                        onClick = { date = d },
+                        label = { Text(dayLabelSelected(d)) }
+                    )
+                }
+            }
+
+            Spacer8()
+
+            // 时段四键
+            Text(
+                text = "时段",
+                style = androidx.compose.material3.MaterialTheme.typography.labelMedium
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                Slot.entries.forEach { s ->
+                    FilterChip(
+                        selected = slot == s,
+                        onClick = { slot = s },
+                        label = { Text(s.label) }
+                    )
+                }
+            }
+
+            Spacer8()
+
+            // 「关闭且不保存」（暗橙）+ 编辑态「删除」（暗红），并排
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { onDismiss() },
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkOrange),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("关闭且不保存")
+                }
+                if (isEdit) {
+                    Button(
+                        onClick = { onDelete?.invoke() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Spend),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("移除安排")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 项目选择列表（缩进展示层级）。 */
+@Composable
+fun ProjectTreeList(
+    nodes: List<NodeEntity>,
+    onPick: (NodeEntity) -> Unit
+) {
+    val depth = remember(nodes) { nodeDepth(nodes) }
+    val expandedSaver = listSaver<Set<String>, String>(
+            save = { it.toList() },
+            restore = { it.toSet() }
+    )
+    val expandedState = rememberSaveable(stateSaver = expandedSaver) {
+        mutableStateOf<Set<String>>(
+            nodes.filter { parent ->
+                parent.parentId == null && nodes.any { it.parentId == parent.id }
+            }.map { it.id }.toSet()
+        )
+    }
+    Column {
+        nodes.filter { it.parentId == null }.forEach { root ->
+            ProjectTreeRow(
+                nodes = nodes,
+                node = root,
+                depth = depth,
+                expanded = expandedState.value,
+                onToggle = { id ->
+                    expandedState.value = if (id in expandedState.value) expandedState.value - id else expandedState.value + id
+                },
+                onPick = onPick
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProjectTreeRow(
+    nodes: List<NodeEntity>,
+    node: NodeEntity,
+    depth: Map<String, Int>,
+    expanded: Set<String>,
+    onToggle: (String) -> Unit,
+    onPick: (NodeEntity) -> Unit
+) {
+    val children = nodes.filter { it.parentId == node.id }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ((depth[node.id] ?: 0) * 20).dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (children.isNotEmpty()) {
+            IconButton(onClick = { onToggle(node.id) }) {
+                Icon(
+                    imageVector = if (node.id in expanded) {
+                        Icons.Outlined.KeyboardArrowDown
+                    } else {
+                        Icons.Outlined.KeyboardArrowRight
+                    },
+                    contentDescription = if (node.id in expanded) "折叠" else "展开"
+                )
+            }
+        } else {
+            Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+                Text("-")
+            }
+        }
+        TextButton(
+            onClick = { onPick(node) },
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(node.name, modifier = Modifier.fillMaxWidth())
+        }
+    }
+    if (node.id in expanded) {
+        children.forEach { child ->
+            ProjectTreeRow(nodes, child, depth, expanded, onToggle, onPick)
+        }
+    }
+}
+
+private fun nodeDepth(nodes: List<NodeEntity>): Map<String, Int> {
+    val result = mutableMapOf<String, Int>()
+    fun walk(id: String?, d: Int) {
+        nodes.filter { it.parentId == id }.forEach { n ->
+            result[n.id] = d
+            walk(n.id, d + 1)
+        }
+    }
+    walk(null, 0)
+    return result
+}
+
+@Composable
+private fun Spacer8() = androidx.compose.foundation.layout.Spacer(
+    modifier = Modifier.padding(vertical = 4.dp)
+)
