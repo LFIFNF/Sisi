@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 
 class ProjectsViewModel(
     private val repository: SishiRepository,
@@ -49,18 +50,9 @@ class ProjectsViewModel(
 
     // ---------- 长按菜单 ----------
 
-    /** 快速编辑模式：点击=编辑，长按=拖动移动。 */
-    var quickEdit by mutableStateOf(false)
-        private set
-
-    fun toggleQuickEdit() {
-        quickEdit = !quickEdit
-    }
-
-    /** 快速编辑松手落点：BEFORE=插到前，INTO=作为子级，AFTER=插到后。 */
+    /** 拖拽落点：BEFORE=上约 1/6 插入前，INTO=中约 4/6 挂到该父级下，AFTER=下约 1/6 插入后。 */
     enum class QuickDrop { BEFORE, INTO, AFTER }
 
-    /** 快速编辑：把 targetId 拖到 dest 行的上/中/下 1/3。 */
     fun quickMove(targetId: String, destId: String, slot: QuickDrop) {
         if (targetId == destId) return
         viewModelScope.launch {
@@ -147,19 +139,27 @@ class ProjectsViewModel(
     /** 添加主题 / 子级 / 同级。添加同级、子级都必须用快照里的 parentId。成功弹「保存成功」+ 撤销。 */
     fun saveAddNode(parentId: String?, name: String, insertFirst: Boolean = false) {
         viewModelScope.launch {
-            val entity = createNode(parentId, name, insertFirst)
-            if (insertFirst) repository.addNodeAsFirstChild(entity) else repository.addNode(entity)
+            val undo = repository.addNodeUndoable(createNode(parentId, name, insertFirst), insertFirst)
             sheet = Sheet.Hidden
-            shellVm.emitSnackbar("保存成功") {
-                viewModelScope.launch { repository.deleteNode(entity.id) }
-            }
+            notifyUndo("保存成功", undo)
         }
     }
 
-    fun saveAddNodeAndContinue(parentId: String?, name: String, insertFirst: Boolean = false) {
-        viewModelScope.launch {
-            val entity = createNode(parentId, name, insertFirst)
-            if (insertFirst) repository.addNodeAsFirstChild(entity) else repository.addNode(entity)
+    suspend fun saveAddNodeAndContinue(parentId: String?, name: String, insertFirst: Boolean = false): Boolean {
+        val undo = repository.addNodeUndoable(createNode(parentId, name, insertFirst), insertFirst)
+        notifyUndo("添加成功", undo)
+        return true
+    }
+
+    private fun notifyUndo(message: String, undo: app.sishi.domain.OperationUndo) {
+        shellVm.emitSnackbar(message) {
+            viewModelScope.launch {
+                try {
+                    shellVm.emitSnackbar(if (repository.undoOperation(undo)) "已撤销" else "数据已有后续修改，无法撤销本次操作")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    if (kotlinx.coroutines.currentCoroutineContext().isActive) shellVm.emitSnackbar(e.message ?: "撤销失败，请重试")
+                }
+            }
         }
     }
 
@@ -171,7 +171,7 @@ class ProjectsViewModel(
             id = uid("n_"),
             parentId = parentId,
             name = name,
-            collapsed = 0,
+            collapsed = 1,
             completedAt = null,
             createdAt = LocalDateTime.now().toString(),
             sortIndex = if (insertFirst) 0 else siblings
@@ -205,8 +205,9 @@ class ProjectsViewModel(
     /** 标记完成 = completeNode(id, selectedDate ?: logicalToday())。 */
     fun markComplete(nodeId: String) {
         viewModelScope.launch {
-            repository.completeNode(nodeId, shellVm.selectedDate.value.toString())
+            val undo = repository.completeNodeUndoable(nodeId, shellVm.selectedDate.value.toString())
             menuTarget = null
+            if (undo != null) notifyUndo("已标记完成", undo)
         }
     }
 

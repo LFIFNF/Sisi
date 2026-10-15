@@ -82,7 +82,8 @@ fun ScheduleSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 8.dp)
             ) {
-                Slot.entries.forEach { s ->
+                // 与历史按日期一致：夜 → 晚 → 午 → 早
+                Slot.entries.asReversed().forEach { s ->
                     FilterChip(
                         selected = slot == s,
                         onClick = { slot = s },

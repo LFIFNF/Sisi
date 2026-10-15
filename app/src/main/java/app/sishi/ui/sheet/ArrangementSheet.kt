@@ -36,8 +36,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -78,6 +76,7 @@ fun ArrangementSheet(
     val context = androidx.compose.ui.platform.LocalContext.current
     val session = (context.applicationContext as app.sishi.SishiApp).container.session
     val settings by session.settings.collectAsState()
+    val sessionToken by session.state.collectAsState()
     val isEdit = initial != null
     var date by remember { mutableStateOf(initialDate) }
     var record by remember(initial?.id) { mutableStateOf(initial?.record ?: "") }
@@ -151,7 +150,7 @@ fun ArrangementSheet(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer8()
-            // 分数：1–6 可再点取消（无自由输入框）
+            // 分数：1–5 可再点取消（无自由输入框）
             Text(
                 text = "分数",
                 style = MaterialTheme.typography.labelMedium
@@ -160,7 +159,7 @@ fun ArrangementSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                listOf(1, 2, 3, 4, 5, 6).forEach { s ->
+                app.sishi.domain.selectablePositiveScores.forEach { s ->
                     FilterChip(
                         enabled = scoreEnabled,
                         selected = scoreText == s.toString(),
@@ -172,9 +171,12 @@ fun ArrangementSheet(
                 }
             }
             if (!scoreEnabled) Text("添加记录后可评分；已有分数保留")
-            if (!scoreEnabled || (scoreText.toIntOrNull()?.let { it !in 1..6 } == true))
-                Text("当前分数：${scoreText.ifBlank { "未评分" }}", style = MaterialTheme.typography.labelSmall)
-            val formRepository = remember(session.state.value) { session.repository() }
+            if (!scoreEnabled || (scoreText.toIntOrNull()?.let { it !in 1..5 } == true))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("当前分数：${scoreText.ifBlank { "未评分" }}${if (scoreText == "6") "（原有记录）" else ""}", style = MaterialTheme.typography.labelSmall)
+                    if (scoreEnabled && scoreText.isNotBlank()) TextButton(onClick = { scoreText = "" }) { Text("清除评分") }
+                }
+            val formRepository = remember(sessionToken) { session.repository(sessionToken) }
             val snapshot by formRepository.historyData.collectAsState(initial = null)
             val rule = snapshot?.policies?.firstOrNull { it.date == date.toString() && it.slot == slot.storage }?.rule
             Text(if (rule != null) "此时段：${if (rule == "MAX") "最高分计分" else "相加计分"}（已锁定）"
@@ -243,6 +245,12 @@ fun ArrangementSheet(
                     onPick = { node ->
                         nodeId = node.id
                         title = node.name
+                    },
+                    onToggleCollapsed = { node ->
+                        scope.launch {
+                            val repo = (context.applicationContext as app.sishi.SishiApp).container.repository
+                            repo.updateNode(node.copy(collapsed = if (node.collapsed == 1) 0 else 1))
+                        }
                     }
                 )
             }
@@ -309,34 +317,21 @@ fun ArrangementSheet(
     }
 }
 
-/** 项目选择列表（缩进展示层级）。 */
+/** 项目选择列表（缩进展示层级）。折叠状态复用节点 collapsed 字段持久化；默认不展开（collapsed=1）。 */
 @Composable
 fun ProjectTreeList(
     nodes: List<NodeEntity>,
-    onPick: (NodeEntity) -> Unit
+    onPick: (NodeEntity) -> Unit,
+    onToggleCollapsed: (NodeEntity) -> Unit
 ) {
     val depth = remember(nodes) { nodeDepth(nodes) }
-    val expandedSaver = listSaver<Set<String>, String>(
-            save = { it.toList() },
-            restore = { it.toSet() }
-    )
-    val expandedState = rememberSaveable(stateSaver = expandedSaver) {
-        mutableStateOf<Set<String>>(
-            nodes.filter { parent ->
-                parent.parentId == null && nodes.any { it.parentId == parent.id }
-            }.map { it.id }.toSet()
-        )
-    }
     Column {
         nodes.filter { it.parentId == null }.forEach { root ->
             ProjectTreeRow(
                 nodes = nodes,
                 node = root,
                 depth = depth,
-                expanded = expandedState.value,
-                onToggle = { id ->
-                    expandedState.value = if (id in expandedState.value) expandedState.value - id else expandedState.value + id
-                },
+                onToggle = onToggleCollapsed,
                 onPick = onPick
             )
         }
@@ -348,11 +343,11 @@ private fun ProjectTreeRow(
     nodes: List<NodeEntity>,
     node: NodeEntity,
     depth: Map<String, Int>,
-    expanded: Set<String>,
-    onToggle: (String) -> Unit,
+    onToggle: (NodeEntity) -> Unit,
     onPick: (NodeEntity) -> Unit
 ) {
     val children = nodes.filter { it.parentId == node.id }
+    val expanded = node.collapsed == 0
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -360,14 +355,14 @@ private fun ProjectTreeRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (children.isNotEmpty()) {
-            IconButton(onClick = { onToggle(node.id) }) {
+            IconButton(onClick = { onToggle(node) }) {
                 Icon(
-                    imageVector = if (node.id in expanded) {
+                    imageVector = if (expanded) {
                         Icons.Outlined.KeyboardArrowDown
                     } else {
                         Icons.Outlined.KeyboardArrowRight
                     },
-                    contentDescription = if (node.id in expanded) "折叠" else "展开"
+                    contentDescription = if (expanded) "折叠" else "展开"
                 )
             }
         } else {
@@ -382,9 +377,9 @@ private fun ProjectTreeRow(
             Text(node.name, modifier = Modifier.fillMaxWidth())
         }
     }
-    if (node.id in expanded) {
+    if (expanded) {
         children.forEach { child ->
-            ProjectTreeRow(nodes, child, depth, expanded, onToggle, onPick)
+            ProjectTreeRow(nodes, child, depth, onToggle, onPick)
         }
     }
 }

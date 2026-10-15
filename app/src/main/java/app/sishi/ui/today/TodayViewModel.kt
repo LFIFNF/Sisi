@@ -115,52 +115,52 @@ class TodayViewModel(
     suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) {
         val now = LocalDateTime.now().toString()
         val captured = sheetState
-            when (val s = captured) {
-                is SheetState.Add -> {
-                    val entity = ArrangementEntity(
-                        id = uid("a_"),
+        when (val s = captured) {
+            is SheetState.Add -> {
+                val entity = ArrangementEntity(
+                    id = uid("a_"),
+                    date = date.toString(),
+                    slot = slot.storage,
+                    title = title,
+                    nodeId = nodeId,
+                    score = null,
+                    record = "",
+                    completedAt = null,
+                    createdAt = now
+                )
+                repository.addArrangement(entity)
+                shellVm.emitSnackbar("保存成功") {
+                    viewModelScope.launch { repository.deleteArrangement(entity.id) }
+                }
+            }
+            is SheetState.Edit -> {
+                val original = s.arrangement
+                repository.editArrangement(
+                    original.copy(
                         date = date.toString(),
                         slot = slot.storage,
                         title = title,
                         nodeId = nodeId,
-                        score = null,
-                        record = "",
-                        completedAt = null,
-                        createdAt = now
-                    )
-                    repository.addArrangement(entity)
+                        score = score,
+                        record = record
+                    ), baseline = original
+                )
+                // 未做任何修改就关闭：不弹「保存成功」
+                val unchanged = original.date == date.toString() &&
+                    original.slot == slot.storage &&
+                    original.title == title &&
+                    original.nodeId == nodeId &&
+                    original.score == score && original.record == app.sishi.domain.normalizeRecord(record)
+                if (!unchanged) {
                     shellVm.emitSnackbar("保存成功") {
-                        viewModelScope.launch { repository.deleteArrangement(entity.id) }
+                        viewModelScope.launch { repository.updateArrangement(original) }
                     }
                 }
-                is SheetState.Edit -> {
-                    val original = s.arrangement
-                    repository.editArrangement(
-                        original.copy(
-                            date = date.toString(),
-                            slot = slot.storage,
-                            title = title,
-                            nodeId = nodeId,
-                            score = score,
-                            record = record
-                        ), baseline = original
-                    )
-                    // 未做任何修改就关闭：不弹「保存成功」
-                    val unchanged = original.date == date.toString() &&
-                        original.slot == slot.storage &&
-                        original.title == title &&
-                        original.nodeId == nodeId &&
-                        original.score == score && original.record == app.sishi.domain.normalizeRecord(record)
-                    if (!unchanged) {
-                        shellVm.emitSnackbar("保存成功") {
-                            viewModelScope.launch { repository.updateArrangement(original) }
-                        }
-                    }
-                }
-                SheetState.Hidden -> Unit
-                is SheetState.AddProgress -> Unit
             }
-            sheetState = SheetState.Hidden
+            SheetState.Hidden -> Unit
+            is SheetState.AddProgress -> Unit
+        }
+        sheetState = SheetState.Hidden
     }
 
     fun deleteArrangement(id: String) {
@@ -248,7 +248,7 @@ class TodayViewModel(
                     id = uid("n_"),
                     parentId = parentId,
                     name = trimmed,
-                    collapsed = 0,
+                    collapsed = 1,
                     completedAt = if (markCompleted) original.date else null,
                     createdAt = LocalDateTime.now().toString(),
                     sortIndex = siblingCount
@@ -271,6 +271,7 @@ class TodayViewModel(
                         check(currentNodes.firstOrNull { it.id == child.id } == child && currentNodes.none { it.parentId == child.id } &&
                             currentArrangements.firstOrNull { it.id == original.id } == savedArrangement &&
                             currentArrangements.none { it.nodeId == child.id && it.id != original.id }) { "节点已有后续修改，不能撤销新增" }
+                        repository.cancelNodeComplete(child.id)
                         repository.deleteNode(child.id)
                         repository.updateArrangement(original)
                     } }
