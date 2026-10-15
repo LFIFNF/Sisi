@@ -28,7 +28,11 @@ fun projectHistory(snapshot: DataSnapshot, today: LocalDate): HistoryProjection 
     val visible = s.arrangements.filter { it.id !in hiddenArrangements && !hiddenSource(it.sourcePath, it.nodeId) && (it.record.isNotBlank() || it.completedAt != null) }
     val events = s.completions.filter { e -> e.completedAt != null && e.id !in hiddenEvents && !hiddenSource(e.sourcePath, e.nodeId) &&
         s.arrangements.none { it.nodeId == e.nodeId && it.completedAt == e.date } }
-    val order = compareByDescending<ArrangementEntity> { it.date }.thenBy { Slot.fromStorage(it.slot).ordinal }.thenBy { it.createdAt }.thenBy { it.id }
+        val order = compareByDescending<ArrangementEntity> { it.date }.thenByDescending { Slot.fromStorage(it.slot).ordinal }.thenBy { it.createdAt }.thenBy { it.id }
+    val projectLeafOrder = compareByDescending<HistoryRow> { it.arrangement?.date ?: it.completion?.date.orEmpty() }
+        .thenByDescending { it.arrangement?.let { a -> Slot.fromStorage(a.slot).ordinal } ?: -1 }
+        .thenBy { it.arrangement?.createdAt ?: it.completion?.createdAt.orEmpty() }
+        .thenBy { it.arrangement?.id ?: it.completion?.id.orEmpty() }
     fun time(a: ArrangementEntity) = HistoryRow(historyKey("time", a.id), a.record.ifBlank { a.title }, "ARRANGEMENT", arrangement = a,
         timeLabel = "${LocalDate.parse(a.date).format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"))}${Slot.fromStorage(a.slot).label}")
     fun eventRow(e: NodeCompletionEntity, key: String) = HistoryRow(key, e.name, "NODE_ENTRY", completion = e,
@@ -60,7 +64,8 @@ fun projectHistory(snapshot: DataSnapshot, today: LocalDate): HistoryProjection 
         return HistoryRow(key, b.part.name, "PROJECT", node = live, completion = ownCompletion,
             hideType = "PROJECT", hideValue = b.part.id,
             children = b.children.values.sortedWith(compareBy<Branch> { byId[it.part.id]?.sortIndex ?: Int.MAX_VALUE }.thenBy { it.part.id }.thenBy { it.part.name }).map(::branchRow) +
-                b.rows.filter { ownCompletion == null || it.completion?.id != ownCompletion.id })
+                b.rows.filter { ownCompletion == null || it.completion?.id != ownCompletion.id }
+                    .sortedWith(projectLeafOrder))
     }
     val projects = roots.values.sortedWith(compareBy<Branch> { byId[it.part.id]?.sortIndex ?: Int.MAX_VALUE }.thenBy { it.part.id }.thenBy { it.part.name }).map(::branchRow)
     val qualified = qualifiedLooseNames(s.arrangements, s.nodes, today)

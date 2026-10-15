@@ -1,6 +1,7 @@
 package app.sishi.domain
 
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZonedDateTime
 
 fun toIsoDate(d: LocalDate): String = d.toString() // 已是 YYYY-MM-DD
@@ -64,3 +65,21 @@ fun weekdayCn(d: LocalDate): String = when (d.dayOfWeek.value) {
     6 -> "周六"
     else -> "周日"
 }
+
+/**
+ * 今日日期条月份框滞后规则：
+ * - 向更晚日期滑：该月 1 号完全贴左边才切到该月
+ * - 向更早日期滑：当前展示月 1 号已离开左边（左缘日期早于 1 号）才切回
+ */
+fun nextDisplayMonth(
+    current: YearMonth,
+    leftDate: LocalDate,
+    fullyLeft: Boolean,
+    towardFuture: Boolean,
+    towardPast: Boolean
+): YearMonth = when {
+    towardFuture && leftDate.dayOfMonth == 1 && fullyLeft -> YearMonth.from(leftDate)
+    towardPast && leftDate.isBefore(current.atDay(1)) -> YearMonth.from(leftDate)
+    else -> current
+}
+
