@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -27,24 +28,26 @@ fun HistoryScreen(container: AppContainer) {
     val state by vm.state.collectAsState()
     val context = LocalContext.current
     var confirmPurge by remember { mutableStateOf<String?>(null) }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
         val key = vm.exportKey; vm.exportKey = null
         val exportDate = vm.exportDate; vm.exportDate = null
+        val fields = vm.pendingExportFields; vm.pendingExportFields = emptySet()
         if (uri != null && key == null) vm.message = "导出会话已失效，请重新选择导出范围"
         if (uri != null && key != null) vm.run {
             val snapshot = container.session.snapshot(vm.repository.token)
             val projection = withContext(Dispatchers.Default) { projectHistory(snapshot, logicalToday(nightBelongsToPrevious = snapshot.settings.nightBelongsToPrevious)) }
             fun find(rows: List<HistoryRow>): HistoryRow? { rows.forEach { if (it.key == key) return it; find(it.children)?.let { found -> return found } }; return null }
-            val row = (find(projection.projects) ?: error("目标已隐藏或不满足展示条件，请重新导出")).copy(exportDate = exportDate)
+            val row = (find(projection.projects) ?: find(projection.dates)
+                ?: error("目标已隐藏或不满足展示条件，请重新导出")).copy(exportDate = exportDate)
             val counts = withContext(Dispatchers.IO) {
                 historyExport(row, snapshot, vm.repository.token.mode, object : java.io.Writer() {
                     override fun write(c: CharArray, offset: Int, length: Int) {}
                     override fun flush() {}
                     override fun close() {}
-                })
+                }, fields)
                 try {
                     context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
-                        historyExport(row, snapshot, vm.repository.token.mode, it)
+                        historyExport(row, snapshot, vm.repository.token.mode, it, fields)
                     } ?: error("无法写入所选位置")
                 } catch (e: java.io.IOException) { error("写入失败，目标位置可能存在不完整文件，请重试：${e.message}") }
             }
@@ -52,7 +55,8 @@ fun HistoryScreen(container: AppContainer) {
         }
     }
     val snapshot = state.snapshot
-    val expanded = remember(snapshot?.expansions) { snapshot?.expansions?.associate { it.rowKey to it.expanded }.orEmpty() }
+    val projectExpanded = remember(snapshot?.expansions) { snapshot?.expansions?.associate { it.rowKey to it.expanded }.orEmpty() }
+    val expanded = if (vm.segment == 0) projectExpanded else vm.dateExpansions
     val roots = if (vm.segment == 0) state.projection.projects else state.projection.dates
     val rows = remember(roots, expanded) { flattenHistory(roots, expanded) }
     Column(Modifier.fillMaxSize()) {
@@ -91,16 +95,28 @@ fun HistoryScreen(container: AppContainer) {
     vm.menu?.let { row ->
         AlertDialog(onDismissRequest = { vm.menu = null }, title = { Text(row.title.take(80)) }, text = { Column {
             if (row.hideType != null) TextButton(onClick = { vm.hide(row) }) { Text("隐藏该历史") }
-            if (row.node?.completedAt != null || row.arrangement?.completedAt != null) TextButton(onClick = { vm.cancel(row) }) { Text("取消标记完成") }
-            if (vm.segment == 0 && row.canExport) TextButton(onClick = {
-                vm.exportKey = row.key; vm.exportDate = row.exportDate; vm.menu = null
-                val name = row.title.replace(Regex("[\\p{Cntrl}\\\\/:*?\"<>|]"), "_").take(60)
-                fun dates(r: HistoryRow): List<String> = listOfNotNull(r.arrangement?.date, r.node?.completedAt) + r.children.flatMap { dates(it) }
-                val values = dates(row)
-                val range = row.exportDate ?: if (values.isEmpty()) "全部" else "${values.min()}_${values.max()}"
-                export.launch("$name-$range-${System.currentTimeMillis()}.txt")
+            if (row.completion?.completedAt != null || row.node?.completedAt != null || row.arrangement?.completedAt != null) TextButton(onClick = { vm.cancel(row) }) { Text("取消标记完成") }
+            if (row.canExport) TextButton(onClick = {
+                vm.exportTarget = row; vm.menu = null
             }) { Text("导出") }
         } }, confirmButton = { TextButton(onClick = { vm.menu = null }) { Text("关闭") } })
+    }
+    vm.exportTarget?.let { row ->
+        HistoryExportFieldsDialog(vm.selectedExportFields,
+            onChange = { vm.selectedExportFields = it },
+            onDismiss = { vm.exportTarget = null },
+            onExport = {
+                vm.exportKey = row.key; vm.exportDate = row.exportDate
+                vm.pendingExportFields = vm.selectedExportFields.toSet()
+                vm.exportTarget = null
+                val name = row.title.replace(Regex("[\\p{Cntrl}\\\\/:*?\"<>|]"), "_").take(60)
+                fun dates(r: HistoryRow): List<String> = listOfNotNull(
+                    r.arrangement?.let { if (it.record.isNotBlank()) it.date else it.completedAt },
+                    r.completion?.completedAt, r.node?.completedAt) + r.children.flatMap { dates(it) }
+                val values = dates(row)
+                val range = row.exportDate ?: if (values.isEmpty()) "全部" else "${values.min()}_${values.max()}"
+                export.launch("$name-$range-${System.currentTimeMillis()}.md")
+            })
     }
     vm.detail?.let { a -> AlertDialog(onDismissRequest = { vm.detail = null }, title = { Text(a.title) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text("${a.date} ${Slot.fromStorage(a.slot).label}\n分数：${a.score ?: "未评分"}\n${a.completedAt?.let { "完成于 $it" } ?: "未完成"}"); Text(a.record) } },
@@ -109,4 +125,30 @@ fun HistoryScreen(container: AppContainer) {
         text = { Text("业务数据不变，历史继续隐藏；此后无法从回收站恢复。") },
         confirmButton = { TextButton(onClick = { confirmPurge = null; vm.purge(key.ifEmpty { null }) }) { Text("确认") } },
         dismissButton = { TextButton(onClick = { confirmPurge = null }) { Text("取消") } }) }
+}
+
+@Composable
+internal fun HistoryExportFieldsDialog(
+    selected: Set<HistoryExportField>, onChange: (Set<HistoryExportField>) -> Unit,
+    onDismiss: () -> Unit, onExport: () -> Unit
+) {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("导出 Markdown 表格") },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text("选择导出字段（至少一项）")
+            Row {
+                TextButton(onClick = { onChange(HistoryExportField.entries.toSet()) }) { Text("全选") }
+                TextButton(onClick = { onChange(emptySet()) }) { Text("清空") }
+            }
+            HistoryExportField.entries.forEach { field ->
+                Row(Modifier.fillMaxWidth().toggleable(value = field in selected,
+                    role = androidx.compose.ui.semantics.Role.Checkbox,
+                    onValueChange = { onChange(if (it) selected + field else selected - field) }),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = field in selected, onCheckedChange = null)
+                    Text(field.label)
+                }
+            }
+        } },
+        confirmButton = { TextButton(enabled = selected.isNotEmpty(), onClick = onExport) { Text("选择保存位置") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
 }

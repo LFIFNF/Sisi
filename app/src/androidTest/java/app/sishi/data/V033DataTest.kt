@@ -1,0 +1,134 @@
+package app.sishi.data
+
+import android.content.ContextWrapper
+import android.content.SharedPreferences
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.platform.app.InstrumentationRegistry
+import app.sishi.data.db.*
+import app.sishi.data.session.*
+import app.sishi.domain.*
+import kotlinx.coroutines.*
+import org.junit.*
+import org.junit.Assert.*
+import java.io.File
+import java.time.LocalDate
+import java.util.UUID
+
+class V033DataTest {
+    @get:Rule val migration = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), SishiDatabase::class.java)
+    private val date = "2026-10-07"
+    private val stamp = "2026-10-07T10:00:00"
+    private fun n(id: String, parent: String? = null, done: String? = null) = NodeEntity(id, parent, id, 0, done, stamp, 0)
+    private fun a(id: String, day: String = date, score: Int? = null) = ArrangementEntity(id, day, "morning", "leaf", "leaf", score, null, stamp)
+    private suspend fun isolated(block: suspend (DataSession) -> Unit) {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefix = "v033-${UUID.randomUUID()}"; val dir = File(app.cacheDir, prefix).apply { mkdirs() }
+        val context = object : ContextWrapper(app) {
+            override fun getNoBackupFilesDir() = dir
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = app.getSharedPreferences("$prefix-$name", mode)
+        }
+        val dbs = mutableMapOf<String, SishiDatabase>()
+        val session = DataSession(context) { mode -> dbs.getOrPut(mode) { Room.inMemoryDatabaseBuilder(app, SishiDatabase::class.java).build() } }
+        try { block(session) } finally { session.scope.cancel(); dbs.values.forEach { it.close() }; dir.deleteRecursively() }
+    }
+    private fun all(rows: List<HistoryRow>): List<HistoryRow> = rows.flatMap { listOf(it) + all(it.children) }
+
+    @Test fun migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix() {
+        val name = "v033-migrate-${UUID.randomUUID()}"
+        migration.createDatabase(name, 4).apply {
+            execSQL("INSERT INTO node VALUES('root',NULL,'学习',0,NULL,'$stamp',0)")
+            execSQL("INSERT INTO node VALUES('leaf','root','听力',0,'$date','$stamp',0)")
+            execSQL("INSERT INTO arrangement VALUES('a','$date','morning','听力','leaf',6,NULL,'$stamp',0,'正文')")
+            close()
+        }
+        migration.runMigrationsAndValidate(name, 5, true, SishiDatabase.MIGRATION_4_5).apply {
+            query("SELECT sourcePath,score,record FROM arrangement").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(listOf("学习", "听力"), decodeSource(c.getString(0)).map { it.name }); assertEquals(6, c.getInt(1)); assertEquals("正文", c.getString(2))
+            }
+            query("SELECT sourcePath,completedAt FROM node_completion").use { c -> assertEquals(1, c.count); c.moveToFirst(); assertEquals(date, c.getString(1)); assertEquals("leaf", decodeSource(c.getString(0)).last().id) }
+            close()
+        }
+    }
+    @Test fun deletionPreservesRecordAndStandaloneCompletionAndUndoDoesNotDuplicate() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addNode(n("standalone", "root", date))
+        r.addArrangement(a("record", "2026-10-06").copy(record = "正文"))
+        val before = s.snapshot(token); val deleted = r.deleteNode("root")!!
+        val after = s.snapshot(token); assertTrue(after.nodes.isEmpty()); assertEquals(before.arrangements, after.arrangements)
+        assertEquals(1, all(projectHistory(after, LocalDate.parse(date)).dates).count { it.completion != null })
+        r.restoreNodeDelete(deleted)
+        assertEquals(before.arrangements, s.snapshot(token).arrangements)
+        assertEquals(1, all(projectHistory(s.snapshot(token), LocalDate.parse(date)).dates).count { it.completion != null })
+    } }
+    @Test fun completionUndoRestoresOriginalDatesAndCancelledFutureArrangement() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addNode(n("already", "root", "2026-10-01"))
+        r.addArrangement(a("today", score = 6)); r.addArrangement(a("future", "2026-10-10", 4))
+        val before = s.snapshot(token); val undo = r.completeNodeUndoable("root", date)!!
+        assertEquals(listOf("today"), s.snapshot(token).arrangements.map { it.id }); assertEquals(6, r.snapshotBalance())
+        assertTrue(r.undoOperation(undo)); val restored = s.snapshot(token)
+        assertEquals(before.nodes.toSet(), restored.nodes.toSet()); assertEquals(before.arrangements, restored.arrangements)
+        assertEquals(before.completions, restored.completions); assertEquals(10, r.snapshotBalance())
+        assertFalse(r.undoOperation(undo))
+    } }
+    @Test fun completionUndoRejectsLaterScoreEditAtomically() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addArrangement(a("a", score = 6))
+        val undo = r.completeNodeUndoable("root", date)!!
+        r.updateArrangement(s.snapshot(token).arrangements.single().copy(score = 5))
+        val changed = s.snapshot(token)
+        assertFalse(r.undoOperation(undo)); assertEquals(changed, s.snapshot(token))
+    } }
+    @Test fun addUndoIsPerSubmissionAndRefusesLaterDependents() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root"))
+        val first = r.addNodeUndoable(n("first", "root"), false)
+        val second = r.addNodeUndoable(n("second", "root").copy(sortIndex = 1), false)
+        assertTrue(r.undoOperation(first)); assertEquals(setOf("root", "second"), s.snapshot(token).nodes.map { it.id }.toSet())
+        assertTrue(r.undoOperation(second))
+        val third = r.addNodeUndoable(n("third", "root"), false)
+        r.addNode(n("dependent", "third")); val later = s.snapshot(token)
+        assertFalse(r.undoOperation(third)); assertEquals(later, s.snapshot(token))
+    } }
+    @Test fun oldSixSurvivesEditingAndPathsFreezeThroughRenameAndMove() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addArrangement(a("a", score = 6).copy(record = "原文"))
+        val original = s.snapshot(token).arrangements.single()
+        r.editArrangement(original.copy(record = "改正文", slot = "night"), original)
+        r.updateNode(n("root").copy(name = "新主题")); r.reorderNode("leaf", null, null)
+        val saved = s.snapshot(token).arrangements.single()
+        assertEquals(6, saved.score); assertEquals(original.sourcePath, saved.sourcePath)
+        r.editArrangement(saved.copy(score = 5), saved); assertEquals(5, s.snapshot(token).arrangements.single().score)
+    } }
+    @Test fun deletedCompletionCanBeCancelledAndOldSessionCannotUndo() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root", done = date)); r.deleteNode("root")
+        val e = s.snapshot(token).completions.single(); r.cancelCompletion(e.id)
+        assertTrue(projectHistory(s.snapshot(token), LocalDate.parse(date)).dates.isEmpty())
+        val undo = r.addNodeUndoable(n("new"), false)
+        s.replace(token, s.snapshot(token))
+        try { r.undoOperation(undo); fail("old session must be rejected") } catch (_: CancellationException) { }
+    } }
+    @Test fun migrationTwoThroughFivePreservesMissingSourceAndLegacyScore() {
+        val name = "v033-migrate-two-${UUID.randomUUID()}"
+        migration.createDatabase(name, 2).apply {
+            execSQL("INSERT INTO arrangement VALUES('a','$date','night','原任务','missing',6,NULL,'$stamp',1)"); close()
+        }
+        migration.runMigrationsAndValidate(name, 5, true, SishiDatabase.MIGRATION_2_3, SishiDatabase.MIGRATION_3_4, SishiDatabase.MIGRATION_4_5).apply {
+            query("SELECT title,score,nodeId,sourcePath FROM arrangement").use { c -> c.moveToFirst(); assertEquals("原任务", c.getString(0)); assertEquals(6, c.getInt(1)); assertEquals("missing", c.getString(2)); assertEquals("", c.getString(3)) }
+            query("SELECT rule FROM slot_score_policy").use { c -> c.moveToFirst(); assertEquals("SUM", c.getString(0)) }; close()
+        }
+    }
+    @Test fun cancelledDeletedEventStaysCancelledWhenDeletionIsUndone() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root", done = date)); val deletion = r.deleteNode("root")!!
+        r.cancelCompletion(s.snapshot(token).completions.single().id)
+        r.restoreNodeDelete(deletion)
+        assertNull(s.snapshot(token).nodes.single().completedAt)
+        assertTrue(projectHistory(s.snapshot(token), LocalDate.parse(date)).dates.isEmpty())
+        r.completeNode("root", date)
+        assertEquals(date, s.snapshot(token).completions.single().completedAt)
+    } }
+
+}

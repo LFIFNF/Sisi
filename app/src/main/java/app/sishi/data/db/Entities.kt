@@ -28,7 +28,8 @@ data class ArrangementEntity(
     val completedAt: String?,            // 完成日
     val createdAt: String,               // ISO-8601
     val isProgress: Int = 0,              // 0=普通/原始任务，1=已由「添加进度」生成或替换
-    @ColumnInfo(defaultValue = "''") val record: String = ""
+    @ColumnInfo(defaultValue = "''") val record: String = "",
+    @ColumnInfo(defaultValue = "''") val sourcePath: String = "" // JSON: stable IDs and names, root to leaf
 )
 
 
@@ -76,3 +77,15 @@ data class HistorySuppressionMember(val scopeKey: String, val memberType: String
 
 @Entity(tableName = "history_expansion")
 data class HistoryExpansion(@PrimaryKey val rowKey: String, val expanded: Boolean, val updatedAt: String)
+
+/** A durable completion event, including nodes with no arrangement. */
+@Entity(tableName = "node_completion")
+data class NodeCompletionEntity(
+    @PrimaryKey val id: String,
+    val nodeId: String,
+    val name: String,
+    val date: String,
+    val completedAt: String?,
+    val createdAt: String,
+    val sourcePath: String
+)

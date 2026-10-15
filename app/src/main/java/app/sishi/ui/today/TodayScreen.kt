@@ -121,23 +121,6 @@ private val WidgetHlFg = Color(0xFFF0E2B0)
 private fun dateFromKey(key: String): LocalDate =
     LocalDate.parse(key.substringAfter('_').substringBefore('_'))
 
-/**
- * 从项目排进日程的任务：任务名显示为完整层级路径「子级 - 上一级 - … - 主题」，不省略中间层级。
- * 无 nodeId（手动添加的任务）返回 null，调用方回退到原始标题。
- */
-private fun nodePathLabel(nodes: List<app.sishi.data.db.NodeEntity>, nodeId: String?): String? {
-    if (nodeId == null) return null
-    val byId = nodes.associateBy { it.id }
-    val chain = mutableListOf<String>()
-    var cur: app.sishi.data.db.NodeEntity? = byId[nodeId] ?: return null
-    val seen = mutableSetOf<String>()
-    while (cur != null && seen.add(cur.id)) {
-        chain.add(cur.name)
-        cur = byId[cur.parentId]
-    }
-    return chain.joinToString(" - ")
-}
-
 @Composable
 fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val vm: TodayViewModel = viewModel { TodayViewModel(container.repository, shellVm) }
@@ -1059,7 +1042,7 @@ private fun TaskCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 从项目排进日程的任务：显示层级路径（子级 - 上一级 - … - 主题）
-        val titleText = nodePathLabel(nodes, a.nodeId) ?: a.title
+        val titleText = app.sishi.domain.todaySourceLabel(a, nodes)
         Column(Modifier.weight(1f)) {
         Text(
             text = titleText,
@@ -1071,7 +1054,7 @@ private fun TaskCard(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth()
         )
-            app.sishi.ui.components.RecordSummary(a.record, MaterialTheme.typography.bodyLarge.copy(color = Muted))
+            app.sishi.ui.components.RecordSummary(a.record, MaterialTheme.typography.labelMedium.copy(color = Muted), compact = false)
         }
         a.score?.let {
             Text(

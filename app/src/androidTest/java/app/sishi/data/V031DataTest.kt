@@ -114,6 +114,31 @@ class V031DataTest {
         assertNotNull(s.snapshot(t).nodes.first { it.id=="child" }.completedAt)
         assertEquals(9,r.snapshotBalance())
     } }
+    @Test fun dateFoldingIsMemoryOnlyAndIgnoresLegacyPersistedChoices() = runBlocking { isolated { s ->
+        val t = s.state.value
+        val r = s.repository(t)
+        r.addArrangement(arrangement("date-fold"))
+        val key = historyKey("date-month", "2026-09")
+        r.expandHistory(key, false)
+        val before = s.snapshot(t)
+        val month = projectHistory(before, java.time.LocalDate.of(2026, 9, 29)).dates.single().children.single()
+        val store = androidx.lifecycle.ViewModelStore()
+        val vm = app.sishi.ui.history.HistoryViewModel(r)
+        store.put("history", vm)
+        try {
+            assertTrue(vm.dateExpansions.isEmpty())
+            assertTrue(month.defaultExpanded)
+            vm.toggle(month)
+            assertEquals(false, vm.dateExpansions[key])
+            vm.toggle(month)
+            assertEquals(true, vm.dateExpansions[key])
+            assertEquals(before, s.snapshot(t))
+            val recreated = app.sishi.ui.history.HistoryViewModel(r)
+            store.put("history", recreated)
+            assertTrue(recreated.dateExpansions.isEmpty())
+        } finally { store.clear() }
+    } }
+
     @Test fun restoredMetadataAndPolicyRollBackTogether() = runBlocking { isolated { s ->
         val t=s.state.value; val r=s.repository(t); r.addArrangement(arrangement("a",3))
         r.hideHistory("LOOSE","任务","任务"); r.expandHistory("key",false)

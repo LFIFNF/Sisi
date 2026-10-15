@@ -185,14 +185,14 @@ data class DeleteNodePlan(
     val nodeIdsToDelete: List<String>,
     /** 恒为空（删除即彻底删除，不再提升已完成子孙） */
     val reparent: List<Pair<String, String?>>,
-    /** 仅删除非今日且未记分的关联安排；受保护安排保留完整快照和来源 ID。 */
+    /** 仅删除未来无正文、未完成、未评分的关联安排；受保护安排保留完整快照和来源 ID。 */
     val arrangementIdsToDelete: List<String>
 )
 
 /**
  * 删除节点（彻底删除）：
  * - 自己 + 全部子孙（含已完成）：从项目树删除。
- * - 今日安排和所有已记分安排保留，不依赖来源节点继续存在。
+ * - 今日、过去及所有有正文／已完成／已评分安排保留，不依赖来源节点继续存在。
  */
 fun deleteNodePlan(
     nodes: List<NodeEntity>,
@@ -207,7 +207,7 @@ fun deleteNodePlan(
         nodeIdsToDelete = all,
         reparent = emptyList(),
         arrangementIdsToDelete = arrangements
-            .filter { it.nodeId in allSet && it.date != today && it.score == null }
+            .filter { it.nodeId in allSet && it.date > today && !it.hasHistory() }
             .map { it.id }
     )
 }

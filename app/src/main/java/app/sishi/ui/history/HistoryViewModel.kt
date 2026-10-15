@@ -31,13 +31,23 @@ class HistoryViewModel(val repository: SishiRepository) : ViewModel() {
     var detail by mutableStateOf<app.sishi.data.db.ArrangementEntity?>(null)
     var exportKey: String? = null
     var exportDate: String? = null
+    var exportTarget by mutableStateOf<HistoryRow?>(null)
+    var selectedExportFields by mutableStateOf(HistoryExportField.entries.toSet())
+    var pendingExportFields: Set<HistoryExportField> = emptySet()
     private val pendingExpansion = mutableMapOf<String, Boolean>()
+    // Date folding is session-only; never load or write the persisted expansion table.
+    var dateExpansions by mutableStateOf<Map<String, Boolean>>(emptyMap())
+        private set
     fun run(action: suspend () -> Unit) { viewModelScope.launch {
         try { action() } catch (e: CancellationException) { if (isActive) message = e.message ?: "操作已取消"; else throw e }
         catch (e: Exception) { message = e.message ?: "操作失败" }
     } }
     fun toggle(row: HistoryRow) {
         if (!row.canExpand) return
+        if (row.kind == "DATE_GROUP") {
+            dateExpansions = dateExpansions + (row.key to !(dateExpansions[row.key] ?: row.defaultExpanded))
+            return
+        }
         val saved = state.value.snapshot?.expansions?.associate { it.rowKey to it.expanded }.orEmpty()
         val next = !(pendingExpansion[row.key] ?: saved[row.key] ?: row.defaultExpanded)
         pendingExpansion[row.key] = next
@@ -45,7 +55,8 @@ class HistoryViewModel(val repository: SishiRepository) : ViewModel() {
     }
     fun hide(row: HistoryRow) { menu = null; run { repository.hideHistory(row.hideType!!, row.hideValue!!, row.title) } }
     fun cancel(row: HistoryRow) { menu = null; run {
-        if (row.node != null) repository.cancelNodeComplete(row.node.id)
+        if (row.completion != null) repository.cancelCompletion(row.completion.id)
+        else if (row.node != null) repository.cancelNodeComplete(row.node.id)
         else row.arrangement?.let { repository.cancelArrangementComplete(it.id) }
     } }
     fun restore(key: String) = run { repository.restoreHistory(key); message = "已恢复展示；仍受父级隐藏、折叠及按项目门槛限制，可在按日期查看" }

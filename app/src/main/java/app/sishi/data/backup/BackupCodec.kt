@@ -24,7 +24,9 @@ object BackupCodec {
             "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex) }),
         "arrangements" to array(s.arrangements.map { obj("id" to it.id, "date" to it.date, "slot" to it.slot, "title" to it.title,
             "nodeId" to it.nodeId, "score" to it.score, "completedAt" to it.completedAt, "createdAt" to it.createdAt,
-            "isProgress" to it.isProgress, "record" to it.record) }),
+            "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath) }),
+        "completions" to array(s.completions.map { obj("id" to it.id, "nodeId" to it.nodeId, "name" to it.name, "date" to it.date,
+            "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sourcePath" to it.sourcePath) }),
         "spends" to array(s.spends.map { obj("id" to it.id, "date" to it.date, "amount" to it.amount, "note" to it.note, "createdAt" to it.createdAt) }),
         "nameUses" to array(s.names.map { obj("name" to it.name, "count" to it.count, "lastUsedAt" to it.lastUsedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
@@ -41,11 +43,11 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 4, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 5, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
-            "arrangements" to data.arrangements.size, "spends" to data.spends.size, "nameUses" to data.names.size,
+            "completions" to data.completions.size, "arrangements" to data.arrangements.size, "spends" to data.spends.size, "nameUses" to data.names.size,
             "policies" to data.policies.size, "suppressions" to data.suppressions.size, "members" to data.members.size, "expansions" to data.expansions.size)
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
             zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
@@ -76,7 +78,7 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))
@@ -88,8 +90,12 @@ object BackupCodec {
             data.members.size == manifest.getInt("members") && data.expansions.size == manifest.getInt("expansions")) { "元数据数量不匹配" }
         require(data.nodes.size == manifest.getInt("nodes") && data.arrangements.size == manifest.getInt("arrangements") &&
             data.spends.size == manifest.getInt("spends") && data.names.size == manifest.getInt("nameUses")) { "备份数量不匹配" }
+        if (manifest.getInt("schemaVersion") == 5) {
+            require(JSONObject(String(bytes, Charsets.UTF_8)).has("completions") && data.completions.size == manifest.getInt("completions")) { "完成事件数量不匹配" }
+            require(JSONObject(String(bytes, Charsets.UTF_8)).getJSONArray("arrangements").let { rows -> (0 until rows.length()).all { rows.getJSONObject(it).has("sourcePath") } }) { "缺少来源快照字段" }
+        }
         validate(data)
-        return Backup(manifest, data)
+        return Backup(manifest, if (manifest.getInt("schemaVersion") < 5) app.sishi.domain.withSourceSnapshots(data) else data)
     }
     private fun JSONObject.text(k: String) = get(k).also { require(it is String) { "字段 $k 必须是文字" } } as String
     private fun JSONObject.nullText(k: String): String? = if (get(k) == JSONObject.NULL) null else text(k)
@@ -107,15 +113,18 @@ object BackupCodec {
         val base = DataSnapshot(
             p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex")) },
             p.list("arrangements").map { ArrangementEntity(it.text("id"), it.text("date"), it.text("slot"), it.text("title"), it.nullText("nodeId"),
-                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record")) },
+                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "") },
             p.list("spends").map { SpendEntity(it.text("id"), it.text("date"), it.int("amount"), it.text("note"), it.text("createdAt")) },
             p.list("nameUses").map { NameUseEntity(it.text("name"), it.int("count"), it.text("lastUsedAt")) },
             ModeSettings(widgetFontPercent = settings.int("widgetFontPercent"), widgetBaseSp = settings.int("widgetBaseSp"),
                 nightBelongsToPrevious = settings.bool("nightBelongsToPrevious"), autoBackupEnabled = settings.bool("autoBackupEnabled"),
                 recordScoringEnabled = if (legacy) false else settings.bool("recordScoringEnabled"),
                 singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled")), revision)
-        if (legacy) return base
-        return base.copy(
+        val enrichedBase = base.copy(completions = if (p.has("completions")) p.list("completions").map {
+            NodeCompletionEntity(it.text("id"), it.text("nodeId"), it.text("name"), it.text("date"), it.nullText("completedAt"), it.text("createdAt"), it.text("sourcePath"))
+        } else emptyList())
+        if (legacy) return enrichedBase
+        return enrichedBase.copy(
             policies = p.list("policies").map { SlotScorePolicy(it.text("date"), it.text("slot"), it.text("rule")) },
             suppressions = p.list("suppressions").map { HistorySuppression(it.text("scopeKey"), it.text("scopeType"), it.text("scopeValue"),
                 it.text("state"), it.text("labelSnapshot"), it.text("hiddenAt"), it.text("updatedAt")) },
@@ -123,9 +132,9 @@ object BackupCodec {
             expansions = p.list("expansions").map { HistoryExpansion(it.text("rowKey"), it.bool("expanded"), it.text("updatedAt")) })
     }
     fun validate(s: DataSnapshot) {
-        require(s.nodes.size.toLong()+s.arrangements.size+s.spends.size+s.names.size+s.policies.size+s.suppressions.size+s.members.size+s.expansions.size <= 200000) { "数据条数超过上限" }
+        require(s.nodes.size.toLong()+s.arrangements.size+s.spends.size+s.names.size+s.policies.size+s.suppressions.size+s.members.size+s.expansions.size+s.completions.size <= 200000) { "数据条数超过上限" }
         fun unique(ids: List<String>) { require(ids.all { it.isNotBlank() } && ids.distinct().size == ids.size) { "空白或重复 ID" } }
-        unique(s.nodes.map { it.id }); unique(s.arrangements.map { it.id }); unique(s.spends.map { it.id }); unique(s.names.map { it.name })
+        unique(s.completions.map { it.id }); unique(s.nodes.map { it.id }); unique(s.arrangements.map { it.id }); unique(s.spends.map { it.id }); unique(s.names.map { it.name })
         fun date(v: String) { require(LocalDate.parse(v).toString() == v) { "日期格式无效" } }
         fun timestamp(v: String) { require(runCatching { LocalDateTime.parse(v) }.isSuccess || runCatching { OffsetDateTime.parse(v) }.isSuccess) { "时间格式无效" } }
         val nodes = s.nodes.associateBy { it.id }
@@ -141,6 +150,18 @@ object BackupCodec {
             require(a.title.isNotBlank() && a.slot in listOf("morning","afternoon","evening","night") && a.isProgress in 0..1)
             require(a.nodeId == null || a.nodeId.isNotBlank()); date(a.date); a.completedAt?.let(::date); timestamp(a.createdAt)
         }
+        fun validSource(path: String, nodeId: String?) {
+            val chain = app.sishi.domain.decodeSource(path)
+            require(chain.isEmpty() || chain.last().id == nodeId) { "来源末级不匹配" }
+            require(nodeId != null || chain.isEmpty()) { "临时安排不能含项目来源" }
+        }
+        s.arrangements.forEach { validSource(it.sourcePath, it.nodeId) }
+        s.completions.forEach {
+            require(it.nodeId.isNotBlank() && it.name.isNotBlank())
+            date(it.date); it.completedAt?.let { at -> date(at); require(at == it.date) }
+            timestamp(it.createdAt); validSource(it.sourcePath, it.nodeId)
+            require(it.id == app.sishi.domain.historyKey("completion", it.nodeId, it.date)) { "完成事件身份无效" }
+        }
         s.spends.forEach { require(it.amount > 0 && it.note.isNotBlank()); date(it.date); timestamp(it.createdAt) }
         s.names.forEach { require(it.count >= 0); timestamp(it.lastUsedAt) }
         unique(s.policies.map { app.sishi.domain.historyKey(it.date, it.slot) })
@@ -155,7 +176,7 @@ object BackupCodec {
             Instant.parse(it.hiddenAt); Instant.parse(it.updatedAt)
         }
         unique(s.members.map { app.sishi.domain.historyKey(it.scopeKey, it.memberType, it.memberId) })
-        s.members.forEach { require(it.scopeKey in keys && it.memberType in listOf("NODE", "ARRANGEMENT") && it.memberId.isNotBlank()) }
+        s.members.forEach { require(it.scopeKey in keys && it.memberType in listOf("NODE", "ARRANGEMENT", "COMPLETION") && it.memberId.isNotBlank()) }
         s.expansions.forEach { require(it.rowKey.isNotBlank()); Instant.parse(it.updatedAt) }
         require(s.settings.widgetFontPercent in SettingsStore.fontPercentages && s.settings.widgetBaseSp in 8..60)
     }

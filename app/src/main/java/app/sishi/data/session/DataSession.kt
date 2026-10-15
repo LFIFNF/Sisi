@@ -21,7 +21,8 @@ data class DataSnapshot(val nodes: List<NodeEntity>, val arrangements: List<Arra
     val policies: List<SlotScorePolicy> = app.sishi.domain.initialScorePolicies(arrangements),
     val suppressions: List<HistorySuppression> = emptyList(),
     val members: List<HistorySuppressionMember> = emptyList(),
-    val expansions: List<HistoryExpansion> = emptyList())
+    val expansions: List<HistoryExpansion> = emptyList(),
+    val completions: List<NodeCompletionEntity> = emptyList())
 
 class DataSession(val context: Context, private val databaseProvider: (String) -> SishiDatabase = { SishiDatabase.forMode(context, it) }) {
     private val mutex = Mutex()
@@ -42,7 +43,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         modeFile.openRead().bufferedReader().use { it.readText() }.also { require(it == "normal" || it == "test") }
     fun database(mode: String = state.value.mode) = databaseProvider(mode)
     init {
-        runBlocking(Dispatchers.IO) { initialize(state.value.mode); settings.value = database().sishiDao().settings()!! }
+        runBlocking(Dispatchers.IO) { initialize(state.value.mode); database().withTransaction { maintainMetadata(state.value.mode) }; settings.value = database().sishiDao().settings()!! }
     }
     private suspend fun initialize(mode: String) {
         val db = database(mode)
@@ -110,16 +111,24 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
     private suspend fun snapshotUnlocked(mode: String): DataSnapshot {
         val d = database(mode).sishiDao()
         return DataSnapshot(d.allNodes(), d.allArrangements(), d.allSpends(), d.allNameUses(), d.settings()!!, d.meta()!!.revision,
-            d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions())
+            d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions(), d.completions())
     }
     private suspend fun maintainMetadata(mode: String) {
         val d = database(mode).sishiDao()
-        val arrangements = d.allArrangements()
+        val before = snapshotUnlocked(mode)
+        val enriched = app.sishi.domain.withSourceSnapshots(before)
+        val oldArrangements = before.arrangements.associateBy { it.id }
+        val changed = enriched.arrangements.filter { row -> oldArrangements[row.id] != row }
+        if (changed.isNotEmpty()) d.updateArrangements(changed)
+        val oldEvents = before.completions.associateBy { it.id }
+        val events = enriched.completions.filter { row -> oldEvents[row.id] != row }
+        if (events.isNotEmpty()) d.saveCompletions(events)
+        val arrangements = enriched.arrangements
         d.insertPolicies(app.sishi.domain.initialScorePolicies(arrangements, d.settings()!!.singleSlotScoreLimitEnabled))
         val rules = d.suppressions()
         if (rules.isNotEmpty()) {
             val nodes = d.allNodes()
-            d.insertMembers(rules.flatMap { app.sishi.domain.matchingMembers(it, nodes, arrangements) })
+            d.insertMembers(rules.flatMap { app.sishi.domain.matchingMembers(it, nodes, arrangements, enriched.completions) })
         }
     }
     fun repository(token: Session = state.value): SishiRepository {
@@ -157,6 +166,8 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
             dao.saveSettings(data.settings); dao.changed()
             dao.insertPolicies(data.policies)
             dao.saveSuppressions(data.suppressions); dao.insertMembers(data.members); dao.saveExpansions(data.expansions)
+            dao.saveCompletions(data.completions)
+            maintainMetadata(token.mode)
             beforeCommit()
         }
         settings.value = data.settings
@@ -168,7 +179,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         clear(database(token.mode).sishiDao())
     }
     private suspend fun clear(d: SishiDao) {
-        d.clearArrangements(); d.clearNodes(); d.clearSpends(); d.clearNames()
+        d.clearCompletions(); d.clearArrangements(); d.clearNodes(); d.clearSpends(); d.clearNames()
         d.clearPolicies(); d.clearMembers(); d.clearSuppressions(); d.clearExpansions()
     }
 }

@@ -13,9 +13,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ArrangementEntity::class,
         SpendEntity::class,
         NameUseEntity::class, ModeSettings::class, DatasetMeta::class,
-        SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class
+        SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -23,6 +23,26 @@ abstract class SishiDatabase : RoomDatabase() {
     abstract fun sishiDao(): SishiDao
 
     companion object {
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE arrangement ADD COLUMN sourcePath TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE TABLE IF NOT EXISTS node_completion (id TEXT NOT NULL PRIMARY KEY, nodeId TEXT NOT NULL, name TEXT NOT NULL, date TEXT NOT NULL, completedAt TEXT, createdAt TEXT NOT NULL, sourcePath TEXT NOT NULL)")
+                val nodes = mutableListOf<NodeEntity>()
+                db.query("SELECT id,parentId,name,collapsed,completedAt,createdAt,sortIndex FROM node").use { c ->
+                    while (c.moveToNext()) nodes += NodeEntity(c.getString(0), if (c.isNull(1)) null else c.getString(1), c.getString(2), c.getInt(3),
+                        if (c.isNull(4)) null else c.getString(4), c.getString(5), c.getInt(6))
+                }
+                db.query("SELECT id,nodeId FROM arrangement WHERE nodeId IS NOT NULL").use { c ->
+                    while (c.moveToNext()) db.execSQL("UPDATE arrangement SET sourcePath = ? WHERE id = ?", arrayOf(
+                        app.sishi.domain.encodeSource(app.sishi.domain.sourceChain(nodes, c.getString(1))), c.getString(0)))
+                }
+                nodes.filter { it.completedAt != null }.forEach { n ->
+                    db.execSQL("INSERT INTO node_completion VALUES(?,?,?,?,?,?,?)", arrayOf(
+                        app.sishi.domain.historyKey("completion", n.id, n.completedAt!!), n.id, n.name, n.completedAt, n.completedAt,
+                        n.createdAt, app.sishi.domain.encodeSource(app.sishi.domain.sourceChain(nodes, n.id))))
+                }
+            }
+        }
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE mode_settings ADD COLUMN recordScoringEnabled INTEGER NOT NULL DEFAULT 0")
@@ -46,7 +66,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
         }
     }
 }

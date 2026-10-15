@@ -160,7 +160,7 @@ class RulesTest {
             arr("other", "2026-09-20", "other", score = 5)
         )
         val plan = deleteNodePlan(nodes, arrangements, "root", "2026-09-18")
-        assertEquals(listOf("future", "oldUnscored"), plan.arrangementIdsToDelete)
+        assertEquals(listOf("future"), plan.arrangementIdsToDelete)
         val remaining = arrangements.filter { it.id !in plan.arrangementIdsToDelete }
         assertEquals(arrangements.filter { it.date == "2026-09-18" }, remaining.filter { it.date == "2026-09-18" })
         assertEquals(arrangements.filter { it.score != null }, remaining.filter { it.score != null })
@@ -189,7 +189,7 @@ class RulesTest {
         val nodes = listOf(node("n1"))
         val arrangements = listOf(arr("night", "2026-09-17", "n1"), arr("day", "2026-09-18", "n1"))
         assertEquals(listOf("day"), deleteNodePlan(nodes, arrangements, "n1", "2026-09-17").arrangementIdsToDelete)
-        assertEquals(listOf("night"), deleteNodePlan(nodes, arrangements, "n1", "2026-09-18").arrangementIdsToDelete)
+        assertTrue(deleteNodePlan(nodes, arrangements, "n1", "2026-09-18").arrangementIdsToDelete.isEmpty())
         val plan = deleteNodePlan(nodes, arrangements, "missing", "2026-09-18")
         assertTrue(plan.nodeIdsToDelete.isEmpty())
         assertTrue(plan.arrangementIdsToDelete.isEmpty())

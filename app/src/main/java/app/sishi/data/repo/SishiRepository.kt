@@ -2,6 +2,9 @@ package app.sishi.data.repo
 
 import android.content.Context
 import app.sishi.data.SettingsStore
+import app.sishi.domain.*
+import app.sishi.data.db.NodeCompletionEntity
+import app.sishi.data.session.DataSnapshot
 import app.sishi.domain.logicalToday
 import androidx.room.withTransaction
 import app.sishi.data.db.ArrangementEntity
@@ -68,7 +71,15 @@ class SishiRepository(
         if (baseline != null) check(current.record == baseline.record && current.score == baseline.score && current.nodeId == baseline.nodeId) { "安排已改变，请重新打开" }
         val score = if (dao.settings()!!.recordScoringEnabled && a.record.isBlank()) current.score else a.score
         dao.updateArrangement(current.copy(date = a.date, slot = a.slot, title = a.title,
-            nodeId = a.nodeId, score = score, record = app.sishi.domain.normalizeRecord(a.record)))
+            nodeId = a.nodeId, score = score, record = app.sishi.domain.normalizeRecord(a.record),
+            sourcePath = arrangementSource(a, current)))
+    }
+
+    private suspend fun arrangementSource(a: ArrangementEntity, current: ArrangementEntity?): String = when {
+        a.nodeId == null -> ""
+        current != null && current.nodeId == a.nodeId && current.hasHistory() -> current.sourcePath
+        current != null && current.nodeId == a.nodeId && a.sourcePath.isNotEmpty() -> a.sourcePath
+        else -> encodeSource(sourceChain(dao.allNodes(), a.nodeId)).ifEmpty { a.sourcePath }
     }
 
     suspend fun hideHistory(type: String, value: String, label: String) = guard {
@@ -112,14 +123,14 @@ class SishiRepository(
 
     /** 新增安排（不再自动记常用词；常用词由用户在表单里点 + 手动添加）。 */
     suspend fun addArrangement(a: ArrangementEntity): Unit = guard { 
-        dao.insertArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record)))
+        dao.insertArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record), sourcePath = arrangementSource(a, dao.arrangementById(a.id))))
         refreshWidget("新增安排")
     
     }
 
     /** 编辑安排（不再自动记常用词）。 */
     suspend fun updateArrangement(a: ArrangementEntity): Unit = guard { 
-        dao.updateArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record)))
+        dao.updateArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record), sourcePath = arrangementSource(a, dao.arrangementById(a.id))))
         refreshWidget("编辑安排")
     
     }
@@ -164,6 +175,15 @@ class SishiRepository(
                 }
             )
         }
+        if (at != null && plan.nodeIdsToComplete.isNotEmpty()) {
+            val nodes = dao.allNodes()
+            val existing = dao.completions().associateBy { it.id }
+            dao.saveCompletions(nodes.filter { it.id in plan.nodeIdsToComplete }.map { n ->
+                val id = historyKey("completion", n.id, at)
+                existing[id]?.copy(completedAt = at) ?: NodeCompletionEntity(id, n.id, n.name, at, at, n.createdAt,
+                    encodeSource(sourceChain(nodes, n.id)))
+            })
+        }
         if (plan.arrangementIdsToComplete.isNotEmpty()) {
             val existing = dao.allArrangements().associateBy { it.id }
             dao.updateArrangements(
@@ -190,6 +210,8 @@ class SishiRepository(
                     }
                 )
             }
+            dao.saveCompletions(dao.completions().filter { it.nodeId in plan.nodeIdsToUncomplete && it.completedAt != null }
+                .map { it.copy(completedAt = null) })
             if (plan.arrangementIdsToUncomplete.isNotEmpty()) {
                 val existing = dao.allArrangements().associateBy { it.id }
                 dao.updateArrangements(
@@ -208,6 +230,49 @@ class SishiRepository(
 
     suspend fun cancelArrangementComplete(arrangementId: String) = guard { 
         cancelComplete(cancelArrangementCompletePlan(arrangementId)) }
+
+    suspend fun cancelCompletion(id: String): Unit = guard {
+        val event = dao.completions().firstOrNull { it.id == id && it.completedAt != null } ?: return@guard
+        if (dao.nodeById(event.nodeId)?.completedAt == event.date) cancelNodeComplete(event.nodeId)
+        dao.saveCompletions(listOf(event.copy(completedAt = null)))
+    }
+
+    private suspend fun operationState(): OperationState {
+        val raw = DataSnapshot(dao.allNodes(), dao.allArrangements(), emptyList(), emptyList(), dao.settings()!!, 0,
+            completions = dao.completions())
+        val normalized = withSourceSnapshots(raw)
+        dao.updateArrangements(normalized.arrangements.filter { it !in raw.arrangements })
+        dao.saveCompletions(normalized.completions.filter { it !in raw.completions })
+        return OperationState(normalized.nodes, normalized.arrangements, normalized.completions)
+    }
+
+    suspend fun addNodeUndoable(node: NodeEntity, first: Boolean): OperationUndo = guard {
+        require(node.name.isNotBlank()) { "名称不能为空" }
+        check(dao.nodeById(node.id) == null && (node.parentId == null || dao.nodeById(node.parentId) != null)) { "项目已改变，请重新打开" }
+        val before = operationState()
+        if (first) addNodeAsFirstChild(node) else addNode(node)
+        OperationUndo(before, operationState())
+    }
+
+    suspend fun completeNodeUndoable(nodeId: String, date: String): OperationUndo? = guard {
+        if (dao.nodeById(nodeId) == null) return@guard null
+        val before = operationState()
+        completeNode(nodeId, date)
+        val after = operationState()
+        if (before == after) null else OperationUndo(before, after)
+    }
+
+    suspend fun undoOperation(undo: OperationUndo): Boolean = guard {
+        val current = operationState()
+        if (!canUndoOperation(undo, current)) return@guard false
+        val nodeIds = changedIds(undo.before.nodes, undo.after.nodes) { it.id }
+        val arrIds = changedIds(undo.before.arrangements, undo.after.arrangements) { it.id }
+        val eventIds = changedIds(undo.before.completions, undo.after.completions) { it.id }
+        dao.deleteNodes(nodeIds.toList()); dao.insertNodes(undo.before.nodes.filter { it.id in nodeIds })
+        dao.deleteArrangements(arrIds.toList()); dao.insertArrangements(undo.before.arrangements.filter { it.id in arrIds })
+        dao.deleteCompletions(eventIds.toList()); dao.saveCompletions(undo.before.completions.filter { it.id in eventIds })
+        true
+    }
 
     // ---------- 节点 ----------
 
@@ -276,8 +341,9 @@ class SishiRepository(
 
     suspend fun deleteNode(nodeId: String): NodeDeleteSnapshot? = guard { 
         val snapshot = db.withTransaction {
-            val nodes = dao.allNodes()
-            val arrangements = dao.allArrangements()
+            val prepared = operationState()
+            val nodes = prepared.nodes
+            val arrangements = prepared.arrangements
             val plan = deleteNodePlan(nodes, arrangements, nodeId, deletionToday())
             if (plan.nodeIdsToDelete.isEmpty()) return@withTransaction null
             val snap = NodeDeleteSnapshot(
@@ -306,7 +372,12 @@ class SishiRepository(
     /** 撤销只重建被删数据，不覆盖仍存在安排的最新完成状态或分数。 */
     suspend fun restoreNodeDelete(snap: NodeDeleteSnapshot): Unit = guard { 
         db.withTransaction {
-            dao.insertNodes(snap.nodes)
+            val events = dao.completions()
+            val existingNodeIds = dao.allNodes().map { it.id }.toSet()
+            dao.insertNodes(snap.nodes.filter { it.id !in existingNodeIds }.map { n ->
+                if (n.completedAt != null && events.any { it.nodeId == n.id && it.date == n.completedAt && it.completedAt == null })
+                    n.copy(completedAt = null) else n
+            })
             val existingIds = dao.allArrangements().map { it.id }.toSet()
             val missing = snap.arrangements.filter { it.id !in existingIds }
             if (missing.isNotEmpty()) dao.insertArrangements(missing)

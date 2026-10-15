@@ -38,6 +38,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
+val LocalActionSnackbarHostState = androidx.compose.runtime.staticCompositionLocalOf<SnackbarHostState?> { null }
+
 enum class TabItem(val route: String, val label: String, val icon: ImageVector) {
     Today("today", "今日", Icons.Outlined.WbSunny),
     Points("points", "积分", Icons.Outlined.Savings),
@@ -63,7 +65,7 @@ fun AppShell(container: AppContainer, shellVm: AppShellViewModel) {
             }
             val result = snackbarHostState.showSnackbar(
                 message = event.message,
-                actionLabel = event.actionLabel,
+                actionLabel = event.actionLabel.takeIf { event.onAction != null },
                 duration = SnackbarDuration.Indefinite
             )
             autoDismiss.cancel()
@@ -73,39 +75,41 @@ fun AppShell(container: AppContainer, shellVm: AppShellViewModel) {
         }
     }
 
-    Scaffold(
-        containerColor = Bg,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            NavigationBar(containerColor = Paper) {
-                TabItem.entries.forEach { item ->
-                    NavigationBarItem(
-                        selected = currentRoute == item.route,
-                        onClick = {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+    androidx.compose.runtime.CompositionLocalProvider(LocalActionSnackbarHostState provides snackbarHostState) {
+        Scaffold(
+            containerColor = Bg,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                NavigationBar(containerColor = Paper) {
+                    TabItem.entries.forEach { item ->
+                        NavigationBarItem(
+                            selected = currentRoute == item.route,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) }
-                    )
+                            },
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
-        }
-    ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = TabItem.Today.route,
-            modifier = Modifier.padding(padding)
-        ) {
-            composable(TabItem.Today.route) { TodayScreen(container, shellVm) }
-            composable(TabItem.Points.route) { PointsScreen(container, shellVm) }
-            composable(TabItem.Projects.route) { ProjectsScreen(container, shellVm) }
-            composable(TabItem.History.route) { HistoryScreen(container) }
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = TabItem.Today.route,
+                modifier = Modifier.padding(padding)
+            ) {
+                composable(TabItem.Today.route) { TodayScreen(container, shellVm) }
+                composable(TabItem.Points.route) { PointsScreen(container, shellVm) }
+                composable(TabItem.Projects.route) { ProjectsScreen(container, shellVm) }
+                composable(TabItem.History.route) { HistoryScreen(container) }
+            }
         }
     }
 }

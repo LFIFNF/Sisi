@@ -17,7 +17,8 @@ import app.sishi.domain.recordSummary
 import android.icu.text.BreakIterator
 
 @Composable
-fun RecordSummary(record: String, titleStyle: TextStyle, modifier: Modifier = Modifier, compact: Boolean = true) {
+fun RecordSummary(record: String, titleStyle: TextStyle, modifier: Modifier = Modifier, compact: Boolean = true, maxLines: Int = 1) {
+    require(maxLines > 0)
     if (record.isBlank()) return
     val style = if (compact) titleStyle.copy(fontSize = titleStyle.fontSize * 0.5f, lineHeight = titleStyle.fontSize * 0.7f) else titleStyle
     val measurer = rememberTextMeasurer()
@@ -25,9 +26,9 @@ fun RecordSummary(record: String, titleStyle: TextStyle, modifier: Modifier = Mo
     BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = record }) {
         val width = with(density) { maxWidth.roundToPx() }
         val plain = remember(record) { recordSummary(record) }
-        val text = remember(plain, width, style, density.fontScale) {
-            fun fits(value: String) = measurer.measure(AnnotatedString(value), style, softWrap = false,
-                maxLines = 1, constraints = Constraints(maxWidth = width.coerceAtLeast(0))).hasVisualOverflow.not()
+        val text = remember(plain, width, style, density.fontScale, maxLines) {
+            fun fits(value: String) = measurer.measure(AnnotatedString(value), style, softWrap = maxLines > 1,
+                maxLines = maxLines, constraints = Constraints(maxWidth = width.coerceAtLeast(0))).hasVisualOverflow.not()
             if (fits(plain)) plain else {
                 val breaks = BreakIterator.getCharacterInstance().apply { setText(plain) }
                 val ends = mutableListOf(0)
@@ -41,6 +42,6 @@ fun RecordSummary(record: String, titleStyle: TextStyle, modifier: Modifier = Mo
                 plain.substring(0, ends[low]) + "..."
             }
         }
-        Text(text, style = style, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        Text(text, style = style, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Clip)
     }
 }

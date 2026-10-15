@@ -84,7 +84,7 @@ class V031RulesTest {
         assertFalse(time.canExpand)
         assertEquals(listOf(time), flattenHistory(listOf(time),mapOf(time.key to false)).map { it.first })
         val out=StringWriter(); assertEquals(12,historyExport(root,s,"normal",out).first)
-        assertTrue(out.toString().contains("正文\n第二行"))
+        assertTrue(out.toString().contains("正文<br>第二行"))
     }
     @Test fun dividerOnlyAppearsWhenBothSectionsHaveContents() {
         val loose=(1..11).map { a("$it") }

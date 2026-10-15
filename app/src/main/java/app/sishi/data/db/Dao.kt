@@ -35,6 +35,11 @@ interface SishiDao {
     @Query("DELETE FROM spend") suspend fun clearSpends()
     @Query("DELETE FROM name_use") suspend fun clearNames()
 
+    @Query("SELECT * FROM node_completion ORDER BY date, id") suspend fun completions(): List<NodeCompletionEntity>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveCompletions(rows: List<NodeCompletionEntity>)
+    @Query("DELETE FROM node_completion WHERE id IN (:ids)") suspend fun deleteCompletions(ids: List<String>)
+    @Query("DELETE FROM node_completion") suspend fun clearCompletions()
+
     // ---------- node ----------
     @Query("SELECT * FROM node ORDER BY sortIndex")
     suspend fun allNodes(): List<NodeEntity>
