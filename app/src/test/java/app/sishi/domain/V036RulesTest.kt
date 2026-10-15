@@ -36,21 +36,24 @@ class V036RulesTest {
     @Test
     fun `display month switches to new month only when day1 fully left`() {
         val sep = YearMonth.of(2026, 9)
-        assertEquals(sep, nextDisplayMonth(sep, LocalDate.of(2026, 10, 2), true, towardFuture = true, towardPast = false))
+        assertEquals(sep, nextDisplayMonth(sep, LocalDate.of(2026, 10, 2), fullyLeft = true))
         assertEquals(
             YearMonth.of(2026, 10),
-            nextDisplayMonth(sep, LocalDate.of(2026, 10, 1), true, towardFuture = true, towardPast = false)
+            nextDisplayMonth(sep, LocalDate.of(2026, 10, 1), fullyLeft = true)
         )
-        assertEquals(sep, nextDisplayMonth(sep, LocalDate.of(2026, 10, 1), false, towardFuture = true, towardPast = false))
+        assertEquals(sep, nextDisplayMonth(sep, LocalDate.of(2026, 10, 1), fullyLeft = false))
     }
 
     @Test
     fun `display month reverts only after day1 leaves left edge`() {
         val oct = YearMonth.of(2026, 10)
-        assertEquals(oct, nextDisplayMonth(oct, LocalDate.of(2026, 10, 1), false, towardFuture = false, towardPast = true))
+        // 仍停在 10 月 1 日（未完全离开左边）→ 保持 10 月
+        assertEquals(oct, nextDisplayMonth(oct, LocalDate.of(2026, 10, 1), fullyLeft = false))
+        assertEquals(oct, nextDisplayMonth(oct, LocalDate.of(2026, 10, 1), fullyLeft = true))
+        // 左缘已到 9 月 30 → 1 号完全在右边 → 切回 9 月
         assertEquals(
             YearMonth.of(2026, 9),
-            nextDisplayMonth(oct, LocalDate.of(2026, 9, 30), true, towardFuture = false, towardPast = true)
+            nextDisplayMonth(oct, LocalDate.of(2026, 9, 30), fullyLeft = true)
         )
     }
 }

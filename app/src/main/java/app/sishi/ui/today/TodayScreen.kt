@@ -110,10 +110,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
 /** 列表无限拼接：窗口上限（天）。 */
-private const val MAX_WINDOW_DAYS = 35L
+private const val LIST_MAX_DAYS = 730L
 
 /** 列表无限拼接：每次拼接的步长（天）。 */
-private const val PAGE_DAYS = 7L
+private const val LIST_PAGE_DAYS = 14L
 
 private const val STRIP_PAGE_DAYS = 45L
 
@@ -146,7 +146,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
     var nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
 
-    // ---- 日期横滑条：可跨月无限扩展（有上限），点击选中；月份框按「1 号」滞后切换 ----
+    // ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----
     var stripStart by remember { mutableStateOf(state.today.minusDays(STRIP_PAGE_DAYS)) }
     var stripEnd by remember { mutableStateOf(state.today.plusDays(STRIP_PAGE_DAYS)) }
     val stripDates = remember(stripStart, stripEnd) {
@@ -159,7 +159,6 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         }
     }
     var displayMonth by remember { mutableStateOf(YearMonth.from(state.selectedDate)) }
-    var stripLeftAnchor by remember { mutableStateOf<LocalDate?>(null) }
     val stripPaging = remember { mutableStateOf(false) }
 
     fun ensureStripContains(date: LocalDate) {
@@ -176,28 +175,81 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         }
     }
 
-    // 选中日变化：扩展窗口并滚到该日；月份框跟随选中（点击/选月）
+    // ---- 任务列表：与日期条同级可扩展，不再卡在约 30 天窗口 ----
+    var windowStart by remember { mutableStateOf(state.selectedDate.minusDays(LIST_PAGE_DAYS)) }
+    var windowEnd by remember { mutableStateOf(state.selectedDate.plusDays(LIST_PAGE_DAYS)) }
+    val listDates = remember(windowStart, windowEnd) {
+        buildList {
+            var d = windowStart
+            while (!d.isAfter(windowEnd)) {
+                add(d)
+                d = d.plusDays(1)
+            }
+        }
+    }
+    val listPaging = remember { mutableStateOf(false) }
+
+    fun ensureListContains(date: LocalDate) {
+        if (date.isBefore(windowStart)) {
+            windowStart = date.minusDays(LIST_PAGE_DAYS)
+            if (windowStart.plusDays(LIST_MAX_DAYS).isBefore(windowEnd)) {
+                windowEnd = windowStart.plusDays(LIST_MAX_DAYS)
+            }
+        } else if (date.isAfter(windowEnd)) {
+            windowEnd = date.plusDays(LIST_PAGE_DAYS)
+            if (windowEnd.minusDays(LIST_MAX_DAYS).isAfter(windowStart)) {
+                windowStart = windowEnd.minusDays(LIST_MAX_DAYS)
+            }
+        }
+    }
+
+    fun dayItemCount(d: LocalDate, s: TodayViewModel.UiState): Int = 1 + Slot.entries.size + 1
+
+    fun dateKeyIndex(d: LocalDate, s: TodayViewModel.UiState): Int {
+        var idx = 0
+        var cur = windowStart
+        while (cur.isBefore(d)) {
+            idx += dayItemCount(cur, s)
+            cur = cur.plusDays(1)
+        }
+        return idx
+    }
+
+    fun visibleListDate(): LocalDate? {
+        val key = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String ?: return null
+        return runCatching { dateFromKey(key) }.getOrNull()
+    }
+
+    fun visibleStripDate(): LocalDate? =
+        stripDates.getOrNull(stripState.firstVisibleItemIndex)
+
+    // 选中日：两边扩展并带动画对齐（点击 / 选月 /「今天」）
     LaunchedEffect(state.selectedDate) {
         ensureStripContains(state.selectedDate)
+        ensureListContains(state.selectedDate)
         displayMonth = YearMonth.from(state.selectedDate)
-        val idx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, state.selectedDate).toInt().coerceAtLeast(0)
+        val stripIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, state.selectedDate).toInt().coerceAtLeast(0)
+        val listIdx = dateKeyIndex(state.selectedDate, updatedState)
         programmatic.incrementAndGet()
         try {
-            stripState.animateScrollToItem(idx)
+            stripState.animateScrollToItem(stripIdx)
+            listState.animateScrollToItem(listIdx.coerceAtLeast(0))
         } finally {
             programmatic.decrementAndGet()
         }
     }
 
-    // 滑到边缘时扩展日期条
+    // 日期条边缘扩展
     LaunchedEffect(stripState, stripStart, stripEnd) {
         snapshotFlow {
             val info = stripState.layoutInfo
-            val first = info.visibleItemsInfo.firstOrNull()?.index
-            val last = info.visibleItemsInfo.lastOrNull()?.index
-            Triple(first, last, stripDates.size)
+            Triple(
+                info.visibleItemsInfo.firstOrNull()?.index,
+                info.visibleItemsInfo.lastOrNull()?.index,
+                stripDates.size
+            )
         }.collect { (first, last, size) ->
-            if (stripPaging.value || first == null || last == null || size == 0) return@collect
+            if (stripPaging.value || programmatic.get() != 0 || first == null || last == null || size == 0) return@collect
             when {
                 first <= 2 -> {
                     val keep = stripDates.getOrNull(first) ?: return@collect
@@ -208,8 +260,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         if (stripStart.plusDays(STRIP_MAX_DAYS).isBefore(stripEnd)) {
                             stripEnd = stripStart.plusDays(STRIP_MAX_DAYS)
                         }
-                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt()
-                        stripState.scrollToItem(newIdx.coerceAtLeast(0))
+                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt().coerceAtLeast(0)
+                        stripState.scrollToItem(newIdx)
                     } finally {
                         programmatic.decrementAndGet()
                         stripPaging.value = false
@@ -224,8 +276,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         if (stripEnd.minusDays(STRIP_MAX_DAYS).isAfter(stripStart)) {
                             stripStart = stripEnd.minusDays(STRIP_MAX_DAYS)
                         }
-                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt()
-                        stripState.scrollToItem(newIdx.coerceAtLeast(0))
+                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt().coerceAtLeast(0)
+                        stripState.scrollToItem(newIdx)
                     } finally {
                         programmatic.decrementAndGet()
                         stripPaging.value = false
@@ -235,59 +287,23 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         }
     }
 
-    // 月份框：向左滑（看更晚日期）——该月 1 号完全贴左边才切到该月；
-    // 向右滑（看更早日期）——当前展示月的 1 号完全离开左边（到其右侧）才切回上一月。
+    // 月份框：基于左缘日期（1 号贴左边 / 1 号离开左边）
     LaunchedEffect(stripState, stripDates) {
         snapshotFlow {
             val idx = stripState.firstVisibleItemIndex
             val offset = stripState.firstVisibleItemScrollOffset
-            val date = stripDates.getOrNull(idx)
-            Triple(date, offset, idx)
-        }.collect { (leftDate, offset, _) ->
+            stripDates.getOrNull(idx) to offset
+        }.collect { (leftDate, offset) ->
             if (leftDate == null || programmatic.get() != 0) return@collect
-            val fullyLeft = offset == 0
-            val prev = stripLeftAnchor
-            stripLeftAnchor = leftDate
-            val towardFuture = prev != null && leftDate.isAfter(prev)
-            val towardPast = prev != null && leftDate.isBefore(prev)
             displayMonth = nextDisplayMonth(
                 current = displayMonth,
                 leftDate = leftDate,
-                fullyLeft = fullyLeft,
-                towardFuture = towardFuture || (prev == leftDate && fullyLeft && leftDate.dayOfMonth == 1),
-                towardPast = towardPast
+                fullyLeft = offset == 0
             )
         }
     }
-    // ---- 列表：多天无限拼接窗口（初始选中日 ±10，共 21 天）----
-    var windowStart by remember { mutableStateOf(state.selectedDate.minusDays(10)) }
-    var windowEnd by remember { mutableStateOf(state.selectedDate.plusDays(10)) }
-    val listDates = remember(windowStart, windowEnd) {
-        buildList {
-            var d = windowStart
-            while (!d.isAfter(windowEnd)) {
-                add(d)
-                d = d.plusDays(1)
-            }
-        }
-    }
 
-    // 某天区块的 item 数：标题 + 四个时段 + 分割线
-    fun dayItemCount(d: LocalDate, s: TodayViewModel.UiState): Int = 1 + Slot.entries.size + 1
-
-    // 某日期区块在列表中的起始 item index（按当前窗口实时计算）
-    fun dateKeyIndex(d: LocalDate, s: TodayViewModel.UiState): Int {
-        var idx = 0
-        var cur = windowStart
-        while (cur.isBefore(d)) {
-            idx += dayItemCount(cur, s)
-            cur = cur.plusDays(1)
-        }
-        return idx
-    }
-
-    // 滚动到边缘 → 自动拼接相邻 7 天；窗口超限时从对端裁剪
-    val paging = remember { mutableStateOf(false) }
+    // 任务列表边缘扩展（可滑到任意已扩展日期，上限与日期条同级）
     LaunchedEffect(listState) {
         snapshotFlow {
             val info = listState.layoutInfo
@@ -295,7 +311,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
             val last = info.visibleItemsInfo.lastOrNull()?.key as? String
             first to last
         }.collect { keys ->
-            if (paging.value) return@collect
+            if (listPaging.value || programmatic.get() != 0) return@collect
             val firstKey = keys.first ?: return@collect
             val lastKey = keys.second ?: firstKey
             val firstDate = dateFromKey(firstKey)
@@ -303,59 +319,43 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
             val s = updatedState
             when {
                 !firstDate.isAfter(windowStart.plusDays(1)) -> {
-                    paging.value = true
+                    listPaging.value = true
                     programmatic.incrementAndGet()
                     try {
-                        windowStart = windowStart.minusDays(PAGE_DAYS)
-                        if (windowStart.plusDays(MAX_WINDOW_DAYS).isBefore(windowEnd)) {
-                            windowEnd = windowStart.plusDays(MAX_WINDOW_DAYS)
+                        windowStart = windowStart.minusDays(LIST_PAGE_DAYS)
+                        if (windowStart.plusDays(LIST_MAX_DAYS).isBefore(windowEnd)) {
+                            windowEnd = windowStart.plusDays(LIST_MAX_DAYS)
                         }
-                        listState.scrollToItem(dateKeyIndex(firstDate, s))
+                        listState.scrollToItem(dateKeyIndex(firstDate, s).coerceAtLeast(0))
                     } finally {
                         programmatic.decrementAndGet()
-                        paging.value = false
+                        listPaging.value = false
                     }
                 }
                 !lastDate.isBefore(windowEnd.minusDays(1)) -> {
-                    paging.value = true
+                    listPaging.value = true
                     programmatic.incrementAndGet()
                     try {
-                        windowEnd = windowEnd.plusDays(PAGE_DAYS)
-                        if (windowEnd.minusDays(MAX_WINDOW_DAYS).isAfter(windowStart)) {
-                            windowStart = windowEnd.minusDays(MAX_WINDOW_DAYS)
+                        windowEnd = windowEnd.plusDays(LIST_PAGE_DAYS)
+                        if (windowEnd.minusDays(LIST_MAX_DAYS).isAfter(windowStart)) {
+                            windowStart = windowEnd.minusDays(LIST_MAX_DAYS)
                         }
-                        listState.scrollToItem(dateKeyIndex(firstDate, s))
+                        listState.scrollToItem(dateKeyIndex(firstDate, s).coerceAtLeast(0))
                     } finally {
                         programmatic.decrementAndGet()
-                        paging.value = false
+                        listPaging.value = false
                     }
                 }
             }
         }
     }
 
-    // 选中日变化：不在列表窗口内则重设窗口；然后滚动到该日区块
-    LaunchedEffect(state.selectedDate) {
-        val sel = state.selectedDate
-        if (sel.isBefore(windowStart) || sel.isAfter(windowEnd)) {
-            windowStart = sel.minusDays(10)
-            windowEnd = sel.plusDays(10)
-        }
-        val s = updatedState
-        val idx = dateKeyIndex(sel, s)
-        programmatic.incrementAndGet()
-        try {
-            if (idx >= 0) listState.animateScrollToItem(idx)
-        } finally {
-            programmatic.decrementAndGet()
-        }
-    }
-
-    // 小部件深链：滚动到目标日期区块的目标时段
+    // 小部件深链：滚到目标日时段
     LaunchedEffect(deepLinkSlot) {
         val slot = deepLinkSlot ?: return@LaunchedEffect
         val s = updatedState
         val sel = s.selectedDate
+        ensureListContains(sel)
         val dayIdx = dateKeyIndex(sel, s)
         val nonEmptyBefore = Slot.entries
             .filter { it.ordinal < slot.ordinal }
@@ -369,7 +369,6 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         shellVm.consumeDeepLinkSlot()
     }
 
-    // 小部件「+」：弹出今日的添加安排
     LaunchedEffect(widgetAdd) {
         if (widgetAdd) {
             vm.showAdd(state.today)
@@ -377,50 +376,47 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         }
     }
 
-    // ---- 日期栏与任务列表双向同步：用户滑动停下时对齐对端 ----
-    // 任务列表停下 → 日期栏对齐到第一个显示的日期
+    // ---- 双向跟随：停下后带动画对齐；忽略程序滚动与分页，避免回弹闪烁 ----
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .distinctUntilChanged()
-            .filter { !it && programmatic.get() == 0 }
-            .collect {
-                val firstKey = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String
-                    ?: return@collect
-                val d = dateFromKey(firstKey)
-                ensureStripContains(d)
-                val idx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, d).toInt()
-                if (idx >= 0 && idx != stripState.firstVisibleItemIndex) {
-                    programmatic.incrementAndGet()
-                    try {
-                        stripState.scrollToItem(idx)
-                    } finally {
-                        programmatic.decrementAndGet()
-                    }
+            .collect { inProgress ->
+                if (inProgress) return@collect
+                delay(48)
+                if (programmatic.get() != 0 || listPaging.value || stripPaging.value) return@collect
+                if (listState.isScrollInProgress || stripState.isScrollInProgress) return@collect
+                val d = visibleListDate() ?: return@collect
+                val stripDate = visibleStripDate()
+                if (stripDate == d && stripState.firstVisibleItemScrollOffset == 0) return@collect
+                programmatic.incrementAndGet()
+                try {
+                    ensureStripContains(d)
+                    val idx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, d).toInt().coerceAtLeast(0)
+                    stripState.animateScrollToItem(idx)
+                } finally {
+                    programmatic.decrementAndGet()
                 }
             }
     }
 
-    // 日期栏停下 → 任务列表对齐到日期栏左处的日期
     LaunchedEffect(stripState) {
         snapshotFlow { stripState.isScrollInProgress }
             .distinctUntilChanged()
-            .filter { !it && programmatic.get() == 0 }
-            .collect {
-                val idx = stripState.firstVisibleItemIndex
-                val d = stripDates.getOrNull(idx) ?: return@collect
-                if (d.isBefore(windowStart) || d.isAfter(windowEnd)) {
-                    windowStart = d.minusDays(10)
-                    windowEnd = d.plusDays(10)
-                }
-                val s = updatedState
-                val listIdx = dateKeyIndex(d, s)
-                if (listIdx != listState.firstVisibleItemIndex) {
-                    programmatic.incrementAndGet()
-                    try {
-                        listState.animateScrollToItem(listIdx)
-                    } finally {
-                        programmatic.decrementAndGet()
-                    }
+            .collect { inProgress ->
+                if (inProgress) return@collect
+                delay(48)
+                if (programmatic.get() != 0 || listPaging.value || stripPaging.value) return@collect
+                if (listState.isScrollInProgress || stripState.isScrollInProgress) return@collect
+                val d = visibleStripDate() ?: return@collect
+                val listDate = visibleListDate()
+                if (listDate == d) return@collect
+                programmatic.incrementAndGet()
+                try {
+                    ensureListContains(d)
+                    val listIdx = dateKeyIndex(d, updatedState).coerceAtLeast(0)
+                    listState.animateScrollToItem(listIdx)
+                } finally {
+                    programmatic.decrementAndGet()
                 }
             }
     }
