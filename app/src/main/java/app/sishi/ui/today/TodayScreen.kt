@@ -81,7 +81,7 @@ import app.sishi.domain.dayLabelPlain
 import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.label
 import app.sishi.domain.monthTitle
-import app.sishi.domain.nextDisplayMonth
+import app.sishi.domain.monthFromStripLeft
 import app.sishi.domain.shortDate
 import app.sishi.domain.slotStatus
 import app.sishi.domain.weekdayCn
@@ -288,18 +288,14 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     }
 
     // 月份框：基于左缘日期（1 号贴左边 / 1 号离开左边）
+    // 月份框年月 = 日期条上紧挨其右侧（当前左缘可见）那一天的年月
     LaunchedEffect(stripState, stripDates) {
         snapshotFlow {
-            val idx = stripState.firstVisibleItemIndex
-            val offset = stripState.firstVisibleItemScrollOffset
-            stripDates.getOrNull(idx) to offset
-        }.collect { (leftDate, offset) ->
-            if (leftDate == null || programmatic.get() != 0) return@collect
-            displayMonth = nextDisplayMonth(
-                current = displayMonth,
-                leftDate = leftDate,
-                fullyLeft = offset == 0
-            )
+            stripDates.getOrNull(stripState.firstVisibleItemIndex)
+        }.collect { leftDate ->
+            if (leftDate == null) return@collect
+            val month = monthFromStripLeft(leftDate)
+            if (month != displayMonth) displayMonth = month
         }
     }
 
