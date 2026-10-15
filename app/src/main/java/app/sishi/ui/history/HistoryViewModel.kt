@@ -1,4 +1,4 @@
-﻿package app.sishi.ui.history
+package app.sishi.ui.history
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -11,11 +11,19 @@ import kotlinx.coroutines.flow.*
 
 class HistoryViewModel(val repository: SishiRepository) : ViewModel() {
     data class State(val snapshot: DataSnapshot? = null, val projection: HistoryProjection = HistoryProjection(emptyList(), emptyList()))
-    private val clock = flow { while (true) { emit(java.time.ZonedDateTime.now()); delay(1000) } }
+    /** Tick near minute boundaries so logical day can flip without 1Hz recomposition. */
+    private val dayTick = flow {
+        while (true) {
+            val now = java.time.ZonedDateTime.now()
+            emit(now)
+            val sec = 60 - now.second
+            delay(((sec.coerceIn(1, 60)) * 1000L))
+        }
+    }
     private var cachedInput: DataSnapshot? = null
     private var cachedDay: java.time.LocalDate? = null
     private var cachedProjection = HistoryProjection(emptyList(), emptyList())
-    val state = combine(repository.historyData, clock) { snapshot, now ->
+    val state = combine(repository.historyData, dayTick) { snapshot, now ->
         val day = logicalToday(now, snapshot.settings.nightBelongsToPrevious)
         val input = snapshot.copy(expansions = emptyList(), revision = 0)
         if (cachedInput != input || cachedDay != day) {
@@ -23,7 +31,7 @@ class HistoryViewModel(val repository: SishiRepository) : ViewModel() {
             cachedInput = input; cachedDay = day
         }
         State(snapshot, cachedProjection)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
     var segment by mutableStateOf(0)
     var recycle by mutableStateOf(false)
     var message by mutableStateOf("")

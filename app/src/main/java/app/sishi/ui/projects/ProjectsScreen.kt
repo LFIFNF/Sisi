@@ -29,7 +29,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -77,6 +77,21 @@ import app.sishi.ui.theme.Paper
 import app.sishi.ui.theme.Spend
 import kotlin.math.abs
 
+
+/** Flatten visible (expanded) nodes for LazyColumn virtualization. */
+private fun flattenVisible(nodes: List<NodeEntity>): List<Pair<NodeEntity, Int>> {
+    val byParent = nodes.groupBy { it.parentId }
+    val out = mutableListOf<Pair<NodeEntity, Int>>()
+    fun walk(parentId: String?, depth: Int) {
+        byParent[parentId].orEmpty().sortedBy { it.sortIndex }.forEach { n ->
+            out += n to depth
+            if (n.collapsed == 0) walk(n.id, depth + 1)
+        }
+    }
+    walk(null, 0)
+    return out
+}
+
 @Composable
 fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val vm: ProjectsViewModel = viewModel { ProjectsViewModel(container.repository, shellVm) }
@@ -117,60 +132,67 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
         Spacer(Modifier.height(8.dp))
 
         // 树（只展示未完成节点）
+        val visible = remember(nodes) { flattenVisible(nodes) }
+        // Keep rowY only for currently visible rows (avoid drop onto collapsed ghosts).
+        LaunchedEffect(visible.map { it.first.id }) {
+            val ids = visible.map { it.first.id }.toSet()
+            rowY.keys.filter { it !in ids }.forEach { rowY.remove(it) }
+        }
+
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
-            nodes.filter { it.parentId == null }.forEach { root ->
-                item(key = root.id) {
-                    ProjectNodeRow(
-                        node = root,
-                        depth = 0,
-                        allNodes = nodes,
-                        onToggle = { vm.toggleCollapsed(it) },
-                        onPick = { vm.onMenuSchedule(it) },
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            vm.openMenu(it)
-                        },
-                        rowY = rowY,
-                        draggingId = draggingId,
-                        dragOffset = dragOffset,
-                        dragY = { y -> dragY = y },
-                        onDragStart = { id, startY ->
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            draggingId = id
-                            dragY = startY
-                            dragOffset = 0f
-                        },
-                        onDrag = { delta ->
-                            dragY += delta
-                            dragOffset += delta
-                        },
-                        onDragEnd = {
-                            val t = draggingId
-                            draggingId = null
-                            if (t != null) {
-                                // 找最近命中行（排除自己）
-                                val dest = rowY.entries
-                                    .filter { it.key != t }
-                                    .minByOrNull { abs((it.value.top + it.value.bottom) / 2f - dragY) }
-                                if (dest != null) {
-                                    val top = dest.value.top.toFloat()
-                                    val bot = dest.value.bottom.toFloat()
-                                    val sixth = (bot - top) / 6f
-                                    val slot = when {
-                                        // 上下各约 1/6：插入到对应位置；中间约 4/6：挂到该父级下
-                                        dragY < top + sixth -> ProjectsViewModel.QuickDrop.BEFORE
-                                        dragY > bot - sixth -> ProjectsViewModel.QuickDrop.AFTER
-                                        else -> ProjectsViewModel.QuickDrop.INTO
-                                    }
-                                    vm.quickMove(t, dest.key, slot)
+            items(
+                count = visible.size,
+                key = { visible[it].first.id }
+            ) { index ->
+                val (node, depth) = visible[index]
+                val hasChildren = nodes.any { it.parentId == node.id }
+                ProjectNodeRowFlat(
+                    node = node,
+                    depth = depth,
+                    hasChildren = hasChildren,
+                    onToggle = { vm.toggleCollapsed(it) },
+                    onPick = { vm.onMenuSchedule(it) },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        vm.openMenu(it)
+                    },
+                    rowY = rowY,
+                    draggingId = draggingId,
+                    dragOffset = dragOffset,
+                    onDragStart = { id, startY ->
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        draggingId = id
+                        dragY = startY
+                        dragOffset = 0f
+                    },
+                    onDrag = { delta ->
+                        dragY += delta
+                        dragOffset += delta
+                    },
+                    onDragEnd = {
+                        val tgt = draggingId
+                        draggingId = null
+                        if (tgt != null) {
+                            val dest = rowY.entries
+                                .filter { it.key != tgt }
+                                .minByOrNull { kotlin.math.abs((it.value.top + it.value.bottom) / 2f - dragY) }
+                            if (dest != null) {
+                                val top = dest.value.top.toFloat()
+                                val bot = dest.value.bottom.toFloat()
+                                val sixth = (bot - top) / 6f
+                                val slot = when {
+                                    dragY < top + sixth -> ProjectsViewModel.QuickDrop.BEFORE
+                                    dragY > bot - sixth -> ProjectsViewModel.QuickDrop.AFTER
+                                    else -> ProjectsViewModel.QuickDrop.INTO
                                 }
+                                vm.quickMove(tgt, dest.key, slot)
                             }
                         }
-                    )
-                }
+                    }
+                )
             }
             if (nodes.isEmpty()) {
                 item {
@@ -230,122 +252,101 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             onDelete = { vm.deleteNodeFromRename(s.node) },
             onDismiss = { vm.dismissSheet() }
         )
-        is ProjectsViewModel.Sheet.Move -> MoveDialog(
-            target = s.node,
-            candidates = vm.moveCandidates(s.node),
-            onPick = { newParent -> vm.moveNode(s.node.id, newParent) },
-            onDismiss = { vm.dismissSheet() }
-        )
     }
 
 }
 
 /** 递归渲染节点树。右侧抓手长按拖动；行本身点击折叠／排程，长按打开菜单。 */
+
+/** Flat row for LazyColumn; only the dragged row applies translation. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ProjectNodeRow(
+private fun ProjectNodeRowFlat(
     node: NodeEntity,
     depth: Int,
-    allNodes: List<NodeEntity>,
+    hasChildren: Boolean,
     onToggle: (NodeEntity) -> Unit,
     onPick: (NodeEntity) -> Unit,
     onLongClick: (NodeEntity) -> Unit,
     rowY: androidx.compose.runtime.snapshots.SnapshotStateMap<String, IntRect>,
     draggingId: String?,
     dragOffset: Float,
-    dragY: (Float) -> Unit,
     onDragStart: (String, Float) -> Unit,
     onDrag: (Float) -> Unit,
     onDragEnd: () -> Unit
 ) {
-    val children = allNodes.filter { it.parentId == node.id }.sortedBy { it.sortIndex }
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .padding(start = (depth * 20).dp)
-                .graphicsLayer {
-                    translationY = if (draggingId == node.id) dragOffset else 0f
-                    alpha = if (draggingId == node.id) 0.5f else 1f
-                }
-                .background(Paper, RoundedCornerShape(12.dp))
-                .onGloballyPositioned { coords ->
-                    val b = coords.boundsInWindow()
-                    rowY[node.id] = IntRect(
-                        b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()
-                    )
-                }
-                .combinedClickable(
-                    onClick = {
-                        if (children.isNotEmpty()) onToggle(node) else onPick(node)
+    val isDragging = draggingId == node.id
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(start = (depth * 20).dp)
+            .graphicsLayer {
+                translationY = if (isDragging) dragOffset else 0f
+                alpha = if (isDragging) 0.5f else 1f
+            }
+            .background(Paper, RoundedCornerShape(12.dp))
+            .onGloballyPositioned { coords ->
+                val b = coords.boundsInWindow()
+                rowY[node.id] = IntRect(
+                    b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()
+                )
+            }
+            .combinedClickable(
+                onClick = {
+                    if (hasChildren) onToggle(node) else onPick(node)
+                },
+                onLongClick = { onLongClick(node) }
+            )
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+            if (hasChildren) {
+                Icon(
+                    imageVector = if (node.collapsed == 1) {
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight
+                    } else {
+                        Icons.Outlined.KeyboardArrowDown
                     },
-                    onLongClick = { onLongClick(node) }
+                    contentDescription = if (node.collapsed == 1) "展开" else "折叠",
+                    modifier = Modifier.clickable { onToggle(node) }
                 )
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 箭头区固定 28dp：有子级显示可点箭头，无子级显示减号
-            Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-                if (children.isNotEmpty()) {
-                    Icon(
-                        imageVector = if (node.collapsed == 1) {
-                            Icons.Outlined.KeyboardArrowRight
-                        } else {
-                            Icons.Outlined.KeyboardArrowDown
+            } else {
+                Text(text = "-", style = MaterialTheme.typography.bodyLarge, color = Faint)
+            }
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = node.name,
+            style = MaterialTheme.typography.bodyLarge,
+            color = Fg,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.Filled.DragHandle,
+            contentDescription = "拖动",
+            tint = Faint,
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .pointerInput(node.id) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = { off ->
+                            val top = rowY[node.id]?.top?.toFloat() ?: 0f
+                            onDragStart(node.id, top + off.y)
                         },
-                        contentDescription = if (node.collapsed == 1) "展开" else "折叠",
-                        modifier = Modifier.clickable { onToggle(node) }
-                    )
-                } else {
-                    Text(
-                        text = "-",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Faint
+                        onDrag = { change, off ->
+                            change.consume()
+                            onDrag(off.y)
+                        },
+                        onDragEnd = { onDragEnd() }
                     )
                 }
-            }
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = node.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Fg,
-                modifier = Modifier.weight(1f)
-            )
-            // 右侧抓手：仅长按抓手启动拖动
-            Icon(
-                imageVector = Icons.Filled.DragHandle,
-                contentDescription = "拖动",
-                tint = Faint,
-                modifier = Modifier
-                    .padding(end = 4.dp)
-                    .pointerInput(node.id) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { off ->
-                                val top = rowY[node.id]?.top?.toFloat() ?: 0f
-                                onDragStart(node.id, top + off.y)
-                            },
-                            onDrag = { change, off ->
-                                change.consume()
-                                onDrag(off.y)
-                            },
-                            onDragEnd = { onDragEnd() }
-                        )
-                    }
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        if (node.collapsed == 0) {
-            children.forEach { child ->
-                ProjectNodeRow(
-                    child, depth + 1, allNodes,
-                    onToggle, onPick, onLongClick,
-                    rowY, draggingId, dragOffset, dragY, onDragStart, onDrag, onDragEnd
-                )
-            }
-        }
+        )
     }
+    Spacer(Modifier.height(6.dp))
 }
+
 
 /** 项目统一输入弹窗（添加主题 / 添加同级 / 添加子级 / 编辑名称）：底部弹出，关闭即保存，名称空则直接关闭。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -441,30 +442,3 @@ internal fun NameInputSheet(
     }
 }
 
-@Composable
-private fun MoveDialog(
-    target: NodeEntity,
-    candidates: List<NodeEntity?>,
-    onPick: (String?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("移动「${target.name}」到") },
-        text = {
-            Column {
-                TextButton(onClick = { onPick(null) }) {
-                    Text("作为主题（顶层）", color = Accent)
-                }
-                candidates.filterNotNull().forEach { candidate ->
-                    TextButton(onClick = { onPick(candidate.id) }) {
-                        Text(candidate.name)
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
-        }
-    )
-}

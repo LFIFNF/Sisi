@@ -361,8 +361,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             today = state.today,
                             selected = d == state.selectedDate,
                             isToday = d == state.today,
-                            dayScore = state.dayScore(d),
-                            statuses = Slot.entries.map { slotStatus(state.arrangements, d.toString(), it) },
+                            statuses = state.statusesOf(d),
                             modifier = Modifier.width(48.dp),
                             onClick = { shellVm.selectDate(d) }
                         )
@@ -394,7 +393,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             arrangements = state.arrangementsOf(d, slot),
                             nodes = state.nodes,
                             // 当前时段高亮：仅逻辑今天的区块里、当前时段才铺深灰底浅黄字
-                            highlight = (d == state.today && slot == currentSlot()),
+                            highlight = (d == state.today && slot == state.currentSlot),
                             onClick = { vm.showEdit(it) },
                             onEmptyClick = { vm.showAdd(d, slot) },
                             onLongClick = { arr, bounds ->
@@ -835,7 +834,6 @@ private fun DayCell(
     today: LocalDate,
     selected: Boolean,
     isToday: Boolean,
-    dayScore: Int,
     statuses: List<SlotStatus>,
     modifier: Modifier = Modifier,
     onClick: () -> Unit

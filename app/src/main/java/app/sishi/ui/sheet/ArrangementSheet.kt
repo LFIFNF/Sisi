@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,7 +76,6 @@ fun ArrangementSheet(
     val context = androidx.compose.ui.platform.LocalContext.current
     val session = (context.applicationContext as app.sishi.SishiApp).container.session
     val settings by session.settings.collectAsState()
-    val sessionToken by session.state.collectAsState()
     val isEdit = initial != null
     var date by remember { mutableStateOf(initialDate) }
     var record by remember(initial?.id) { mutableStateOf(initial?.record ?: "") }
@@ -176,11 +175,10 @@ fun ArrangementSheet(
                     Text("当前分数：${scoreText.ifBlank { "未评分" }}${if (scoreText == "6") "（原有记录）" else ""}", style = MaterialTheme.typography.labelSmall)
                     if (scoreEnabled && scoreText.isNotBlank()) TextButton(onClick = { scoreText = "" }) { Text("清除评分") }
                 }
-            val formRepository = remember(sessionToken) { session.repository(sessionToken) }
-            val snapshot by formRepository.historyData.collectAsState(initial = null)
-            val rule = snapshot?.policies?.firstOrNull { it.date == date.toString() && it.slot == slot.storage }?.rule
-            Text(if (rule != null) "此时段：${if (rule == "MAX") "最高分计分" else "相加计分"}（已锁定）"
-                else "首次评分将采用：${if (settings.singleSlotScoreLimitEnabled) "最高分计分" else "相加计分"}", style = MaterialTheme.typography.labelSmall)
+            Text(
+                "计分规则以该时段首次评分为准；当前默认：${if (settings.singleSlotScoreLimitEnabled) "最高分计分" else "相加计分"}",
+                style = MaterialTheme.typography.labelSmall
+            )
             }
 
             Spacer8()
@@ -247,9 +245,10 @@ fun ArrangementSheet(
                         title = node.name
                     },
                     onToggleCollapsed = { node ->
+                        // node.collapsed already the desired value (ProjectTreeList local override)
                         scope.launch {
                             val repo = (context.applicationContext as app.sishi.SishiApp).container.repository
-                            repo.updateNode(node.copy(collapsed = if (node.collapsed == 1) 0 else 1))
+                            repo.updateNode(node)
                         }
                     }
                 )
@@ -324,14 +323,25 @@ fun ProjectTreeList(
     onPick: (NodeEntity) -> Unit,
     onToggleCollapsed: (NodeEntity) -> Unit
 ) {
+    val byParent = remember(nodes) { nodes.groupBy { it.parentId } }
     val depth = remember(nodes) { nodeDepth(nodes) }
+    // Local overrides so toggle feels instant without waiting for global snapshot.
+    var collapsedLocal by remember(nodes) {
+        mutableStateOf(nodes.associate { it.id to it.collapsed })
+    }
+    fun toggle(node: NodeEntity) {
+        val next = if ((collapsedLocal[node.id] ?: node.collapsed) == 1) 0 else 1
+        collapsedLocal = collapsedLocal + (node.id to next)
+        onToggleCollapsed(node.copy(collapsed = next))
+    }
     Column {
-        nodes.filter { it.parentId == null }.forEach { root ->
+        byParent[null].orEmpty().forEach { root ->
             ProjectTreeRow(
-                nodes = nodes,
+                byParent = byParent,
                 node = root,
                 depth = depth,
-                onToggle = onToggleCollapsed,
+                collapsedLocal = collapsedLocal,
+                onToggle = { toggle(it) },
                 onPick = onPick
             )
         }
@@ -340,14 +350,15 @@ fun ProjectTreeList(
 
 @Composable
 private fun ProjectTreeRow(
-    nodes: List<NodeEntity>,
+    byParent: Map<String?, List<NodeEntity>>,
     node: NodeEntity,
     depth: Map<String, Int>,
+    collapsedLocal: Map<String, Int>,
     onToggle: (NodeEntity) -> Unit,
     onPick: (NodeEntity) -> Unit
 ) {
-    val children = nodes.filter { it.parentId == node.id }
-    val expanded = node.collapsed == 0
+    val children = byParent[node.id].orEmpty()
+    val expanded = (collapsedLocal[node.id] ?: node.collapsed) == 0
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -360,7 +371,7 @@ private fun ProjectTreeRow(
                     imageVector = if (expanded) {
                         Icons.Outlined.KeyboardArrowDown
                     } else {
-                        Icons.Outlined.KeyboardArrowRight
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight
                     },
                     contentDescription = if (expanded) "折叠" else "展开"
                 )
@@ -379,15 +390,16 @@ private fun ProjectTreeRow(
     }
     if (expanded) {
         children.forEach { child ->
-            ProjectTreeRow(nodes, child, depth, onToggle, onPick)
+            ProjectTreeRow(byParent, child, depth, collapsedLocal, onToggle, onPick)
         }
     }
 }
 
 private fun nodeDepth(nodes: List<NodeEntity>): Map<String, Int> {
+    val byParent = nodes.groupBy { it.parentId }
     val result = mutableMapOf<String, Int>()
     fun walk(id: String?, d: Int) {
-        nodes.filter { it.parentId == id }.forEach { n ->
+        byParent[id].orEmpty().forEach { n ->
             result[n.id] = d
             walk(n.id, d + 1)
         }

@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import app.sishi.data.db.*
 import app.sishi.data.repo.SishiRepository
 import app.sishi.data.SettingsStore
+import app.sishi.domain.repairNodeCycles
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
@@ -24,6 +25,12 @@ data class DataSnapshot(val nodes: List<NodeEntity>, val arrangements: List<Arra
     val expansions: List<HistoryExpansion> = emptyList(),
     val completions: List<NodeCompletionEntity> = emptyList())
 
+/** Compare business content; ignore node.collapsed and revision (UI-only / meta). */
+fun DataSnapshot.businessKey(): DataSnapshot = copy(
+    revision = 0,
+    nodes = nodes.map { it.copy(collapsed = 0) }
+)
+
 class DataSession(val context: Context, private val databaseProvider: (String) -> SishiDatabase = { SishiDatabase.forMode(context, it) }) {
     private val mutex = Mutex()
     private val modeFile = AtomicFile(File(context.noBackupFilesDir, "active-mode"))
@@ -32,6 +39,9 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
     val busy = MutableStateFlow(false)
     val error = MutableStateFlow<String?>(null)
     val settings = MutableStateFlow(ModeSettings())
+    /** Shared snapshot: one publish per business write; all UI collectors share this. */
+    private val _data = MutableStateFlow<DataSnapshot?>(null)
+    val data: StateFlow<DataSnapshot?> = _data.asStateFlow()
     val device = context.getSharedPreferences("sishi_device", Context.MODE_PRIVATE)
     private class Held(val owner: DataSession) : AbstractCoroutineContextElement(Key) {
         companion object Key : CoroutineContext.Key<Held>
@@ -43,7 +53,13 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         modeFile.openRead().bufferedReader().use { it.readText() }.also { require(it == "normal" || it == "test") }
     fun database(mode: String = state.value.mode) = databaseProvider(mode)
     init {
-        runBlocking(Dispatchers.IO) { initialize(state.value.mode); database().withTransaction { maintainMetadata(state.value.mode) }; settings.value = database().sishiDao().settings()!! }
+        // Blocking init on IO keeps AppContainer construction fail-fast; work is off the main thread.
+        runBlocking(Dispatchers.IO) {
+            initialize(state.value.mode)
+            database().withTransaction { maintainMetadata(state.value.mode) }
+            settings.value = database().sishiDao().settings()!!
+            _data.value = snapshotUnlocked(state.value.mode)
+        }
     }
     private suspend fun initialize(mode: String) {
         val db = database(mode)
@@ -77,19 +93,27 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         if (currentCoroutineContext()[TransactionHeld] != null) return@access block()
         withContext(NonCancellable) {
         val db = database(token.mode)
-        var changed = false
+        var businessChanged = false
+        var contentChanged = false
         val result = db.withTransaction {
             val before = if (write) snapshotUnlocked(token.mode) else null
             if (write) maintainMetadata(token.mode)
             val result = withContext(TransactionHeld()) { block() }
             if (write) maintainMetadata(token.mode)
-            changed = write && before != snapshotUnlocked(token.mode)
-            if (changed) db.sishiDao().changed()
+            val after = if (write) snapshotUnlocked(token.mode) else null
+            contentChanged = write && before != null && after != null && before != after
+            businessChanged = write && before != null && after != null &&
+                before.businessKey() != after.businessKey()
+            if (businessChanged) db.sishiDao().changed()
             result
         }
-        if (changed) {
-            settings.value = db.sishiDao().settings()!!
-            app.sishi.widget.TodayWidgetUpdater.refresh(context, "数据提交")
+        if (write && (businessChanged || contentChanged)) {
+            val snap = db.withTransaction { snapshotUnlocked(token.mode) }
+            _data.value = snap
+            if (businessChanged) {
+                settings.value = snap.settings
+                app.sishi.widget.TodayWidgetUpdater.refresh(context, "数据提交")
+            }
         }
         result
         }
@@ -106,6 +130,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                     d.changed()
                 }
             }
+            _data.value = snapshotUnlocked(token.mode)
         }
     }
     private suspend fun snapshotUnlocked(mode: String): DataSnapshot {
@@ -115,6 +140,11 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
     }
     private suspend fun maintainMetadata(mode: String) {
         val d = database(mode).sishiDao()
+        // Repair cycles once on write path (not inside observe Flow).
+        val originalNodes = d.allNodes()
+        val repaired = repairNodeCycles(originalNodes)
+        val nodeFixes = repaired.filterIndexed { index, node -> node != originalNodes[index] }
+        if (nodeFixes.isNotEmpty()) d.updateNodes(nodeFixes)
         val before = snapshotUnlocked(mode)
         val enriched = app.sishi.domain.withSourceSnapshots(before)
         val oldArrangements = before.arrangements.associateBy { it.id }
@@ -129,6 +159,12 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         if (rules.isNotEmpty()) {
             val nodes = d.allNodes()
             d.insertMembers(rules.flatMap { app.sishi.domain.matchingMembers(it, nodes, arrangements, enriched.completions) })
+        }
+    }
+    /** UI-only write (e.g. collapsed): no maintainMetadata / revision / widget / shared snapshot. */
+    suspend fun <T> writeUi(token: Session, block: suspend () -> T): T = access(token) {
+        withContext(NonCancellable) {
+            database(token.mode).withTransaction { block() }
         }
     }
     fun repository(token: Session = state.value): SishiRepository {
@@ -154,6 +190,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         catch (e: Exception) { modeFile.failWrite(out); throw e }
         settings.value = database(target).sishiDao().settings()!!
         state.value = Session(target)
+        _data.value = snapshotUnlocked(target)
         }
     }
     suspend fun replace(token: Session, data: DataSnapshot, beforeCommit: suspend () -> Unit = {}) = access(token) {
@@ -172,6 +209,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         }
         settings.value = data.settings
         state.value = Session(token.mode)
+        _data.value = snapshotUnlocked(token.mode)
         }
     }
     suspend fun clearTest(token: Session) = transaction(token) {

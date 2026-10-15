@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class TodayViewModel(
@@ -32,15 +33,25 @@ class TodayViewModel(
         val arrangements: List<ArrangementEntity> = emptyList(),
         val nodes: List<NodeEntity> = emptyList(),
         val nameUses: List<NameUseEntity> = emptyList(),
-        val policies: List<app.sishi.data.db.SlotScorePolicy> = emptyList()
+        val policies: List<app.sishi.data.db.SlotScorePolicy> = emptyList(),
+        val arrangementsBySlot: Map<Pair<String, String>, List<ArrangementEntity>> = emptyMap(),
+        val currentSlot: Slot = app.sishi.domain.currentSlot()
     ) {
         fun dayScore(date: LocalDate): Int =
             app.sishi.domain.dayScore(arrangements, date.toString(), policies)
 
         fun arrangementsOf(date: LocalDate, slot: Slot): List<ArrangementEntity> =
-            arrangements
-                .filter { it.date == date.toString() && it.slot == slot.storage }
-                .sortedBy { it.createdAt }
+            arrangementsBySlot[date.toString() to slot.storage].orEmpty()
+
+        fun statusesOf(date: LocalDate): List<app.sishi.domain.SlotStatus> =
+            Slot.entries.map { slot ->
+                val list = arrangementsOf(date, slot)
+                when {
+                    list.isEmpty() -> app.sishi.domain.SlotStatus.Empty
+                    list.all { it.completedAt != null } -> app.sishi.domain.SlotStatus.Done
+                    else -> app.sishi.domain.SlotStatus.Open
+                }
+            }
     }
 
     sealed interface SheetState {
@@ -54,18 +65,32 @@ class TodayViewModel(
         ) : SheetState
     }
 
+    /** Minute-aligned tick: refresh logical today / current slot without 1Hz recomposition. */
+    private val clockTick = kotlinx.coroutines.flow.flow {
+        while (true) {
+            val now = java.time.ZonedDateTime.now()
+            emit(now)
+            delay(((60 - now.second).coerceIn(1, 60)) * 1000L)
+        }
+    }
+
     val state: StateFlow<UiState> = combine(
         shellVm.selectedDate,
         repository.historyData,
-        shellVm.nightBelongsToPrevious
-    ) { date, snapshot, nightPrev ->
+        shellVm.nightBelongsToPrevious,
+        clockTick
+    ) { date, snapshot, nightPrev, now ->
+        val arrangements = snapshot.arrangements
         UiState(
             selectedDate = date,
-            today = logicalToday(now = java.time.ZonedDateTime.now(), nightBelongsToPrevious = nightPrev),
-            arrangements = snapshot.arrangements,
+            today = logicalToday(now = now, nightBelongsToPrevious = nightPrev),
+            arrangements = arrangements,
             nodes = snapshot.nodes,
             nameUses = snapshot.names,
-            policies = snapshot.policies
+            policies = snapshot.policies,
+            arrangementsBySlot = arrangements.groupBy { it.date to it.slot }
+                .mapValues { (_, rows) -> rows.sortedBy { it.createdAt } },
+            currentSlot = app.sishi.domain.currentSlot(now)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 

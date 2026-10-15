@@ -31,7 +31,11 @@ import app.sishi.widget.TodayWidgetUpdater
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+
+/** Business data failure (not coroutine cancellation). */
+class DataOpException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** 删除节点前的快照（被删子树 + 相关安排），供「撤销删除」原样重建。 */
 data class NodeDeleteSnapshot(
@@ -54,18 +58,25 @@ class SishiRepository(
         session.transaction(token, block = block)
     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
       catch (e: Exception) {
-        session.error.value = e.message ?: "数据保存失败，请重试"
-        throw kotlinx.coroutines.CancellationException("数据操作失败", e)
+        val msg = e.message ?: "数据保存失败，请重试"
+        session.error.value = msg
+        throw DataOpException(msg, e)
+    }
+    private suspend fun <T> guardUi(block: suspend () -> T): T = try {
+        session.writeUi(token, block = block)
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) {
+        val msg = e.message ?: "数据保存失败，请重试"
+        session.error.value = msg
+        throw DataOpException(msg, e)
     }
     suspend fun <T> atomic(block: suspend () -> T): T = guard(block)
 
-    val nodes: Flow<List<NodeEntity>> = dao.observeNodes().map { observed ->
-        if (repairNodeCycles(observed) == observed) observed else snapshotNodes()
-    }
+    val nodes: Flow<List<NodeEntity>> = dao.observeNodes()
     val arrangements: Flow<List<ArrangementEntity>> = dao.observeArrangements()
     val spends: Flow<List<SpendEntity>> = dao.observeSpends()
     val nameUses: Flow<List<NameUseEntity>> = dao.observeNameUses()
-    val historyData = dao.observeMeta().map { session.snapshot(token) }
+    val historyData = session.data.filterNotNull()
     suspend fun editArrangement(a: ArrangementEntity, baseline: ArrangementEntity? = null): Unit = guard {
         val current = dao.arrangementById(a.id) ?: error("安排已删除，请重新打开")
         if (baseline != null) check(current.record == baseline.record && current.score == baseline.score && current.nodeId == baseline.nodeId) { "安排已改变，请重新打开" }
@@ -295,22 +306,25 @@ class SishiRepository(
     
     }
 
-    suspend fun updateNode(node: NodeEntity): Boolean = guard { 
-        val updated = db.withTransaction {
-            if (!canMoveNode(dao.allNodes(), node.id, node.parentId)) return@withTransaction false
-            dao.updateNode(node)
-            // 节点改名时，未完成的对应安排标题同步改名
-            if (node.completedAt == null) {
-                val arrangements = dao.allArrangements()
-                    .filter { it.nodeId == node.id && it.completedAt == null && it.title != node.name }
-                    .map { it.copy(title = node.name) }
-                if (arrangements.isNotEmpty()) dao.updateArrangements(arrangements)
+    suspend fun updateNode(node: NodeEntity): Boolean {
+        val existing = session.access(token) { dao.nodeById(node.id) } ?: return false
+        val collapsedOnly = existing.copy(collapsed = node.collapsed) == node
+        if (collapsedOnly) return guardUi { dao.updateNode(node); true }
+        return guard {
+            val updated = db.withTransaction {
+                if (!canMoveNode(dao.allNodes(), node.id, node.parentId)) return@withTransaction false
+                dao.updateNode(node)
+                if (node.completedAt == null) {
+                    val arrangements = dao.allArrangements()
+                        .filter { it.nodeId == node.id && it.completedAt == null && it.title != node.name }
+                        .map { it.copy(title = node.name) }
+                    if (arrangements.isNotEmpty()) dao.updateArrangements(arrangements)
+                }
+                true
             }
-            true
+            if (updated) refreshWidget("编辑节点")
+            updated
         }
-        if (updated) refreshWidget("编辑节点")
-        return@guard updated
-    
     }
 
     /**

@@ -36,7 +36,6 @@ class ProjectsViewModel(
         data class Schedule(val node: NodeEntity) : Sheet
         data class AddNode(val parentId: String?, val title: String, val insertFirst: Boolean = false) : Sheet
         data class Rename(val node: NodeEntity) : Sheet
-        data class Move(val node: NodeEntity) : Sheet
     }
 
     var sheet by mutableStateOf<Sheet>(Sheet.Hidden)
@@ -109,10 +108,6 @@ class ProjectsViewModel(
         menuTarget = null
     }
 
-    fun onMenuMove(node: NodeEntity) {
-        sheet = Sheet.Move(node)
-        menuTarget = null
-    }
 
     fun onMenuDelete(node: NodeEntity) {
         deleteTarget = null
@@ -158,6 +153,8 @@ class ProjectsViewModel(
                     shellVm.emitSnackbar(if (repository.undoOperation(undo)) "已撤销" else "数据已有后续修改，无法撤销本次操作")
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     if (kotlinx.coroutines.currentCoroutineContext().isActive) shellVm.emitSnackbar(e.message ?: "撤销失败，请重试")
+                } catch (e: Exception) {
+                    shellVm.emitSnackbar(e.message ?: "撤销失败，请重试")
                 }
             }
         }
@@ -233,22 +230,6 @@ class ProjectsViewModel(
         }
     }
 
-    /** 移动：不能移到自己或子孙下面；可移到「作为主题（顶层）」。 */
-    fun moveCandidates(target: NodeEntity): List<NodeEntity?> {
-        val all = nodes.value
-        val forbidden = descendantIds(all, target.id).toSet() + target.id
-        return listOf(null) + all.filter { it.id !in forbidden }
-    }
-
-    fun moveNode(nodeId: String, newParentId: String?) {
-        viewModelScope.launch {
-            if (repository.reorderNode(nodeId, newParentId, null)) {
-                sheet = Sheet.Hidden
-            } else {
-                shellVm.emitSnackbar("无法移动到自身或子孙项目下，或目标已失效")
-            }
-        }
-    }
 
     /** 排进日程：选日期 + 时段，标题 = 节点名，nodeId = 该节点，分数空。成功弹「保存成功」+ 撤销。 */
     fun scheduleNode(node: NodeEntity, title: String, date: LocalDate, slot: Slot) {
