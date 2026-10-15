@@ -123,7 +123,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
 
         // 说明
         Text(
-            text = "长按一项可添加同级、添加子级、编辑或删除。右侧抓手长按可拖动；落到上下约 1/6 插入，中间约 4/6 挂为子级。无折叠箭头表示没有子级。",
+            text = "长按一项可添加同级、添加子级、编辑或删除。右侧抓手长按可拖动（不弹菜单）；落到上下约 1/6 插入，中间约 4/6 挂为子级；拖到列表末尾空白松手变为顶层主题。无折叠箭头表示没有子级。",
             style = MaterialTheme.typography.labelSmall,
             color = Faint,
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -163,6 +163,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                     draggingId = draggingId,
                     dragOffset = dragOffset,
                     onDragStart = { id, startY ->
+                        vm.dismissMenu()
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         draggingId = id
                         dragY = startY
@@ -176,19 +177,25 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         val tgt = draggingId
                         draggingId = null
                         if (tgt != null) {
-                            val dest = rowY.entries
-                                .filter { it.key != tgt }
-                                .minByOrNull { kotlin.math.abs((it.value.top + it.value.bottom) / 2f - dragY) }
-                            if (dest != null) {
-                                val top = dest.value.top.toFloat()
-                                val bot = dest.value.bottom.toFloat()
-                                val sixth = (bot - top) / 6f
-                                val slot = when {
-                                    dragY < top + sixth -> ProjectsViewModel.QuickDrop.BEFORE
-                                    dragY > bot - sixth -> ProjectsViewModel.QuickDrop.AFTER
-                                    else -> ProjectsViewModel.QuickDrop.INTO
+                            val others = rowY.entries.filter { it.key != tgt }
+                            // 松手在列表末尾空白（低于所有行底）→ 顶层主题
+                            if (ProjectsViewModel.dropTargetIsRootGap(dragY, others.map { it.value.bottom })) {
+                                vm.quickMoveToRoot(tgt)
+                            } else {
+                                val dest = others.minByOrNull {
+                                    kotlin.math.abs((it.value.top + it.value.bottom) / 2f - dragY)
                                 }
-                                vm.quickMove(tgt, dest.key, slot)
+                                if (dest != null) {
+                                    val top = dest.value.top.toFloat()
+                                    val bot = dest.value.bottom.toFloat()
+                                    val sixth = (bot - top) / 6f
+                                    val slot = when {
+                                        dragY < top + sixth -> ProjectsViewModel.QuickDrop.BEFORE
+                                        dragY > bot - sixth -> ProjectsViewModel.QuickDrop.AFTER
+                                        else -> ProjectsViewModel.QuickDrop.INTO
+                                    }
+                                    vm.quickMove(tgt, dest.key, slot)
+                                }
                             }
                         }
                     }
@@ -292,37 +299,44 @@ private fun ProjectNodeRowFlat(
                     b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()
                 )
             }
-            .combinedClickable(
-                onClick = {
-                    if (hasChildren) onToggle(node) else onPick(node)
-                },
-                onLongClick = { onLongClick(node) }
-            )
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-            if (hasChildren) {
-                Icon(
-                    imageVector = if (node.collapsed == 1) {
-                        Icons.AutoMirrored.Outlined.KeyboardArrowRight
-                    } else {
-                        Icons.Outlined.KeyboardArrowDown
+        // 点击/长按菜单仅覆盖抓手以外区域，避免长按抓手弹出菜单
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .combinedClickable(
+                    onClick = {
+                        if (hasChildren) onToggle(node) else onPick(node)
                     },
-                    contentDescription = if (node.collapsed == 1) "展开" else "折叠",
-                    modifier = Modifier.clickable { onToggle(node) }
-                )
-            } else {
-                Text(text = "-", style = MaterialTheme.typography.bodyLarge, color = Faint)
+                    onLongClick = { onLongClick(node) }
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+                if (hasChildren) {
+                    Icon(
+                        imageVector = if (node.collapsed == 1) {
+                            Icons.AutoMirrored.Outlined.KeyboardArrowRight
+                        } else {
+                            Icons.Outlined.KeyboardArrowDown
+                        },
+                        contentDescription = if (node.collapsed == 1) "展开" else "折叠",
+                        modifier = Modifier.clickable { onToggle(node) }
+                    )
+                } else {
+                    Text(text = "-", style = MaterialTheme.typography.bodyLarge, color = Faint)
+                }
             }
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = node.name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Fg,
+                modifier = Modifier.weight(1f)
+            )
         }
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = node.name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = Fg,
-            modifier = Modifier.weight(1f)
-        )
         Icon(
             imageVector = Icons.Filled.DragHandle,
             contentDescription = "拖动",
@@ -339,7 +353,8 @@ private fun ProjectNodeRowFlat(
                             change.consume()
                             onDrag(off.y)
                         },
-                        onDragEnd = { onDragEnd() }
+                        onDragEnd = { onDragEnd() },
+                        onDragCancel = { onDragEnd() }
                     )
                 }
         )

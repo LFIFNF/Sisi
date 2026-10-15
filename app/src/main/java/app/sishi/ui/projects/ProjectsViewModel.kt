@@ -52,6 +52,22 @@ class ProjectsViewModel(
     /** 拖拽落点：BEFORE=上约 1/6 插入前，INTO=中约 4/6 挂到该父级下，AFTER=下约 1/6 插入后。 */
     enum class QuickDrop { BEFORE, INTO, AFTER }
 
+    companion object {
+        /** 拖放 Y 低于其它行底边（加余量）则视为列表末尾空白 → 升为顶层。 */
+        fun dropTargetIsRootGap(dragY: Float, otherBottoms: Collection<Int>, slackPx: Float = 12f): Boolean {
+            if (otherBottoms.isEmpty()) return true
+            return dragY > (otherBottoms.maxOrNull() ?: Int.MIN_VALUE) + slackPx
+        }
+    }
+
+    /** 拖到列表末尾空白：升为顶层主题（parentId = null）。 */
+    fun quickMoveToRoot(targetId: String) {
+        viewModelScope.launch {
+            val moved = repository.reorderNode(targetId, null, null)
+            if (!moved) shellVm.emitSnackbar("无法移动到自身或子孙项目下，或目标已失效")
+        }
+    }
+
     fun quickMove(targetId: String, destId: String, slot: QuickDrop) {
         if (targetId == destId) return
         viewModelScope.launch {
