@@ -366,6 +366,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             },
             onSaveRecurrence = { entity -> vm.saveNodeRecurrence(s.node.id, entity) },
             onClearRecurrence = { vm.clearNodeRecurrence(s.node.id) },
+            onMarkComplete = { vm.markComplete(s.node.id) },
             onDismiss = { vm.dismissSheet() }
         )
         is ProjectsViewModel.Sheet.AddRecurrence -> StandaloneRecurrenceSheet(

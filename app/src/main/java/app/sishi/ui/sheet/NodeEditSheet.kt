@@ -1,13 +1,9 @@
 package app.sishi.ui.sheet
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,8 +12,11 @@ import androidx.compose.ui.unit.dp
 import app.sishi.data.db.RecurrenceEntity
 import app.sishi.domain.*
 import app.sishi.ui.theme.Accent
+import app.sishi.ui.theme.AccentFg
+import app.sishi.ui.theme.Bg
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
+import app.sishi.ui.theme.Fg
 import java.time.LocalDate
 import java.time.Instant
 import kotlinx.coroutines.launch
@@ -25,8 +24,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * 项目「编辑」：排进日程（默认可折叠）、添加同级／子级、设置重复。
- * 排进日程：确定或关闭窗口均保存（若曾展开或点过确定意图）。
+ * 项目「编辑」：主选项平级；排进日程/设置重复米色并排；添加同级/子级米色；
+ * 关闭左侧「标记完成」。展开关闭才保存排期/重复（无重复开关）。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -40,6 +39,7 @@ fun NodeEditSheet(
     onAddChild: () -> Unit,
     onSaveRecurrence: suspend (RecurrenceEntity) -> Unit,
     onClearRecurrence: suspend () -> Unit,
+    onMarkComplete: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var title by remember { mutableStateOf(nodeName) }
@@ -50,12 +50,14 @@ fun NodeEditSheet(
     var config by remember {
         mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
     }
-    var recurrenceEnabled by remember { mutableStateOf(existing != null) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val existingId = existing?.id
     val existingCreated = existing?.createdAt
+
+    val beigeColors = ButtonDefaults.buttonColors(containerColor = Bg, contentColor = Fg)
+    val actionColors = ButtonDefaults.buttonColors(containerColor = DarkOrange, contentColor = AccentFg)
 
     fun persistAndClose(forceSchedule: Boolean) {
         if (saving) return
@@ -67,27 +69,24 @@ fun NodeEditSheet(
                     if (forceSchedule || scheduleExpanded) {
                         onSchedule(trimmed, date, slot)
                     }
-                    if (recurrenceExpanded) {
-                        if (recurrenceEnabled && config.isValid()) {
-                            val now = Instant.now().toString()
-                            onSaveRecurrence(
-                                RecurrenceEntity(
-                                    id = existingId ?: uid("r_"),
-                                    title = trimmed,
-                                    nodeId = nodeId,
-                                    kind = config.kind.name,
-                                    intervalCount = clampIntervalCount(config.intervalCount),
-                                    intervalUnit = config.intervalUnit.storage,
-                                    weekdays = formatIntCsv(config.weekdays),
-                                    monthDays = formatIntCsv(config.monthDays),
-                                    months = formatIntCsv(config.months),
-                                    createdAt = existingCreated ?: now,
-                                    updatedAt = now
-                                )
+                    // 展开关闭才保存重复；折叠后关闭不写该项（无开关，有效配置则写入）
+                    if (recurrenceExpanded && config.isValid()) {
+                        val now = Instant.now().toString()
+                        onSaveRecurrence(
+                            RecurrenceEntity(
+                                id = existingId ?: uid("r_"),
+                                title = trimmed,
+                                nodeId = nodeId,
+                                kind = config.kind.name,
+                                intervalCount = clampIntervalCount(config.intervalCount),
+                                intervalUnit = config.intervalUnit.storage,
+                                weekdays = formatIntCsv(config.weekdays),
+                                monthDays = formatIntCsv(config.monthDays),
+                                months = formatIntCsv(config.months),
+                                createdAt = existingCreated ?: now,
+                                updatedAt = now
                             )
-                        } else if (existingId != null && !recurrenceEnabled) {
-                            onClearRecurrence()
-                        }
+                        )
                     }
                 }
                 onDismiss()
@@ -124,26 +123,34 @@ fun NodeEditSheet(
 
             if (!showingPanel) {
                 Spacer(Modifier.height(16.dp))
-                Button(
-                    onClick = { scheduleExpanded = true; recurrenceExpanded = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("排进日程") }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { recurrenceExpanded = true; scheduleExpanded = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("设置重复") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { scheduleExpanded = true; recurrenceExpanded = false },
+                        colors = beigeColors,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("排进日程") }
+                    Button(
+                        onClick = { recurrenceExpanded = true; scheduleExpanded = false },
+                        colors = beigeColors,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("设置重复") }
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onAddSibling, modifier = Modifier.weight(1f)) { Text("添加同级") }
-                    OutlinedButton(onClick = onAddChild, modifier = Modifier.weight(1f)) { Text("添加子级") }
+                    Button(onClick = onAddSibling, colors = beigeColors, modifier = Modifier.weight(1f)) {
+                        Text("添加同级")
+                    }
+                    Button(onClick = onAddChild, colors = beigeColors, modifier = Modifier.weight(1f)) {
+                        Text("添加子级")
+                    }
                 }
             }
 
             if (scheduleExpanded) {
                 Spacer(Modifier.height(16.dp))
-                OutlinedButton(
+                Button(
                     onClick = { scheduleExpanded = false },
+                    colors = beigeColors,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("排进日程（点击收起）") }
                 Text("选择日期", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
@@ -175,33 +182,90 @@ fun NodeEditSheet(
 
             if (recurrenceExpanded) {
                 Spacer(Modifier.height(16.dp))
-                OutlinedButton(
+                Button(
                     onClick = { recurrenceExpanded = false },
+                    colors = beigeColors,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("设置重复（点击收起）") }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Switch(
-                        checked = recurrenceEnabled,
-                        onCheckedChange = { recurrenceEnabled = it }
-                    )
-                    Text(if (recurrenceEnabled) "已开启重复" else "未设置重复", modifier = Modifier.padding(start = 8.dp))
-                }
-                if (recurrenceEnabled) {
-                    RecurrenceEditor(
-                        config = config,
-                        onChange = { config = it }
-                    )
-                    Text(config.summaryLabel(), color = Accent, modifier = Modifier.padding(top = 8.dp))
-                }
+                RecurrenceEditor(
+                    config = config,
+                    onChange = { config = it }
+                )
+                Text(config.summaryLabel(), color = Accent, modifier = Modifier.padding(top = 8.dp))
             }
 
             Spacer(Modifier.height(20.dp))
-            Button(
-                onClick = { persistAndClose(forceSchedule = false) },
-                colors = ButtonDefaults.buttonColors(containerColor = DarkOrange),
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !saving
-            ) { Text("关闭") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        onMarkComplete()
+                        onDismiss()
+                    },
+                    colors = actionColors,
+                    modifier = Modifier.weight(1f),
+                    enabled = !saving
+                ) { Text("标记完成") }
+                Button(
+                    onClick = { persistAndClose(forceSchedule = false) },
+                    colors = actionColors,
+                    modifier = Modifier.weight(1f),
+                    enabled = !saving
+                ) { Text("关闭") }
+            }
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun StandaloneRecurrenceSheet(
+    initialTitle: String = "",
+    existing: RecurrenceEntity? = null,
+    onSave: suspend (title: String, config: RecurrenceConfig, existingId: String?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var title by remember { mutableStateOf(existing?.title ?: initialTitle) }
+    var config by remember {
+        mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
+    }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    fun save() {
+        val t = title.trim()
+        if (t.isEmpty() || !config.isValid() || saving) {
+            if (t.isEmpty()) onDismiss()
+            return
+        }
+        saving = true
+        scope.launch {
+            try {
+                withContext(NonCancellable) { onSave(t, config, existing?.id) }
+                onDismiss()
+            } catch (e: Exception) {
+                error = e.message ?: "保存失败"
+            } finally {
+                saving = false
+            }
+        }
+    }
+    ModalBottomSheet(onDismissRequest = { save() }) {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
+            Text(if (existing == null) "添加重复性活动" else "编辑重复", style = MaterialTheme.typography.titleLarge)
+            error?.let { Text(it) }
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("标题") },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                singleLine = true
+            )
+            RecurrenceEditor(config = config, onChange = { config = it })
+            Text(config.summaryLabel(), color = Accent, modifier = Modifier.padding(top = 8.dp))
+            Button(onClick = { save() }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp), enabled = !saving) {
+                Text("确定")
+            }
         }
     }
 }
@@ -308,59 +372,6 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
                         label = { Text("${m}月") }
                     )
                 }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-fun StandaloneRecurrenceSheet(
-    initialTitle: String = "",
-    existing: RecurrenceEntity? = null,
-    onSave: suspend (title: String, config: RecurrenceConfig, existingId: String?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var title by remember { mutableStateOf(existing?.title ?: initialTitle) }
-    var config by remember {
-        mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
-    }
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    fun save() {
-        val t = title.trim()
-        if (t.isEmpty() || !config.isValid() || saving) {
-            if (t.isEmpty()) onDismiss()
-            return
-        }
-        saving = true
-        scope.launch {
-            try {
-                withContext(NonCancellable) { onSave(t, config, existing?.id) }
-                onDismiss()
-            } catch (e: Exception) {
-                error = e.message ?: "保存失败"
-            } finally {
-                saving = false
-            }
-        }
-    }
-    ModalBottomSheet(onDismissRequest = { save() }) {
-        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
-            Text(if (existing == null) "添加重复性活动" else "编辑重复", style = MaterialTheme.typography.titleLarge)
-            error?.let { Text(it) }
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text("标题") },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                singleLine = true
-            )
-            RecurrenceEditor(config = config, onChange = { config = it })
-            Text(config.summaryLabel(), color = Accent, modifier = Modifier.padding(top = 8.dp))
-            Button(onClick = { save() }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp), enabled = !saving) {
-                Text("确定")
             }
         }
     }
