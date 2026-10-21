@@ -71,10 +71,38 @@ fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = Recurrence
 )
 
 
-/** 添加安排提醒：排除本窗已隐藏，以及仍有对应安排占用的重复。 */
+/**
+ * 添加安排提醒：
+ * - 排除本窗已隐藏、以及仍有安排占用的重复；
+ * - **每个重复任务最多一条**：有 nodeId 的按 nodeId 去重，独立活动按 id 去重（输入已按 updatedAt 新→旧时保留较新）。
+ */
 fun visibleRecurrenceReminders(
     all: List<app.sishi.data.db.RecurrenceEntity>,
     dismissedIds: Set<String>,
     consumedByArrangementIds: Set<String>
-): List<app.sishi.data.db.RecurrenceEntity> =
-    all.filter { it.id !in dismissedIds && it.id !in consumedByArrangementIds }
+): List<app.sishi.data.db.RecurrenceEntity> {
+    val filtered = all.filter { it.id !in dismissedIds && it.id !in consumedByArrangementIds }
+    val seen = linkedSetOf<String>()
+    val out = ArrayList<app.sishi.data.db.RecurrenceEntity>(filtered.size)
+    for (r in filtered) {
+        val key = r.nodeId ?: r.id
+        if (seen.add(key)) out += r
+    }
+    return out
+}
+
+/** 同一 nodeId 只保留 updatedAt 最新的一条（并列时保留先出现的）。 */
+fun dedupeRecurrencesByNode(all: List<app.sishi.data.db.RecurrenceEntity>): List<app.sishi.data.db.RecurrenceEntity> {
+    val best = linkedMapOf<String, app.sishi.data.db.RecurrenceEntity>()
+    val standalone = mutableListOf<app.sishi.data.db.RecurrenceEntity>()
+    for (r in all) {
+        val nid = r.nodeId
+        if (nid == null) {
+            standalone += r
+        } else {
+            val prev = best[nid]
+            if (prev == null || r.updatedAt >= prev.updatedAt) best[nid] = r
+        }
+    }
+    return best.values.toList() + standalone
+}

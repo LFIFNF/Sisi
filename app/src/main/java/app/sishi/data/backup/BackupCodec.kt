@@ -47,7 +47,7 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 7, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 8, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
@@ -82,7 +82,7 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))

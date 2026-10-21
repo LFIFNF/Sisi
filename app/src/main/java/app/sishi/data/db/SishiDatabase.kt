@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NameUseEntity::class, RecurrenceEntity::class, ModeSettings::class, DatasetMeta::class,
         SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -25,6 +25,34 @@ abstract class SishiDatabase : RoomDatabase() {
     companion object {
         
         
+        
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 同一 nodeId 只留 updatedAt 最新（并列取 id 更大）；不依赖窗口函数（兼容 API 26）
+                db.execSQL(
+                    """
+                    DELETE FROM recurrence
+                    WHERE nodeId IS NOT NULL
+                      AND id NOT IN (
+                        SELECT r.id FROM recurrence r
+                        WHERE r.nodeId IS NOT NULL
+                          AND NOT EXISTS (
+                            SELECT 1 FROM recurrence r2
+                            WHERE r2.nodeId = r.nodeId
+                              AND (
+                                r2.updatedAt > r.updatedAt
+                                OR (r2.updatedAt = r.updatedAt AND r2.id > r.id)
+                              )
+                          )
+                      )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_recurrence_nodeId ON recurrence(nodeId)"
+                )
+            }
+        }
+
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE arrangement ADD COLUMN sourceRecurrenceId TEXT")
@@ -94,7 +122,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
         }
     }
 }

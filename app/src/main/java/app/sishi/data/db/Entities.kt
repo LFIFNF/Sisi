@@ -3,6 +3,7 @@ package app.sishi.data.db
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.ColumnInfo
+import androidx.room.Index
 
 /** 项目树节点，对应 Web `node` 表。 */
 @Entity(tableName = "node")
@@ -92,7 +93,10 @@ data class NodeCompletionEntity(
 )
 
 /** 重复性任务／活动提醒（不自动写入日程）。 */
-@Entity(tableName = "recurrence")
+@Entity(
+    tableName = "recurrence",
+    indices = [Index(value = ["nodeId"], unique = true)]
+)
 data class RecurrenceEntity(
     @PrimaryKey val id: String,
     val title: String,

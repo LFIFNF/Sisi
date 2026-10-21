@@ -475,7 +475,17 @@ class SishiRepository(
     suspend fun snapshotRecurrences() = guard { dao.allRecurrences() }
 
     suspend fun saveRecurrence(entity: app.sishi.data.db.RecurrenceEntity): Unit = guard {
-        dao.upsertRecurrence(entity)
+        val nid = entity.nodeId
+        if (nid != null) {
+            val existing = dao.recurrenceForNode(nid)
+            val toSave = if (existing != null) {
+                entity.copy(id = existing.id, createdAt = existing.createdAt.ifBlank { entity.createdAt })
+            } else entity
+            dao.deleteRecurrenceForNode(nid)
+            dao.upsertRecurrence(toSave)
+        } else {
+            dao.upsertRecurrence(entity)
+        }
     }
 
     suspend fun deleteRecurrence(id: String): Unit = guard {

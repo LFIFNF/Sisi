@@ -147,13 +147,11 @@ class ProjectsViewModel(
     }
     fun recurrenceFor(nodeId: String): RecurrenceEntity? =
         recurrences.value.firstOrNull { it.nodeId == nodeId }
-    fun saveNodeRecurrence(nodeId: String, entity: RecurrenceEntity) {
-        viewModelScope.launch {
-            repository.saveRecurrence(entity.copy(nodeId = nodeId))
-        }
+    suspend fun saveNodeRecurrence(nodeId: String, entity: RecurrenceEntity) {
+        repository.saveRecurrence(entity.copy(nodeId = nodeId))
     }
-    fun clearNodeRecurrence(nodeId: String) {
-        viewModelScope.launch { repository.deleteRecurrenceForNode(nodeId) }
+    suspend fun clearNodeRecurrence(nodeId: String) {
+        repository.deleteRecurrenceForNode(nodeId)
     }
     fun deleteRecurrence(id: String) {
         viewModelScope.launch { repository.deleteRecurrence(id) }
