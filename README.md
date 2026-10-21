@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.6`、`versionCode` 为 `62`，尚未发布。
-- **当前：v0.4.6** — 质量审查整改，修复设备测试编译、仓储并发写、删除撤销重复规则、备份校验、写入扫描和 Widget Lint/广播边界。实施与验收状态见 [v0.4.6 技术设计](docs/v0.4/v0.4.6-技术设计.md)；此前 UI 变更见 [v0.4.5 开发日志](docs/v0.4/v0.4.5-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.7`、`versionCode` 为 `63`，尚未发布。
+- **当前：v0.4.7** — 间隔「数值」文案；编辑重复 IME 避让；数值失焦后再校验（≥1）。详见 [v0.4.7 开发日志](docs/v0.4/v0.4.7-开发日志.md)；此前质量整改见 [v0.4.6 技术设计](docs/v0.4/v0.4.6-技术设计.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

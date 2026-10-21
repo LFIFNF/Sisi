@@ -2,12 +2,15 @@ package app.sishi.ui.sheet
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import app.sishi.data.db.RecurrenceEntity
 import app.sishi.domain.*
@@ -98,12 +101,17 @@ fun NodeEditSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { persistAndClose(forceSchedule = false) }) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = { persistAndClose(forceSchedule = false) },
+        sheetState = sheetState
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .imePadding()
+                .imeNestedScroll()
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
@@ -250,8 +258,16 @@ fun StandaloneRecurrenceSheet(
             }
         }
     }
-    ModalBottomSheet(onDismissRequest = { save() }) {
-        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = { save() }, sheetState = sheetState) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .imeNestedScroll()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(20.dp)
+        ) {
             Text(if (existing == null) "添加重复性活动" else "编辑重复", style = MaterialTheme.typography.titleLarge)
             error?.let { Text(it) }
             OutlinedTextField(
@@ -273,6 +289,21 @@ fun StandaloneRecurrenceSheet(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> Unit) {
+    val intervalBringIntoView = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    var intervalText by remember { mutableStateOf(config.intervalCount.toString()) }
+    var intervalFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(config.intervalCount) {
+        if (!intervalFocused) intervalText = config.intervalCount.toString()
+    }
+    fun commitIntervalText() {
+        val n = intervalText.filter { it.isDigit() }.toIntOrNull() ?: 1
+        val clamped = clampIntervalCount(n)
+        intervalText = clamped.toString()
+        if (clamped != config.intervalCount) {
+            onChange(config.copy(intervalCount = clamped))
+        }
+    }
     Text("方式", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
         FilterChip(
@@ -301,15 +332,25 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
             Text("每", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = config.intervalCount.toString(),
+                    value = intervalText,
                     onValueChange = { raw ->
-                        val digits = raw.filter { it.isDigit() }.take(2)
-                        val n = digits.toIntOrNull() ?: 1
-                        onChange(config.copy(intervalCount = clampIntervalCount(n)))
+                        // 输入过程不纠正；仅保留数字，失焦后再 clamp 到 1..99
+                        intervalText = raw.filter { it.isDigit() }.take(2)
                     },
-                    modifier = Modifier.width(88.dp),
+                    modifier = Modifier
+                        .width(88.dp)
+                        .bringIntoViewRequester(intervalBringIntoView)
+                        .onFocusChanged { state ->
+                            val wasFocused = intervalFocused
+                            intervalFocused = state.isFocused
+                            if (state.isFocused) {
+                                scope.launch { intervalBringIntoView.bringIntoView() }
+                            } else if (wasFocused) {
+                                commitIntervalText()
+                            }
+                        },
                     singleLine = true,
-                    label = { Text("次数") }
+                    label = { Text("数值") }
                 )
                 IntervalUnit.entries.forEach { u ->
                     FilterChip(
