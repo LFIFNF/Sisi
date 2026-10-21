@@ -1,9 +1,9 @@
 # proto-message: google.testing.platform.proto.api.core.TestSuiteResult
-# 2026-09-29T11:15:56.594971Z:
+# 2026-10-21T20:21:02.954584400Z:
 test_suite_meta_data {
-  scheduled_test_case_count: 15
+  scheduled_test_case_count: 33
   device {
-    id: "emulator-5580"
+    id: "emulator-5554"
     friendly_name: "primary"
   }
 }
@@ -14,15 +14,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "hidingPurgingAndRestoringOnlyChangeDisplayData"
     start_time {
-      seconds: 1790680547
-      nanos: 945000000
+      seconds: 1792614039
+      nanos: 356000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 117000000
+      seconds: 1792614039
+      nanos: 591000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -70,15 +70,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "restoredMetadataAndPolicyRollBackTogether"
     start_time {
-      seconds: 1790680548
-      nanos: 133000000
+      seconds: 1792614039
+      nanos: 608000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 187000000
+      seconds: 1792614039
+      nanos: 738000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -126,15 +126,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic"
     start_time {
-      seconds: 1790680548
-      nanos: 189000000
+      seconds: 1792614039
+      nanos: 741000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 243000000
+      seconds: 1792614039
+      nanos: 845000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -182,15 +182,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "firstScorePolicySurvivesSwitchesClearingAndMoves"
     start_time {
-      seconds: 1790680548
-      nanos: 245000000
+      seconds: 1792614039
+      nanos: 873000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 403000000
+      seconds: 1792614040
+      nanos: 54000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -238,15 +238,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum"
     start_time {
-      seconds: 1790680548
-      nanos: 433000000
+      seconds: 1792614040
+      nanos: 56000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 563000000
+      seconds: 1792614040
+      nanos: 219000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -294,15 +294,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "capturedNewMemberSurvivesRenameAndSourceDeletion"
     start_time {
-      seconds: 1790680548
-      nanos: 565000000
+      seconds: 1792614040
+      nanos: 222000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 672000000
+      seconds: 1792614040
+      nanos: 377000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -348,17 +348,73 @@ test_result {
   test_case {
     test_class: "V031DataTest"
     test_package: "app.sishi.data"
-    test_method: "cancelCompleteRetainsNodeAndSingleArrangementScopes"
+    test_method: "dateFoldingIsMemoryOnlyAndIgnoresLegacyPersistedChoices"
     start_time {
-      seconds: 1790680548
-      nanos: 673000000
+      seconds: 1792614040
+      nanos: 380000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 778000000
+      seconds: 1792614040
+      nanos: 459000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V031DataTest-dateFoldingIsMemoryOnlyAndIgnoresLegacyPersistedChoices.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V031DataTest"
+    test_package: "app.sishi.data"
+    test_method: "cancelCompleteRetainsNodeAndSingleArrangementScopes"
+    start_time {
+      seconds: 1792614040
+      nanos: 461000000
+    }
+    end_time {
+      seconds: 1792614040
+      nanos: 698000000
+    }
+    device {
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -406,15 +462,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "migratesTwoThroughFourWithoutDroppingRecords"
     start_time {
-      seconds: 1790680548
-      nanos: 780000000
+      seconds: 1792614040
+      nanos: 700000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 859000000
+      seconds: 1792614040
+      nanos: 803000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -458,19 +514,747 @@ test_result {
 }
 test_result {
   test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "invalidRecurrenceBackupIsRejectedBeforeReplacingCurrentData"
+    start_time {
+      seconds: 1792614040
+      nanos: 804000000
+    }
+    end_time {
+      seconds: 1792614040
+      nanos: 909000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-invalidRecurrenceBackupIsRejectedBeforeReplacingCurrentData.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "addUndoIsPerSubmissionAndRefusesLaterDependents"
+    start_time {
+      seconds: 1792614040
+      nanos: 911000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 119000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-addUndoIsPerSubmissionAndRefusesLaterDependents.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "deletionPreservesRecordAndStandaloneCompletionAndUndoDoesNotDuplicate"
+    start_time {
+      seconds: 1792614041
+      nanos: 122000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 308000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-deletionPreservesRecordAndStandaloneCompletionAndUndoDoesNotDuplicate.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "cancelledDeletedEventStaysCancelledWhenDeletionIsUndone"
+    start_time {
+      seconds: 1792614041
+      nanos: 310000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 467000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-cancelledDeletedEventStaysCancelledWhenDeletionIsUndone.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "collapsedUpdateCannotOverwriteNodeAndStaleEditorsAreRejected"
+    start_time {
+      seconds: 1792614041
+      nanos: 470000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 632000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-collapsedUpdateCannotOverwriteNodeAndStaleEditorsAreRejected.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "migrationTwoThroughFivePreservesMissingSourceAndLegacyScore"
+    start_time {
+      seconds: 1792614041
+      nanos: 634000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 713000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-migrationTwoThroughFivePreservesMissingSourceAndLegacyScore.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "deletingNodeUndoRestoresItsRecurrenceAtomically"
+    start_time {
+      seconds: 1792614041
+      nanos: 714000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 818000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-deletingNodeUndoRestoresItsRecurrenceAtomically.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "completionUndoRejectsLaterScoreEditAtomically"
+    start_time {
+      seconds: 1792614041
+      nanos: 820000000
+    }
+    end_time {
+      seconds: 1792614041
+      nanos: 978000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-completionUndoRejectsLaterScoreEditAtomically.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "completionUndoRestoresOriginalDatesAndCancelledFutureArrangement"
+    start_time {
+      seconds: 1792614041
+      nanos: 981000000
+    }
+    end_time {
+      seconds: 1792614042
+      nanos: 189000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-completionUndoRestoresOriginalDatesAndCancelledFutureArrangement.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix"
+    start_time {
+      seconds: 1792614042
+      nanos: 190000000
+    }
+    end_time {
+      seconds: 1792614042
+      nanos: 297000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "deletedCompletionCanBeCancelledAndOldSessionCannotUndo"
+    start_time {
+      seconds: 1792614042
+      nanos: 299000000
+    }
+    end_time {
+      seconds: 1792614042
+      nanos: 434000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-deletedCompletionCanBeCancelledAndOldSessionCannotUndo.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "oldSixSurvivesEditingAndPathsFreezeThroughRenameAndMove"
+    start_time {
+      seconds: 1792614042
+      nanos: 463000000
+    }
+    end_time {
+      seconds: 1792614042
+      nanos: 619000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-oldSixSurvivesEditingAndPathsFreezeThroughRenameAndMove.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033DataTest"
+    test_package: "app.sishi.data"
+    test_method: "deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore"
+    start_time {
+      seconds: 1792614042
+      nanos: 621000000
+    }
+    end_time {
+      seconds: 1792614042
+      nanos: 752000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.data.V033DataTest-deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
     test_class: "V03DataTest"
     test_package: "app.sishi.data"
     test_method: "migratesVersionTwoWithoutDroppingData"
     start_time {
-      seconds: 1790680548
-      nanos: 860000000
+      seconds: 1792614042
+      nanos: 754000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 916000000
+      seconds: 1792614042
+      nanos: 861000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -518,15 +1302,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "restoreFailureRollsBackDataAndSettingsTogether"
     start_time {
-      seconds: 1790680548
-      nanos: 943000000
+      seconds: 1792614042
+      nanos: 863000000
     }
     end_time {
-      seconds: 1790680548
-      nanos: 945000000
+      seconds: 1792614042
+      nanos: 916000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -574,15 +1358,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "switchRequiresBackupAndOldSessionCannotWrite"
     start_time {
-      seconds: 1790680548
-      nanos: 947000000
+      seconds: 1792614042
+      nanos: 918000000
     }
     end_time {
-      seconds: 1790680549
-      nanos: 51000000
+      seconds: 1792614043
+      nanos: 53000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -630,15 +1414,15 @@ test_result {
     test_package: "app.sishi.data"
     test_method: "mutationRollsBackAndNoOpDoesNotIncreaseRevision"
     start_time {
-      seconds: 1790680549
-      nanos: 52000000
+      seconds: 1792614043
+      nanos: 54000000
     }
     end_time {
-      seconds: 1790680549
-      nanos: 81000000
+      seconds: 1792614043
+      nanos: 108000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -684,17 +1468,17 @@ test_result {
   test_case {
     test_class: "V032HistoryUiTest"
     test_package: "app.sishi.ui.history"
-    test_method: "dateYearAndMonthFoldButEntriesRemainVisibleWithoutTheirOldExpansion"
+    test_method: "exportFieldsRequireSelectionAndSubmitOnlyChosenFields"
     start_time {
-      seconds: 1790680549
-      nanos: 83000000
+      seconds: 1792614043
+      nanos: 111000000
     }
     end_time {
-      seconds: 1790680552
-      nanos: 530000000
+      seconds: 1792614046
+      nanos: 834000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -705,7 +1489,7 @@ test_result {
       namespace: "android"
     }
     source_path {
-      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-dateYearAndMonthFoldButEntriesRemainVisibleWithoutTheirOldExpansion.txt"
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-exportFieldsRequireSelectionAndSubmitOnlyChosenFields.txt"
     }
   }
   output_artifact {
@@ -740,17 +1524,17 @@ test_result {
   test_case {
     test_class: "V032HistoryUiTest"
     test_package: "app.sishi.ui.history"
-    test_method: "largeFontKeepsProjectTimestampBelowSummaryAndCompletedEntryMenu"
+    test_method: "largeFontLimitsProjectSummaryToTwoLinesAndKeepsCompletedEntryMenu"
     start_time {
-      seconds: 1790680552
-      nanos: 531000000
+      seconds: 1792614046
+      nanos: 836000000
     }
     end_time {
-      seconds: 1790680554
-      nanos: 112000000
+      seconds: 1792614048
+      nanos: 612000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -761,7 +1545,7 @@ test_result {
       namespace: "android"
     }
     source_path {
-      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-largeFontKeepsProjectTimestampBelowSummaryAndCompletedEntryMenu.txt"
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-largeFontLimitsProjectSummaryToTwoLinesAndKeepsCompletedEntryMenu.txt"
     }
   }
   output_artifact {
@@ -798,15 +1582,15 @@ test_result {
     test_package: "app.sishi.ui.history"
     test_method: "projectRecordAndTimeAreOneVisibleNonExpandableItem"
     start_time {
-      seconds: 1790680554
-      nanos: 114000000
+      seconds: 1792614048
+      nanos: 615000000
     }
     end_time {
-      seconds: 1790680555
-      nanos: 760000000
+      seconds: 1792614050
+      nanos: 214000000
     }
     device {
-      id: "emulator-5580"
+      id: "emulator-5554"
       friendly_name: "primary"
     }
   }
@@ -818,6 +1602,230 @@ test_result {
     }
     source_path {
       path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-projectRecordAndTimeAreOneVisibleNonExpandableItem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V032HistoryUiTest"
+    test_package: "app.sishi.ui.history"
+    test_method: "dateYearMonthAndDayFoldWithSlotBesideTitleAndSummaryAligned"
+    start_time {
+      seconds: 1792614050
+      nanos: 216000000
+    }
+    end_time {
+      seconds: 1792614052
+      nanos: 777000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.history.V032HistoryUiTest-dateYearMonthAndDayFoldWithSlotBesideTitleAndSummaryAligned.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033ProjectUiTest"
+    test_package: "app.sishi.ui.projects"
+    test_method: "editingLegacySixOffersOnlyFiveChoicesAndPreservesSixOnSave"
+    start_time {
+      seconds: 1792614052
+      nanos: 780000000
+    }
+    end_time {
+      seconds: 1792614056
+      nanos: 147000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.projects.V033ProjectUiTest-editingLegacySixOffersOnlyFiveChoicesAndPreservesSixOnSave.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033ProjectUiTest"
+    test_package: "app.sishi.ui.projects"
+    test_method: "continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput"
+    start_time {
+      seconds: 1792614056
+      nanos: 149000000
+    }
+    end_time {
+      seconds: 1792614059
+      nanos: 92000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.projects.V033ProjectUiTest-continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "V033ProjectUiTest"
+    test_package: "app.sishi.ui.projects"
+    test_method: "failedContinueKeepsInputAndAllowsRetry"
+    start_time {
+      seconds: 1792614059
+      nanos: 95000000
+    }
+    end_time {
+      seconds: 1792614061
+      nanos: 577000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "E:\\sisi\\app\\build\\outputs\\androidTest-results\\connected\\debug\\Sishi_API_36_1(AVD) - 16\\logcat-app.sishi.ui.projects.V033ProjectUiTest-failedContinueKeepsInputAndAllowsRetry.txt"
     }
   }
   output_artifact {

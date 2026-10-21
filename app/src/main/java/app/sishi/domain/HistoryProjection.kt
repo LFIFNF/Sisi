@@ -58,7 +58,7 @@ fun projectHistory(snapshot: DataSnapshot, today: LocalDate): HistoryProjection 
     }
     val usedProjectKeys = mutableSetOf<String>()
     fun branchRow(b: Branch): HistoryRow {
-        val live = byId[b.part.id]?.takeIf { sourceChain(s.nodes, it.id) == b.path }
+        val live = byId[b.part.id]?.takeIf { sourceChain(byId, it.id) == b.path }
         val key = if (usedProjectKeys.add(b.part.id)) historyKey("project", b.part.id) else historyKey("source", *b.path.flatMap { listOf(it.id, it.name) }.toTypedArray())
         val ownCompletion = b.rows.filter { it.completion != null }.singleOrNull()?.completion
         return HistoryRow(key, b.part.name, "PROJECT", node = live, completion = ownCompletion,

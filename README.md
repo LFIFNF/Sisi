@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.5`、`versionCode` 为 `61`，尚未发布。
-- **最新：v0.4.5** — 编辑窗取消重复开关；排进日程/设置重复与同级/子级米色；关闭左侧标记完成。详见 [v0.4.5 开发日志](docs/v0.4/v0.4.5-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.6`、`versionCode` 为 `62`，尚未发布。
+- **当前：v0.4.6** — 质量审查整改，修复设备测试编译、仓储并发写、删除撤销重复规则、备份校验、写入扫描和 Widget Lint/广播边界。实施与验收状态见 [v0.4.6 技术设计](docs/v0.4/v0.4.6-技术设计.md)；此前 UI 变更见 [v0.4.5 开发日志](docs/v0.4/v0.4.5-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建
@@ -24,7 +24,7 @@ Windows PowerShell，在项目根目录执行：
 .\gradlew.bat :app:installDebug
 ```
 
-第一条构建调试 APK，默认输出为 `app/build/outputs/apk/debug/app-debug.apk`；第二条在已连接、允许调试的设备或已启动模拟器上安装。安装后从启动器打开“四时”，桌面小部件需在系统桌面的小部件选择器中手动添加。也可在 Android Studio 选择 `app` 和目标设备后运行。
+第一条构建调试 APK，默认输出为 `app/build/outputs/apk/debug/app-debug.apk`；第二条在已连接、允许调试的设备或已启动模拟器上安装。安装后从启动器打开“四时”，桌面小部件需在系统桌面的小部件选择器中手动添加。设备端测试也需要连接设备或模拟器；若无设备，测试 APK 可以编译但 instrumentation tests 不会执行。
 
 macOS / Linux 使用对应的 `./gradlew` 入口，例如：
 
@@ -33,9 +33,9 @@ macOS / Linux 使用对应的 `./gradlew` 入口，例如：
 ./gradlew :app:installDebug
 ```
 
-若脚本没有执行权限，可用 `sh ./gradlew` 运行相同任务。本次已构建 Debug APK 并安装到 Android 模拟器验证。工程未配置 release 签名，不将 release 构建描述为可直接发布的安装包。
+若脚本没有执行权限，可用 `sh ./gradlew` 运行相同任务。工程未配置 release 签名，不将 release 构建描述为可直接发布的安装包。
 
-当前 Room schema 为 5，已提供 v2→v3→v4→v5 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动迁移测试已在模拟器通过，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
+当前 Room schema 为 8，提供 v2→v3→v4→v5→v6→v7→v8 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动化设备测试需连接设备或模拟器，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
 
 ## 开发与文档入口
 

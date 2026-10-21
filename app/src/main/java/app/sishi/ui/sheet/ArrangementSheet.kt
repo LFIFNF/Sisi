@@ -263,7 +263,7 @@ fun ArrangementSheet(
                         // node.collapsed already the desired value (ProjectTreeList local override)
                         scope.launch {
                             val repo = (context.applicationContext as app.sishi.SishiApp).container.repository
-                            repo.updateNode(node)
+                            repo.updateNodeCollapsed(node.id, node.collapsed)
                         }
                     }
                 )

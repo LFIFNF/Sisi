@@ -98,9 +98,8 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         var contentChanged = false
         val result = db.withTransaction {
             val before = if (write) snapshotUnlocked(token.mode) else null
-            if (write) maintainMetadata(token.mode)
             val result = withContext(TransactionHeld()) { block() }
-            if (write) maintainMetadata(token.mode)
+            if (write) maintainMetadata(token.mode, snapshotUnlocked(token.mode))
             val after = if (write) snapshotUnlocked(token.mode) else null
             contentChanged = write && before != null && after != null && before != after
             businessChanged = write && before != null && after != null &&
@@ -139,27 +138,25 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         return DataSnapshot(d.allNodes(), d.allArrangements(), d.allSpends(), d.allNameUses(), d.settings()!!, d.meta()!!.revision,
             d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions(), d.completions(), d.allRecurrences())
     }
-    private suspend fun maintainMetadata(mode: String) {
+    private suspend fun maintainMetadata(mode: String, source: DataSnapshot? = null) {
         val d = database(mode).sishiDao()
-        // Repair cycles once on write path (not inside observe Flow).
-        val originalNodes = d.allNodes()
-        val repaired = repairNodeCycles(originalNodes)
-        val nodeFixes = repaired.filterIndexed { index, node -> node != originalNodes[index] }
+        val current = source ?: snapshotUnlocked(mode)
+        val repaired = repairNodeCycles(current.nodes)
+        val nodeFixes = repaired.filterIndexed { index, node -> node != current.nodes[index] }
         if (nodeFixes.isNotEmpty()) d.updateNodes(nodeFixes)
-        val before = snapshotUnlocked(mode)
-        val enriched = app.sishi.domain.withSourceSnapshots(before)
-        val oldArrangements = before.arrangements.associateBy { it.id }
+        val enriched = app.sishi.domain.withSourceSnapshots(current.copy(nodes = repaired))
+        val oldArrangements = current.arrangements.associateBy { it.id }
         val changed = enriched.arrangements.filter { row -> oldArrangements[row.id] != row }
         if (changed.isNotEmpty()) d.updateArrangements(changed)
-        val oldEvents = before.completions.associateBy { it.id }
+        val oldEvents = current.completions.associateBy { it.id }
         val events = enriched.completions.filter { row -> oldEvents[row.id] != row }
         if (events.isNotEmpty()) d.saveCompletions(events)
         val arrangements = enriched.arrangements
         d.insertPolicies(app.sishi.domain.initialScorePolicies(arrangements, d.settings()!!.singleSlotScoreLimitEnabled))
-        val rules = d.suppressions()
+        val rules = enriched.suppressions
         if (rules.isNotEmpty()) {
-            val nodes = d.allNodes()
-            d.insertMembers(rules.flatMap { app.sishi.domain.matchingMembers(it, nodes, arrangements, enriched.completions) })
+            val membershipIndex = app.sishi.domain.HistoryMembershipIndex(repaired, arrangements, enriched.completions)
+            d.insertMembers(rules.flatMap(membershipIndex::matchingMembers))
         }
     }
     /** UI-only write (e.g. collapsed): no maintainMetadata / revision / widget / shared snapshot. */

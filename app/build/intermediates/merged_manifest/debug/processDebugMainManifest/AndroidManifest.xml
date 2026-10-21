@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.sishi"
-    android:versionCode="47"
-    android:versionName="0.3.2" >
+    android:versionCode="62"
+    android:versionName="0.4.6" >
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -65,12 +65,18 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="app.sishi.action.REFRESH_WIDGET" />
             </intent-filter>
 
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/today_widget_info" />
+        </receiver>
+        <receiver
+            android:name="app.sishi.widget.WidgetRefreshReceiver"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="app.sishi.action.REFRESH_WIDGET" />
+            </intent-filter>
         </receiver>
 
         <activity

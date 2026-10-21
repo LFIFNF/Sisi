@@ -1,8 +1,8 @@
-09-29 11:14:38.359  9108  9124 I TestRunner: started: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)
-09-29 11:14:38.383  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.393  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.402  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.411  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.425  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.435  9108  9129 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-09-29 11:14:38.461  9108  9124 I TestRunner: finished: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)
+10-21 20:20:39.342  5925  5946 I TestRunner: started: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)
+10-21 20:20:39.384  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.398  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.415  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.442  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.460  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.479  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
+10-21 20:20:39.496  5925  5946 I TestRunner: finished: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)

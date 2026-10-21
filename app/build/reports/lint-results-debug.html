@@ -177,9 +177,9 @@ document.getElementById(id).style.display = 'none';
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
   <header class="mdl-layout__header">
     <div class="mdl-layout__header-row">
-      <span class="mdl-layout-title">Lint Report: 3 errors, 78 warnings and 6 hints</span>
+      <span class="mdl-layout-title">Lint Report: 78 warnings and 7 hints</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Tue Sep 29 19:15:57 CST 2026 by AGP (8.13.0)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Thu Oct 22 04:20:10 CST 2026 by AGP (8.13.0)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -187,16 +187,13 @@ document.getElementById(id).style.display = 'none';
     <nav class="mdl-navigation">
       <a class="mdl-navigation__link" href="#overview"><i class="material-icons">dashboard</i>Overview</a>
       <a class="mdl-navigation__link" href="#ApplySharedPref"><i class="material-icons warning-icon">warning</i>Use <code>apply()</code> on <code>SharedPreferences</code> (5)</a>
-      <a class="mdl-navigation__link" href="#SuspiciousIndentation"><i class="material-icons error-icon">error</i>Suspicious indentation (1)</a>
       <a class="mdl-navigation__link" href="#UnusedAttribute"><i class="material-icons warning-icon">warning</i>Attribute unused on older versions (6)</a>
       <a class="mdl-navigation__link" href="#AndroidGradlePluginVersion"><i class="material-icons warning-icon">warning</i>Obsolete Android Gradle Plugin Version (1)</a>
       <a class="mdl-navigation__link" href="#GradleDependency"><i class="material-icons warning-icon">warning</i>Obsolete Gradle Dependency (15)</a>
       <a class="mdl-navigation__link" href="#NewerVersionAvailable"><i class="material-icons warning-icon">warning</i>Newer Library Versions Available (5)</a>
       <a class="mdl-navigation__link" href="#ComposableNaming"><i class="material-icons warning-icon">warning</i>Incorrect naming for @Composable functions (1)</a>
-      <a class="mdl-navigation__link" href="#LocalContextConfigurationRead"><i class="material-icons error-icon">error</i>Reading Configuration using LocalContext.current.resources.configuration (1)</a>
-      <a class="mdl-navigation__link" href="#StateFlowValueCalledInComposition"><i class="material-icons error-icon">error</i>StateFlow.value should not be called within composition (1)</a>
       <a class="mdl-navigation__link" href="#ObsoleteSdkInt"><i class="material-icons warning-icon">warning</i>Obsolete SDK_INT Version Check (1)</a>
-      <a class="mdl-navigation__link" href="#AutoboxingStateCreation"><i class="material-icons warning-icon">warning</i><code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead. (6)</a>
+      <a class="mdl-navigation__link" href="#AutoboxingStateCreation"><i class="material-icons warning-icon">warning</i><code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead. (7)</a>
       <a class="mdl-navigation__link" href="#UnusedResources"><i class="material-icons warning-icon">warning</i>Unused resources (7)</a>
       <a class="mdl-navigation__link" href="#IconLauncherShape"><i class="material-icons warning-icon">warning</i>The launcher icon shape should use a distinct silhouette (10)</a>
       <a class="mdl-navigation__link" href="#MonochromeLauncherIcon"><i class="material-icons warning-icon">warning</i>Monochrome icon is not defined (2)</a>
@@ -222,9 +219,6 @@ document.getElementById(id).style.display = 'none';
 <td class="countColumn">5</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#ApplySharedPref">ApplySharedPref</a>: Use <code>apply()</code> on <code>SharedPreferences</code></td></tr>
 <tr>
-<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons error-icon">error</i>
-<a href="#SuspiciousIndentation">SuspiciousIndentation</a>: Suspicious indentation</td></tr>
-<tr>
 <td class="countColumn">6</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#UnusedAttribute">UnusedAttribute</a>: Attribute unused on older versions</td></tr>
 <tr>
@@ -239,19 +233,13 @@ document.getElementById(id).style.display = 'none';
 <tr>
 <td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#ComposableNaming">ComposableNaming</a>: Incorrect naming for @Composable functions</td></tr>
-<tr>
-<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons error-icon">error</i>
-<a href="#LocalContextConfigurationRead">LocalContextConfigurationRead</a>: Reading Configuration using LocalContext.current.resources.configuration</td></tr>
-<tr>
-<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons error-icon">error</i>
-<a href="#StateFlowValueCalledInComposition">StateFlowValueCalledInComposition</a>: StateFlow.value should not be called within composition</td></tr>
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Performance">Performance</a>
 </td></tr>
 <tr>
 <td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#ObsoleteSdkInt">ObsoleteSdkInt</a>: Obsolete SDK_INT Version Check</td></tr>
 <tr>
-<td class="countColumn">6</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">7</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#AutoboxingStateCreation">AutoboxingStateCreation</a>: <code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead.</td></tr>
 <tr>
 <td class="countColumn">7</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
@@ -376,82 +364,6 @@ To suppress this error, use the issue id "ApplySharedPref" as explained in the <
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationApplySharedPrefLink" onclick="reveal('explanationApplySharedPref');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="ApplySharedPrefCardLink" onclick="hideid('ApplySharedPrefCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="SuspiciousIndentation"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="SuspiciousIndentationCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">Suspicious indentation</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayViewModel.kt">../../src/main/java/app/sishi/ui/today/TodayViewModel.kt</a>:118</span>: <span class="message">Suspicious indentation: This is indented but is not continuing the previous expression (<code>val captured = sheet</code>...)</span><br /><pre class="errorlines">
-<span class="lineno"> 115 </span>  suspend <span class="keyword">fun</span> saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) {
-<span class="lineno"> 116 </span>      <span class="keyword">val</span> now = LocalDateTime.now().toString()
-<span class="lineno"> 117 </span>      <span class="keyword">val</span> captured = sheetState
-<span class="caretline"><span class="lineno"> 118 </span>          <span class="error"><span class="keyword">when</span> (<span class="keyword">val</span> s = captured) {</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 119 </span>              <span class="keyword">is</span> SheetState.Add -> {
-<span class="lineno"> 120 </span>                  <span class="keyword">val</span> entity = ArrangementEntity(
-<span class="lineno"> 121 </span>                      id = uid(<span class="string">"a_"</span>),
-</pre>
-
-<ul><span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayViewModel.kt">../../src/main/java/app/sishi/ui/today/TodayViewModel.kt</a>:117</span>: <span class="message">Previous statement here</span><br /><pre class="errorlines">
-<span class="lineno"> 114 </span>  <span class="javadoc">/** 添加 / 编辑保存（编辑时日期 = 当前选中日，与 Web 一致）。成功弹「保存成功」+ 撤销。 */</span>
-<span class="lineno"> 115 </span>  suspend <span class="keyword">fun</span> saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) {
-<span class="lineno"> 116 </span>      <span class="keyword">val</span> now = LocalDateTime.now().toString()
-<span class="caretline"><span class="lineno"> 117 </span>      <span class="error"><span class="keyword">val</span> captured = sheetState</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 118 </span>          <span class="keyword">when</span> (<span class="keyword">val</span> s = captured) {
-<span class="lineno"> 119 </span>              <span class="keyword">is</span> SheetState.Add -> {
-<span class="lineno"> 120 </span>                  <span class="keyword">val</span> entity = ArrangementEntity(
-</pre>
-</ul></div>
-<div class="metadata"><div class="explanation" id="explanationSuspiciousIndentation" style="display: none;">
-This check looks for cases where the indentation suggests a grouping that isn't actually there in the code. A common example of this would be something like
-<pre>
-if (column > width)
-    line++
-    column = 0
-</pre>
-Here, the <code>column = 0</code> line will be executed every single time, not just if the condition is true.<br/><br/>
-This check can be configured via the following options:<br/><br/>
-<div class="options">
-<b>always-run</b> (default is false):<br/>
-Whether this check should be included while editing.<br/>
-<br/>
-While you're editing, it's common to have a temporary situation where you have suspicious indentation scenarios -- e.g. you start typing an <code>if</code> statement on the line above something you want to make conditional, and you haven't indented it yet. It can be distracting and misleading to suddenly have both statements light up as errors. Therefore, lint will avoid including this check when running on the fly in the editor, unless it looks like the file has not been recently edited. With this option, you can turn it on in all cases.<br/>
-<br/>
-To configure this option, use a `lint.xml` file in the project or source folder using an <code>&lt;option&gt;</code> block like the following:
-<pre class="errorlines">
-<span class="lineno"> 1 </span><span class="tag">&lt;lint></span>
-<span class="lineno"> 2 </span>    <span class="tag">&lt;issue</span><span class="attribute"> id</span>=<span class="value">"SuspiciousIndentation"</span>>
-<span class="caretline"><span class="lineno"> 3 </span>        <span class="tag">&lt;option</span><span class="attribute"> name</span>=<span class="warning"><span class="value">"always-run"</span> <span class="attribute">value</span>=<span class="value">"false"</span></span> />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 4 </span>    <span class="tag">&lt;/issue></span>
-<span class="lineno"> 5 </span><span class="tag">&lt;/lint></span>
-</pre>
-</div>To suppress this error, use the issue id "SuspiciousIndentation" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">SuspiciousIndentation</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Correctness</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Error</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 6/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationSuspiciousIndentationLink" onclick="reveal('explanationSuspiciousIndentation');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="SuspiciousIndentationCardLink" onclick="hideid('SuspiciousIndentationCard');">
 Dismiss</button>            </div>
             </div>
           </section><a name="UnusedAttribute"></a>
@@ -800,7 +712,7 @@ Dismiss</button>            </div>
 <span class="lineno"> 60 </span>    implementation(libs.androidx.lifecycle.process)
 </pre>
 
-<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:3</span>: <span class="message">A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.20</span><br /><pre class="errorlines">
+<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:3</span>: <span class="message">A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.21</span><br /><pre class="errorlines">
 <span class="lineno">  1 </span>[versions]
 <span class="lineno">  2 </span>agp = "8.13.0"
 <span class="caretline"><span class="lineno">  3 </span>kotlin = <span class="warning">"2.2.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
@@ -809,7 +721,7 @@ Dismiss</button>            </div>
 <span class="lineno">  6 </span>lifecycle = "2.9.0"
 </pre>
 
-<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:3</span>: <span class="message">A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.20</span><br /><pre class="errorlines">
+<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:3</span>: <span class="message">A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.21</span><br /><pre class="errorlines">
 <span class="lineno">  1 </span>[versions]
 <span class="lineno">  2 </span>agp = "8.13.0"
 <span class="caretline"><span class="lineno">  3 </span>kotlin = <span class="warning">"2.2.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
@@ -874,14 +786,14 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/widget/TodayWidget.kt">../../src/main/java/app/sishi/widget/TodayWidget.kt</a>:364</span>: <span class="message">Composable functions that return Unit should start with an uppercase letter</span><br /><pre class="errorlines">
-<span class="lineno"> 361 </span>}
-<span class="lineno"> 362 </span>
-<span class="lineno"> 363 </span><span class="annotation">@androidx</span>.compose.runtime.Composable
-<span class="caretline"><span class="lineno"> 364 </span>private <span class="keyword">fun</span> <span class="warning">divider</span>() {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 365 </span>    Spacer(
-<span class="lineno"> 366 </span>        modifier = GlanceModifier
-<span class="lineno"> 367 </span>            .fillMaxWidth()
+<span class="location"><a href="../../src/main/java/app/sishi/widget/TodayWidget.kt">../../src/main/java/app/sishi/widget/TodayWidget.kt</a>:388</span>: <span class="message">Composable functions that return Unit should start with an uppercase letter</span><br /><pre class="errorlines">
+<span class="lineno"> 385 </span>}
+<span class="lineno"> 386 </span>
+<span class="lineno"> 387 </span><span class="annotation">@androidx</span>.compose.runtime.Composable
+<span class="caretline"><span class="lineno"> 388 </span>private <span class="keyword">fun</span> <span class="warning">divider</span>() {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 389 </span>    Spacer(
+<span class="lineno"> 390 </span>        modifier = GlanceModifier
+<span class="lineno"> 391 </span>            .fillMaxWidth()
 </pre>
 
 </div>
@@ -913,104 +825,6 @@ Feedback: <a href="https://issuetracker.google.com/issues/new?component=612128">
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationComposableNamingLink" onclick="reveal('explanationComposableNaming');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="ComposableNamingCardLink" onclick="hideid('ComposableNamingCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="LocalContextConfigurationRead"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="LocalContextConfigurationReadCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">Reading Configuration using LocalContext.current.resources.configuration</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/widget/TodayWidget.kt">../../src/main/java/app/sishi/widget/TodayWidget.kt</a>:253</span>: <span class="message">Reading Configuration using LocalContext.current.resources.configuration</span><br /><pre class="errorlines">
-<span class="lineno"> 250 </span>    titleSp: Float,
-<span class="lineno"> 251 </span>    scoreSp: Float
-<span class="lineno"> 252 </span>) {
-<span class="caretline"><span class="lineno"> 253 </span>    <span class="keyword">val</span> slotLabelWidth = (slotSp * <span class="error">LocalContext.current.resources.configuration</span>.fontScale).dp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 254 </span>        .coerceAtLeast(SlotLabelWidth)
-<span class="lineno"> 255 </span>    <span class="comment">// 当前时段：整块铺「深灰底」背景（圆角），高度由右侧内容自然决定</span>
-<span class="lineno"> 256 </span>    <span class="comment">// （一行任务=一行高，多条任务=覆盖全部；非当前时段不设背景，不占额外空间）</span></pre>
-
-</div>
-<div class="metadata"><div class="explanation" id="explanationLocalContextConfigurationRead" style="display: none;">
-Changes to the Configuration object will not cause LocalContext reads to be invalidated, so you may end up with stale values when the Configuration changes. Instead, use LocalConfiguration.current to retrieve the Configuration - this will recompose callers when the Configuration object changes.<br/>To suppress this error, use the issue id "LocalContextConfigurationRead" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="vendor">
-Vendor: Jetpack Compose<br/>
-Identifier: androidx.compose.ui<br/>
-Feedback: <a href="https://issuetracker.google.com/issues/new?component=612128">https://issuetracker.google.com/issues/new?component=612128</a><br/>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">LocalContextConfigurationRead</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Correctness</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Error</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 3/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationLocalContextConfigurationReadLink" onclick="reveal('explanationLocalContextConfigurationRead');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="LocalContextConfigurationReadCardLink" onclick="hideid('LocalContextConfigurationReadCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="StateFlowValueCalledInComposition"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="StateFlowValueCalledInCompositionCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">StateFlow.value should not be called within composition</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/ui/sheet/ArrangementSheet.kt">../../src/main/java/app/sishi/ui/sheet/ArrangementSheet.kt</a>:177</span>: <span class="message">StateFlow.value should not be called within composition</span><br /><pre class="errorlines">
-<span class="lineno"> 174 </span>  <span class="keyword">if</span> (!scoreEnabled) Text(<span class="string">"添加记录后可评分；已有分数保留"</span>)
-<span class="lineno"> 175 </span>  <span class="keyword">if</span> (!scoreEnabled || (scoreText.toIntOrNull()?.let { it !<span class="keyword">in</span> <span class="number">1..6</span> } == <span class="keyword">true</span>))
-<span class="lineno"> 176 </span>      Text(<span class="string">"当前分数：${</span>scoreText.ifBlank { <span class="string">"未评分"</span> }<span class="string">}"</span>, style = MaterialTheme.typography.labelSmall)
-<span class="caretline"><span class="lineno"> 177 </span>  <span class="keyword">val</span> formRepository = remember(session.state.<span class="error">value</span>) { session.repository() }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 178 </span>  <span class="keyword">val</span> snapshot by formRepository.historyData.collectAsState(initial = <span class="keyword">null</span>)
-<span class="lineno"> 179 </span>  <span class="keyword">val</span> rule = snapshot?.policies?.firstOrNull { it.date == date.toString() &amp;&amp; it.slot == slot.storage }?.rule
-<span class="lineno"> 180 </span>  Text(<span class="keyword">if</span> (rule != <span class="keyword">null</span>) <span class="string">"此时段：${</span><span class="keyword">if</span> (rule == <span class="string">"MAX"</span>) <span class="string">"最高分计分"</span> <span class="keyword">else</span> <span class="string">"相加计分"}（已锁定）"</span></pre>
-
-</div>
-<div class="metadata"><div class="explanation" id="explanationStateFlowValueCalledInComposition" style="display: none;">
-Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes.<br/>To suppress this error, use the issue id "StateFlowValueCalledInComposition" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="vendor">
-Vendor: Jetpack Compose<br/>
-Identifier: androidx.compose.runtime<br/>
-Feedback: <a href="https://issuetracker.google.com/issues/new?component=612128">https://issuetracker.google.com/issues/new?component=612128</a><br/>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">StateFlowValueCalledInComposition</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Correctness</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Error</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 3/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationStateFlowValueCalledInCompositionLink" onclick="reveal('explanationStateFlowValueCalledInComposition');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="StateFlowValueCalledInCompositionCardLink" onclick="hideid('StateFlowValueCalledInCompositionCard');">
 Dismiss</button>            </div>
             </div>
           </section>
@@ -1063,62 +877,72 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/ui/history/HistoryViewModel.kt">../../src/main/java/app/sishi/ui/history/HistoryViewModel.kt</a>:27</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno"> 24 </span>        }
-<span class="lineno"> 25 </span>        State(snapshot, cachedProjection)
-<span class="lineno"> 26 </span>    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(<span class="number">5000</span>), State())
-<span class="caretline"><span class="lineno"> 27 </span>    <span class="keyword">var</span> segment by <span class="warning">mutableStateOf</span>(<span class="number">0</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 28 </span>    <span class="keyword">var</span> recycle by mutableStateOf(<span class="keyword">false</span>)
-<span class="lineno"> 29 </span>    <span class="keyword">var</span> message by mutableStateOf(<span class="string">""</span>)
-<span class="lineno"> 30 </span>    <span class="keyword">var</span> menu by mutableStateOf&lt;HistoryRow?>(<span class="keyword">null</span>)
+<span class="location"><a href="../../src/main/java/app/sishi/ui/history/HistoryViewModel.kt">../../src/main/java/app/sishi/ui/history/HistoryViewModel.kt</a>:35</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno"> 32 </span>      }
+<span class="lineno"> 33 </span>      State(snapshot, cachedProjection)
+<span class="lineno"> 34 </span>  }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(<span class="number">5000</span>), State())
+<span class="caretline"><span class="lineno"> 35 </span>  <span class="keyword">var</span> segment by <span class="warning">mutableStateOf</span>(<span class="number">0</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 36 </span>  <span class="keyword">var</span> recycle by mutableStateOf(<span class="keyword">false</span>)
+<span class="lineno"> 37 </span>  <span class="keyword">var</span> message by mutableStateOf(<span class="string">""</span>)
+<span class="lineno"> 38 </span>  <span class="keyword">var</span> menu by mutableStateOf&lt;HistoryRow?>(<span class="keyword">null</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:90</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  87 </span>    <span class="comment">// 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y</span>
-<span class="lineno">  88 </span>    <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
-<span class="lineno">  89 </span>    <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
-<span class="caretline"><span class="lineno">  90 </span>    <span class="keyword">var</span> dragY by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  91 </span>    <span class="keyword">var</span> dragOffset by remember { mutableStateOf(<span class="number">0f</span>) }
-<span class="lineno">  92 </span>
-<span class="lineno">  93 </span>    Column(modifier = Modifier.fillMaxSize()) {
+<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:115</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno"> 112 </span>  <span class="comment">// 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y</span>
+<span class="lineno"> 113 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
+<span class="lineno"> 114 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
+<span class="caretline"><span class="lineno"> 115 </span>  <span class="keyword">var</span> dragY by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 116 </span>  <span class="keyword">var</span> listTopInWindow by remember { mutableStateOf(<span class="number">0f</span>) }
+<span class="lineno"> 117 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:91</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  88 </span>    <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
-<span class="lineno">  89 </span>    <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
-<span class="lineno">  90 </span>    <span class="keyword">var</span> dragY by remember { mutableStateOf(<span class="number">0f</span>) }
-<span class="caretline"><span class="lineno">  91 </span>    <span class="keyword">var</span> dragOffset by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  92 </span>
-<span class="lineno">  93 </span>    Column(modifier = Modifier.fillMaxSize()) {
-<span class="lineno">  94 </span>        <span class="comment">// 顶栏：项目标题 + 快速编辑切换 + 添加主题</span></pre>
-
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:157</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  154 </span>  <span class="keyword">var</span> showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  155 </span>  <span class="keyword">var</span> showMonthPicker by remember { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  156 </span>  <span class="keyword">var</span> menuAnchor by remember { mutableStateOf(IntRect.Zero) }
-<span class="caretline"><span class="lineno">  157 </span>  <span class="keyword">var</span> fontLevel by remember { <span class="warning">mutableStateOf</span>(SettingsStore.widgetFontLevel(context)) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  158 </span>  <span class="keyword">var</span> nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
-<span class="lineno">  159 </span>
-<span class="lineno">  160 </span>  <span class="comment">// ---- 日期横滑条：静态窗口（选中日 ±14，共 29 天），点击只选中 ----</span></pre>
-
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:615</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  612 </span>    onPick: (LocalDate) -> Unit,
-<span class="lineno">  613 </span>    onDismiss: () -> Unit
-<span class="lineno">  614 </span>) {
-<span class="caretline"><span class="lineno">  615 </span>    <span class="keyword">var</span> year by remember { <span class="warning">mutableStateOf</span>(selected.year) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  616 </span>    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Paper) {
-<span class="lineno">  617 </span>        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = <span class="number">20.d</span>p).padding(bottom = <span class="number">28.d</span>p)) {
-<span class="lineno">  618 </span>            Row(
+<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:116</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno"> 113 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
+<span class="lineno"> 114 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
+<span class="lineno"> 115 </span>  <span class="keyword">var</span> dragY by remember { mutableStateOf(<span class="number">0f</span>) }
+<span class="caretline"><span class="lineno"> 116 </span>  <span class="keyword">var</span> listTopInWindow by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 117 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
+<span class="lineno"> 118 </span>
+<span class="lineno"> 119 </span>  Column(modifier = Modifier.fillMaxSize()) {
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:688</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  685 </span>) {
-<span class="lineno">  686 </span>    <span class="keyword">val</span> context = LocalContext.current
-<span class="lineno">  687 </span>    <span class="keyword">var</span> developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
-<span class="caretline"><span class="lineno">  688 </span>    <span class="keyword">var</span> titleClicks by remember { <span class="warning">mutableStateOf</span>(<span class="number">0</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  689 </span>    <span class="keyword">var</span> showDeveloper by remember { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  690 </span>    <span class="keyword">var</span> showBackup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  691 </span>    <span class="keyword">val</span> dataSession = (context.applicationContext <span class="keyword">as</span> app.sishi.SishiApp).container.session
+<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsViewModel.kt">../../src/main/java/app/sishi/ui/projects/ProjectsViewModel.kt</a>:32</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  29 </span>        .map { list -> list.filter { it.completedAt == <span class="keyword">null</span> } }
+<span class="lineno">  30 </span>        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(<span class="number">5_000</span>), emptyList())
+<span class="lineno">  31 </span>    <span class="javadoc">/** 0=主题 1=重复 */</span>
+<span class="caretline"><span class="lineno">  32 </span>    <span class="keyword">var</span> segment by <span class="warning">mutableStateOf</span>(<span class="number">0</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  33 </span>    <span class="keyword">val</span> recurrences: StateFlow&lt;List&lt;RecurrenceEntity>> = repository.recurrences
+<span class="lineno">  34 </span>        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(<span class="number">5_000</span>), emptyList())
+<span class="lineno">  35 </span>    sealed <span class="keyword">interface</span> Sheet {
+</pre>
+
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:151</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  148 </span>  <span class="keyword">var</span> showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  149 </span>  <span class="keyword">var</span> showMonthPicker by remember { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  150 </span>  <span class="keyword">var</span> menuAnchor by remember { mutableStateOf(IntRect.Zero) }
+<span class="caretline"><span class="lineno">  151 </span>  <span class="keyword">var</span> fontLevel by remember { <span class="warning">mutableStateOf</span>(SettingsStore.widgetFontLevel(context)) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  152 </span>  <span class="keyword">var</span> nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
+<span class="lineno">  153 </span>
+<span class="lineno">  154 </span>  <span class="comment">// ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----</span></pre>
+
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:697</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  694 </span>    onPick: (LocalDate) -> Unit,
+<span class="lineno">  695 </span>    onDismiss: () -> Unit
+<span class="lineno">  696 </span>) {
+<span class="caretline"><span class="lineno">  697 </span>    <span class="keyword">var</span> year by remember { <span class="warning">mutableStateOf</span>(selected.year) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  698 </span>    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Paper) {
+<span class="lineno">  699 </span>        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = <span class="number">20.d</span>p).padding(bottom = <span class="number">28.d</span>p)) {
+<span class="lineno">  700 </span>            Row(
+</pre>
+
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:770</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  767 </span>) {
+<span class="lineno">  768 </span>    <span class="keyword">val</span> context = LocalContext.current
+<span class="lineno">  769 </span>    <span class="keyword">var</span> developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
+<span class="caretline"><span class="lineno">  770 </span>    <span class="keyword">var</span> titleClicks by remember { <span class="warning">mutableStateOf</span>(<span class="number">0</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  771 </span>    <span class="keyword">var</span> showDeveloper by remember { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  772 </span>    <span class="keyword">var</span> showBackup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  773 </span>    <span class="keyword">val</span> dataSession = (context.applicationContext <span class="keyword">as</span> app.sishi.SishiApp).container.session
 </pre>
 
 </div>
@@ -1730,81 +1554,81 @@ Dismiss</button>            </div>
 <span class="lineno">  39 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"13sp"</span> />
 <span class="lineno">  40 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:67</span>: <span class="message">Hardcoded string "&#26089;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno">  64 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  65 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  66 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno">  67 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"早"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  68 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
-<span class="lineno">  69 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span>
-<span class="lineno">  70 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:69</span>: <span class="message">Hardcoded string "&#26089;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno">  66 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  67 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  68 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno">  69 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"早"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  70 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
+<span class="lineno">  71 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span>
+<span class="lineno">  72 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:78</span>: <span class="message">Hardcoded string "&#33521;&#35821; +4", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno">  75 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno">  76 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno">  77 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno">  78 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"英语 +4"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  79 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
-<span class="lineno">  80 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span>
-<span class="lineno">  81 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:80</span>: <span class="message">Hardcoded string "&#33521;&#35821; +4", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno">  77 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno">  78 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno">  79 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno">  80 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"英语 +4"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  81 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
+<span class="lineno">  82 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span>
+<span class="lineno">  83 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:106</span>: <span class="message">Hardcoded string "&#21320;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 103 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 104 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 105 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 106 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"午"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 107 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 108 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:110</span>: <span class="message">Hardcoded string "&#21320;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 107 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 108 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 109 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 110 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"午"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 111 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 112 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:116</span>: <span class="message">Hardcoded string "&#35774;&#35745; +6", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 113 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 114 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 115 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 116 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"设计 +6"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 117 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 118 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 119 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:120</span>: <span class="message">Hardcoded string "&#35774;&#35745; +6", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 117 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 118 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 119 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 120 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"设计 +6"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 121 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 122 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
+<span class="lineno"> 123 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
 <button class="mdl-button mdl-js-button mdl-button--primary" id="HardcodedTextDivLink" onclick="reveal('HardcodedTextDiv');" />+ 4 More Occurrences...</button>
 <div id="HardcodedTextDiv" style="display: none">
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:143</span>: <span class="message">Hardcoded string "&#26202;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 140 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 141 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 142 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 143 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"晚"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 144 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 145 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:149</span>: <span class="message">Hardcoded string "&#26202;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 146 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 147 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 148 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 149 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"晚"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 150 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 151 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:153</span>: <span class="message">Hardcoded string "&#21507;&#39277;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 150 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 151 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 152 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 153 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"吃饭"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 154 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 155 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 156 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:159</span>: <span class="message">Hardcoded string "&#21507;&#39277;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 156 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 157 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 158 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 159 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"吃饭"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 160 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 161 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
+<span class="lineno"> 162 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:180</span>: <span class="message">Hardcoded string "&#22812;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 177 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 178 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 179 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 180 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"夜"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 181 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 182 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:188</span>: <span class="message">Hardcoded string "&#22812;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 185 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 186 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 187 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 188 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"夜"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 189 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 190 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:190</span>: <span class="message">Hardcoded string "&#30561;&#35273;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 187 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 188 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 189 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 190 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"睡觉"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 191 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 192 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 193 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:198</span>: <span class="message">Hardcoded string "&#30561;&#35273;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 195 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 196 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 197 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 198 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"睡觉"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 199 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 200 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
+<span class="lineno"> 201 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
 </div>
 </div>

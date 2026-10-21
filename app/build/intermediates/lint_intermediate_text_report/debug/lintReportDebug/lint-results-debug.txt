@@ -19,38 +19,6 @@ E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:121: Warning: C
    commit blocks and writes its data to persistent storage immediately, apply
    will handle it in the background.
 
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayViewModel.kt:118: Error: Suspicious indentation: This is indented but is not continuing the previous expression (val captured = sheet...) [SuspiciousIndentation]
-            when (val s = captured) {
-            ~~~~~~~~~~~~~~~~~~~~~~~~~
-    E:\sisi\app\src\main\java\app\sishi\ui\today\TodayViewModel.kt:117: Previous statement here
-
-   Explanation for issues of type "SuspiciousIndentation":
-   This check looks for cases where the indentation suggests a grouping that
-   isn't actually there in the code. A common example of this would be
-   something like
-   if (column > width)
-       line++
-       column = 0
-   Here, the column = 0 line will be executed every single time, not just if
-   the condition is true.
-
-   Available options:
-
-   **always-run** (default is false):
-   Whether this check should be included while editing.
-
-   While you're editing, it's common to have a temporary situation where you have suspicious indentation scenarios -- e.g. you start typing an `if` statement on the line above something you want to make conditional, and you haven't indented it yet. It can be distracting and misleading to suddenly have both statements light up as errors. Therefore, lint will avoid including this check when running on the fly in the editor, unless it looks like the file has not been recently edited. With this option, you can turn it on in all cases.
-
-   To configure this option, use a `lint.xml` file with an <option> like this:
-
-   ```xml
-   <lint>
-       <issue id="SuspiciousIndentation">
-           <option name="always-run" value="false" />
-       </issue>
-   </lint>
-   ```
-
 E:\sisi\app\src\main\res\xml\today_widget_info.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
     android:targetCellWidth="2"
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,10 +122,10 @@ glance = "1.1.1"
 E:\sisi\app\build.gradle.kts:57: Warning: A newer version of org.json:json than 20240303 is available: 20260814 [NewerVersionAvailable]
     testImplementation("org.json:json:20240303")
                        ~~~~~~~~~~~~~~~~~~~~~~~~
-E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.20 [NewerVersionAvailable]
+E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.21 [NewerVersionAvailable]
 kotlin = "2.2.0"
          ~~~~~~~
-E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.20 [NewerVersionAvailable]
+E:\sisi\gradle\libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.21 [NewerVersionAvailable]
 kotlin = "2.2.0"
          ~~~~~~~
 E:\sisi\gradle\libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.9.0 is available: 1.11.0 [NewerVersionAvailable]
@@ -175,7 +143,7 @@ coroutines = "1.9.0"
    MavenCentral dependency, and connects to the library every time, which
    makes it more flexible but also much slower.
 
-E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:364: Warning: Composable functions that return Unit should start with an uppercase letter [ComposableNaming from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:388: Warning: Composable functions that return Unit should start with an uppercase letter [ComposableNaming from androidx.compose.runtime]
 private fun divider() {
             ~~~~~~~
 
@@ -184,35 +152,6 @@ private fun divider() {
    classes, starting with an uppercase letter and ending with a noun.
    @Composable functions with a return type should be treated as normal Kotlin
    functions, starting with a lowercase letter.
-
-   Vendor: Jetpack Compose
-   Identifier: androidx.compose.runtime
-   Feedback: https://issuetracker.google.com/issues/new?component=612128
-
-E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:253: Error: Reading Configuration using LocalContext.current.resources.configuration [LocalContextConfigurationRead from androidx.compose.ui]
-    val slotLabelWidth = (slotSp * LocalContext.current.resources.configuration.fontScale).dp
-                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "LocalContextConfigurationRead":
-   Changes to the Configuration object will not cause LocalContext reads to be
-   invalidated, so you may end up with stale values when the Configuration
-   changes. Instead, use LocalConfiguration.current to retrieve the
-   Configuration - this will recompose callers when the Configuration object
-   changes.
-
-   Vendor: Jetpack Compose
-   Identifier: androidx.compose.ui
-   Feedback: https://issuetracker.google.com/issues/new?component=612128
-
-E:\sisi\app\src\main\java\app\sishi\ui\sheet\ArrangementSheet.kt:177: Error: StateFlow.value should not be called within composition [StateFlowValueCalledInComposition from androidx.compose.runtime]
-            val formRepository = remember(session.state.value) { session.repository() }
-                                                        ~~~~~
-
-   Explanation for issues of type "StateFlowValueCalledInComposition":
-   Calling StateFlow.value within composition will not observe changes to the
-   StateFlow, so changes might not be reflected within the composition.
-   Instead you should use stateFlow.collectAsState() to observe changes to the
-   StateFlow, and recompose when it changes.
 
    Vendor: Jetpack Compose
    Identifier: androidx.compose.runtime
@@ -229,22 +168,25 @@ E:\sisi\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (
    where the version qualifier is less than or equal to the minSdkVersion,
    where the contents should be merged into the best folder.
 
-E:\sisi\app\src\main\java\app\sishi\ui\history\HistoryViewModel.kt:27: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\history\HistoryViewModel.kt:35: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var segment by mutableStateOf(0)
                    ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:90: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:115: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var dragY by remember { mutableStateOf(0f) }
                             ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:91: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
-    var dragOffset by remember { mutableStateOf(0f) }
-                                 ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:157: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:116: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var listTopInWindow by remember { mutableStateOf(0f) }
+                                      ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsViewModel.kt:32: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var segment by mutableStateOf(0)
+                   ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:151: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
                                 ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:615: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:697: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var year by remember { mutableStateOf(selected.year) }
                            ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:688: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:770: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var titleClicks by remember { mutableStateOf(0) }
                                   ~~~~~~~~~~~~~~
 
@@ -471,28 +413,28 @@ E:\sisi\app\build.gradle.kts:57: Warning: Use version catalog instead [UseTomlIn
 E:\sisi\app\src\main\res\layout\widget_today_preview.xml:37: Warning: Hardcoded string "↻", should use @string resource [HardcodedText]
             android:text="↻"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:67: Warning: Hardcoded string "早", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:69: Warning: Hardcoded string "早", should use @string resource [HardcodedText]
             android:text="早"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:78: Warning: Hardcoded string "英语 +4", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:80: Warning: Hardcoded string "英语 +4", should use @string resource [HardcodedText]
             android:text="英语 +4"
             ~~~~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:106: Warning: Hardcoded string "午", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:110: Warning: Hardcoded string "午", should use @string resource [HardcodedText]
             android:text="午"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:116: Warning: Hardcoded string "设计 +6", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:120: Warning: Hardcoded string "设计 +6", should use @string resource [HardcodedText]
             android:text="设计 +6"
             ~~~~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:143: Warning: Hardcoded string "晚", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:149: Warning: Hardcoded string "晚", should use @string resource [HardcodedText]
             android:text="晚"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:153: Warning: Hardcoded string "吃饭", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:159: Warning: Hardcoded string "吃饭", should use @string resource [HardcodedText]
             android:text="吃饭"
             ~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:180: Warning: Hardcoded string "夜", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:188: Warning: Hardcoded string "夜", should use @string resource [HardcodedText]
             android:text="夜"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:190: Warning: Hardcoded string "睡觉", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:198: Warning: Hardcoded string "睡觉", should use @string resource [HardcodedText]
             android:text="睡觉"
             ~~~~~~~~~~~~~~~~~
 
@@ -510,4 +452,4 @@ E:\sisi\app\src\main\res\layout\widget_today_preview.xml:190: Warning: Hardcoded
    There are quickfixes to automatically extract this hardcoded string into a
    resource lookup.
 
-3 errors, 78 warnings, 6 hints
+0 errors, 78 warnings, 7 hints

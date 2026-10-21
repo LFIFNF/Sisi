@@ -64,8 +64,8 @@ class V033ProjectUiTest {
         val old = ArrangementEntity("ui-six", "2026-10-07", "morning", "旧任务", null, 6, null, "2026-10-07T10:00:00", record = "旧正文")
         compose.setContent { SishiTheme {
             var visible by remember { mutableStateOf(true) }
-            if (visible) ArrangementSheet(old, LocalDate.parse(old.date), emptyList(), emptyList(), Slot.Morning,
-                onSave = { _, _, _, score, _, _ -> saved = score }, onRememberName = {}, onForgetName = {}, onDismiss = { closed = true; visible = false })
+            if (visible) ArrangementSheet(old, LocalDate.parse(old.date), emptyList(), emptyList(), emptySet(), Slot.Morning,
+                onSave = { _, _, _, score, _, _, _ -> saved = score }, onDismiss = { closed = true; visible = false })
         } }
         compose.onNodeWithText("+6").assertDoesNotExist()
         (1..5).forEach { compose.onNodeWithText("+$it").assertExists() }

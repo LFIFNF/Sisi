@@ -16,10 +16,6 @@
         "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xxxhdpi\\ic_launcher_round.png"
     },
     {
-        "merged": "app.sishi.app-debug-70:/xml_data_extraction_rules.xml.flat",
-        "source": "app.sishi.app-main-72:/xml/data_extraction_rules.xml"
-    },
-    {
         "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-hdpi_ic_launcher.png.flat",
         "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-hdpi\\ic_launcher.png"
     },
@@ -72,12 +68,12 @@
         "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\xml\\today_widget_info.xml"
     },
     {
-        "merged": "app.sishi.app-debug-70:/xml_backup_rules.xml.flat",
-        "source": "app.sishi.app-main-72:/xml/backup_rules.xml"
-    },
-    {
         "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\drawable_widget_slot_highlight.xml.flat",
         "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\drawable\\widget_slot_highlight.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-70:/layout_widget_today_preview.xml.flat",
+        "source": "app.sishi.app-main-72:/layout/widget_today_preview.xml"
     },
     {
         "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-hdpi_ic_launcher_round.png.flat",

@@ -23,7 +23,6 @@ import app.sishi.domain.completeFromDayPlan
 import app.sishi.domain.completeNodePlan
 import app.sishi.domain.deleteNodePlan
 import app.sishi.domain.canMoveNode
-import app.sishi.domain.repairNodeCycles
 import app.sishi.domain.rememberName
 import app.sishi.domain.validateSpend
 import app.sishi.domain.SpendError
@@ -40,7 +39,8 @@ class DataOpException(message: String, cause: Throwable? = null) : Exception(mes
 /** 删除节点前的快照（被删子树 + 相关安排），供「撤销删除」原样重建。 */
 data class NodeDeleteSnapshot(
     val nodes: List<NodeEntity>,
-    val arrangements: List<ArrangementEntity>
+    val arrangements: List<ArrangementEntity>,
+    val recurrences: List<app.sishi.data.db.RecurrenceEntity>
 )
 
 /**
@@ -70,6 +70,14 @@ class SishiRepository(
         session.error.value = msg
         throw DataOpException(msg, e)
     }
+    private suspend fun <T> guardRead(block: suspend () -> T): T = try {
+        session.transaction(token, write = false, block = block)
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) {
+        val msg = e.message ?: "数据读取失败，请重试"
+        session.error.value = msg
+        throw DataOpException(msg, e)
+    }
     suspend fun <T> atomic(block: suspend () -> T): T = guard(block)
 
     val nodes: Flow<List<NodeEntity>> = dao.observeNodes()
@@ -80,7 +88,7 @@ class SishiRepository(
     val historyData = session.data.filterNotNull()
     suspend fun editArrangement(a: ArrangementEntity, baseline: ArrangementEntity? = null): Unit = guard {
         val current = dao.arrangementById(a.id) ?: error("安排已删除，请重新打开")
-        if (baseline != null) check(current.record == baseline.record && current.score == baseline.score && current.nodeId == baseline.nodeId) { "安排已改变，请重新打开" }
+        if (baseline != null) check(current == baseline) { "安排已改变，请重新打开" }
         val score = if (dao.settings()!!.recordScoringEnabled && a.record.isBlank()) current.score else a.score
         dao.updateArrangement(current.copy(date = a.date, slot = a.slot, title = a.title,
             nodeId = a.nodeId, score = score, record = app.sishi.domain.normalizeRecord(a.record),
@@ -114,22 +122,15 @@ class SishiRepository(
     suspend fun expandHistory(key: String, expanded: Boolean) = session.expansion(token, key, expanded)
 
     // ---------- 查询（一次性） ----------
-    suspend fun snapshotNodes(): List<NodeEntity> = guard {  db.withTransaction {
-        // 在事务内重新读取，避免多个观察者用过期快照覆盖用户的新修改。
-        val original = dao.allNodes()
-        val repaired = repairNodeCycles(original)
-        val changes = repaired.filterIndexed { index, node -> node != original[index] }
-        if (changes.isNotEmpty()) dao.updateNodes(changes)
-        repaired
-    } }
+    suspend fun snapshotNodes(): List<NodeEntity> = guardRead { dao.allNodes() }
 
-    suspend fun snapshotArrangements(): List<ArrangementEntity> = guard {  dao.allArrangements() }
+    suspend fun snapshotArrangements(): List<ArrangementEntity> = guardRead { dao.allArrangements() }
 
-    suspend fun snapshotSpends(): List<SpendEntity> = guard {  dao.allSpends() }
+    suspend fun snapshotSpends(): List<SpendEntity> = guardRead { dao.allSpends() }
 
-    suspend fun snapshotBalance(): Int = guard {  balance(dao.allArrangements(), dao.allSpends(), dao.policies()) }
+    suspend fun snapshotBalance(): Int = guardRead { balance(dao.allArrangements(), dao.allSpends(), dao.policies()) }
 
-    suspend fun snapshotNameUses(): List<NameUseEntity> = guard {  dao.allNameUses() }
+    suspend fun snapshotNameUses(): List<NameUseEntity> = guardRead { dao.allNameUses() }
 
     // ---------- 安排 ----------
 
@@ -307,12 +308,10 @@ class SishiRepository(
     
     }
 
-    suspend fun updateNode(node: NodeEntity): Boolean {
-        val existing = session.access(token) { dao.nodeById(node.id) } ?: return false
-        val collapsedOnly = existing.copy(collapsed = node.collapsed) == node
-        if (collapsedOnly) return guardUi { dao.updateNode(node); true }
-        return guard {
-            val updated = db.withTransaction {
+    suspend fun updateNode(node: NodeEntity, baseline: NodeEntity): Boolean = guard {
+        val updated = db.withTransaction {
+                val current = dao.nodeById(node.id) ?: return@withTransaction false
+                check(current == baseline) { "项目已改变，请重新打开" }
                 if (!canMoveNode(dao.allNodes(), node.id, node.parentId)) return@withTransaction false
                 dao.updateNode(node)
                 if (node.completedAt == null) {
@@ -323,9 +322,13 @@ class SishiRepository(
                 }
                 true
             }
-            if (updated) refreshWidget("编辑节点")
-            updated
-        }
+        if (updated) refreshWidget("编辑节点")
+        updated
+    }
+
+    suspend fun updateNodeCollapsed(nodeId: String, collapsed: Int): Boolean = guardUi {
+        require(collapsed in 0..1) { "折叠状态无效" }
+        dao.updateNodeCollapsed(nodeId, collapsed) > 0
     }
 
     /**
@@ -361,9 +364,11 @@ class SishiRepository(
             val arrangements = prepared.arrangements
             val plan = deleteNodePlan(nodes, arrangements, nodeId, deletionToday())
             if (plan.nodeIdsToDelete.isEmpty()) return@withTransaction null
+            val deletedIds = plan.nodeIdsToDelete.toSet()
             val snap = NodeDeleteSnapshot(
                 nodes = nodes.filter { it.id in plan.nodeIdsToDelete },
-                arrangements = arrangements.filter { it.id in plan.arrangementIdsToDelete }
+                arrangements = arrangements.filter { it.id in plan.arrangementIdsToDelete },
+                recurrences = dao.allRecurrences().filter { it.nodeId in deletedIds }
             )
             if (plan.nodeIdsToDelete.isNotEmpty()) {
                 plan.nodeIdsToDelete.forEach { dao.deleteRecurrenceForNode(it) }
@@ -392,13 +397,27 @@ class SishiRepository(
         db.withTransaction {
             val events = dao.completions()
             val existingNodeIds = dao.allNodes().map { it.id }.toSet()
-            dao.insertNodes(snap.nodes.filter { it.id !in existingNodeIds }.map { n ->
+            val snapNodeIds = snap.nodes.map { it.id }.toSet()
+            val missingNodes = snap.nodes.filter { it.id !in existingNodeIds }
+            val restoredNodeIds = existingNodeIds + missingNodes.map { it.id }
+            val recurrencesToInsert = snap.recurrences.filter { recurrence ->
+                val nodeId = recurrence.nodeId
+                    ?: error("节点撤销快照中包含独立重复活动")
+                check(nodeId in snapNodeIds && nodeId in restoredNodeIds) { "重复规则来源项目不存在，无法撤销删除" }
+                val sameNode = dao.recurrenceForNode(nodeId)
+                val sameId = dao.recurrence(recurrence.id)
+                check((sameNode == null || sameNode == recurrence) &&
+                    (sameId == null || sameId == recurrence)) { "重复规则已改变，无法撤销删除" }
+                sameNode == null && sameId == null
+            }
+            dao.insertNodes(missingNodes.map { n ->
                 if (n.completedAt != null && events.any { it.nodeId == n.id && it.date == n.completedAt && it.completedAt == null })
                     n.copy(completedAt = null) else n
             })
             val existingIds = dao.allArrangements().map { it.id }.toSet()
             val missing = snap.arrangements.filter { it.id !in existingIds }
             if (missing.isNotEmpty()) dao.insertArrangements(missing)
+            recurrencesToInsert.forEach { dao.upsertRecurrence(it) }
         }
         refreshWidget("撤销删除节点")
     
@@ -472,7 +491,7 @@ class SishiRepository(
 
     // ---------- 重复提醒 ----------
 
-    suspend fun snapshotRecurrences() = guard { dao.allRecurrences() }
+    suspend fun snapshotRecurrences() = guardRead { dao.allRecurrences() }
 
     suspend fun saveRecurrence(entity: app.sishi.data.db.RecurrenceEntity): Unit = guard {
         val nid = entity.nodeId
@@ -496,4 +515,3 @@ class SishiRepository(
         dao.deleteRecurrenceForNode(nodeId)
     }
 }
-

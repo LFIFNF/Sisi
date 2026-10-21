@@ -97,29 +97,6 @@
     </incident>
 
     <incident
-        id="SuspiciousIndentation"
-        severity="error"
-        message="Suspicious indentation: This is indented but is not continuing the previous expression (`val captured = sheet`...)">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayViewModel.kt"
-            line="118"
-            column="13"
-            startOffset="4218"
-            endLine="118"
-            endColumn="38"
-            endOffset="4243"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayViewModel.kt"
-            line="117"
-            column="9"
-            startOffset="4180"
-            endLine="117"
-            endColumn="34"
-            endOffset="4205"
-            message="Previous statement here"/>
-    </incident>
-
-    <incident
         id="AndroidGradlePluginVersion"
         severity="warning"
         message="A newer version of com.android.application than 8.13.0 is available: 9.4.1. (There is also a newer version of 8.13.𝑥 available, if upgrading to 9.4.1 is difficult: 8.13.2)">
@@ -480,12 +457,12 @@
     <incident
         id="NewerVersionAvailable"
         severity="warning"
-        message="A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.20">
+        message="A newer version of org.jetbrains.kotlin.android than 2.2.0 is available: 2.4.21">
         <fix-replace
-            description="Change to 2.4.20"
+            description="Change to 2.4.21"
             family="Update versions"
             oldString="2.2.0"
-            replacement="2.4.20"
+            replacement="2.4.21"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
@@ -500,12 +477,12 @@
     <incident
         id="NewerVersionAvailable"
         severity="warning"
-        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.20">
+        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.0 is available: 2.4.21">
         <fix-replace
-            description="Change to 2.4.20"
+            description="Change to 2.4.21"
             family="Update versions"
             oldString="2.2.0"
-            replacement="2.4.20"
+            replacement="2.4.21"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
@@ -570,47 +547,12 @@
             priority="0"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/widget/TodayWidget.kt"
-            line="364"
+            line="388"
             column="13"
-            startOffset="13271"
-            endLine="364"
+            startOffset="14270"
+            endLine="388"
             endColumn="20"
-            endOffset="13278"/>
-    </incident>
-
-    <incident
-        id="LocalContextConfigurationRead"
-        severity="error"
-        message="Reading Configuration using LocalContext.current.resources.configuration">
-        <fix-replace
-            description="Replace with LocalConfiguration.current"
-            robot="true"
-            independent="true"
-            replacement="LocalConfiguration.current"
-            imports="androidx.compose.ui.platform.LocalConfiguration"
-            priority="0"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/widget/TodayWidget.kt"
-            line="253"
-            column="36"
-            startOffset="9376"
-            endLine="253"
-            endColumn="80"
-            endOffset="9420"/>
-    </incident>
-
-    <incident
-        id="StateFlowValueCalledInComposition"
-        severity="error"
-        message="StateFlow.value should not be called within composition">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/sheet/ArrangementSheet.kt"
-            line="177"
-            column="57"
-            startOffset="7369"
-            endLine="177"
-            endColumn="62"
-            endOffset="7374"/>
+            endOffset="14277"/>
     </incident>
 
     <incident
@@ -633,17 +575,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/history/HistoryViewModel.kt"
-                startOffset="1385"
-                endOffset="1399"/>
+                startOffset="1636"
+                endOffset="1650"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/history/HistoryViewModel.kt"
-            line="27"
+            line="35"
             column="20"
-            startOffset="1385"
-            endLine="27"
+            startOffset="1636"
+            endLine="35"
             endColumn="34"
-            endOffset="1399"/>
+            endOffset="1650"/>
     </incident>
 
     <incident
@@ -657,17 +599,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-                startOffset="4099"
-                endOffset="4113"/>
+                startOffset="5146"
+                endOffset="5160"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-            line="90"
+            line="115"
             column="29"
-            startOffset="4099"
-            endLine="90"
+            startOffset="5146"
+            endLine="115"
             endColumn="43"
-            endOffset="4113"/>
+            endOffset="5160"/>
     </incident>
 
     <incident
@@ -681,17 +623,41 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-                startOffset="4153"
-                endOffset="4167"/>
+                startOffset="5205"
+                endOffset="5219"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-            line="91"
-            column="34"
-            startOffset="4153"
-            endLine="91"
-            endColumn="48"
-            endOffset="4167"/>
+            line="116"
+            column="39"
+            startOffset="5205"
+            endLine="116"
+            endColumn="53"
+            endOffset="5219"/>
+    </incident>
+
+    <incident
+        id="AutoboxingStateCreation"
+        severity="informational"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`">
+        <fix-replace
+            description="Replace with mutableIntStateOf"
+            replacement="androidx.compose.runtime.mutableIntStateOf"
+            shortenNames="true"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsViewModel.kt"
+                startOffset="1256"
+                endOffset="1270"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsViewModel.kt"
+            line="32"
+            column="20"
+            startOffset="1256"
+            endLine="32"
+            endColumn="34"
+            endOffset="1270"/>
     </incident>
 
     <incident
@@ -705,17 +671,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="6713"
-                endOffset="6727"/>
+                startOffset="6534"
+                endOffset="6548"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="157"
+            line="151"
             column="33"
-            startOffset="6713"
-            endLine="157"
+            startOffset="6534"
+            endLine="151"
             endColumn="47"
-            endOffset="6727"/>
+            endOffset="6548"/>
     </incident>
 
     <incident
@@ -729,17 +695,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="24094"
-                endOffset="24108"/>
+                startOffset="28382"
+                endOffset="28396"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="615"
+            line="697"
             column="28"
-            startOffset="24094"
-            endLine="615"
+            startOffset="28382"
+            endLine="697"
             endColumn="42"
-            endOffset="24108"/>
+            endOffset="28396"/>
     </incident>
 
     <incident
@@ -753,17 +719,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="27475"
-                endOffset="27489"/>
+                startOffset="31763"
+                endOffset="31777"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="688"
+            line="770"
             column="35"
-            startOffset="27475"
-            endLine="688"
+            startOffset="31763"
+            endLine="770"
             endColumn="49"
-            endOffset="27489"/>
+            endOffset="31777"/>
     </incident>
 
     <incident
@@ -1448,34 +1414,34 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for androidx-work-work-runtime-ktx"
+            description="Replace with new library catalog declaration for work-runtime-ktx"
             robot="true">
             <fix-replace
-                description="Replace with androidxWorkRuntimeKtx = &quot;2.10.1&quot;..."
+                description="Replace with workRuntimeKtxVersion = &quot;2.10.1&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="androidxWorkRuntimeKtx = &quot;2.10.1&quot;&#xA;"
+                replacement="workRuntimeKtxVersion = &quot;2.10.1&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="26"
-                    endOffset="26"/>
+                    startOffset="295"
+                    endOffset="295"/>
             </fix-replace>
             <fix-replace
-                description="Replace with androidx-work-work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;androidxWorkRuntimeKtx&quot; }..."
+                description="Replace with work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtxVersion&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="androidx-work-work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;androidxWorkRuntimeKtx&quot; }&#xA;"
+                replacement="work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtxVersion&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="2098"
-                    endOffset="2098"/>
+                    startOffset="3035"
+                    endOffset="3035"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.androidx.work.work.runtime.ktx"
+                description="Replace with libs.work.runtime.ktx"
                 robot="true"
-                replacement="libs.androidx.work.work.runtime.ktx"
+                replacement="libs.work.runtime.ktx"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
@@ -1498,34 +1464,34 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for androidx-room-room-testing"
+            description="Replace with new library catalog declaration for room-testing"
             robot="true">
             <fix-replace
-                description="Replace with androidxRoomTesting = &quot;2.7.0&quot;..."
+                description="Replace with roomTestingVersion = &quot;2.7.0&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="androidxRoomTesting = &quot;2.7.0&quot;&#xA;"
+                replacement="roomTestingVersion = &quot;2.7.0&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="26"
-                    endOffset="26"/>
+                    startOffset="295"
+                    endOffset="295"/>
             </fix-replace>
             <fix-replace
-                description="Replace with androidx-room-room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;androidxRoomTesting&quot; }..."
+                description="Replace with room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTestingVersion&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="androidx-room-room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;androidxRoomTesting&quot; }&#xA;"
+                replacement="room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTestingVersion&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="1813"
-                    endOffset="1813"/>
+                    startOffset="3035"
+                    endOffset="3035"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.androidx.room.room.testing"
+                description="Replace with libs.room.testing"
                 robot="true"
-                replacement="libs.androidx.room.room.testing"
+                replacement="libs.room.testing"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
@@ -1548,13 +1514,13 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for org-json-json"
+            description="Replace with new library catalog declaration for json-json"
             robot="true">
             <fix-replace
-                description="Replace with jsonJson = &quot;20240303&quot;..."
+                description="Replace with jsonVersion = &quot;20240303&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="jsonJson = &quot;20240303&quot;&#xA;"
+                replacement="jsonVersion = &quot;20240303&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
@@ -1562,20 +1528,20 @@
                     endOffset="26"/>
             </fix-replace>
             <fix-replace
-                description="Replace with org-json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonJson&quot; }..."
+                description="Replace with json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonVersion&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="org-json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonJson&quot; }&#xA;"
+                replacement="json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonVersion&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="3035"
-                    endOffset="3035"/>
+                    startOffset="2098"
+                    endOffset="2098"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.org.json.json"
+                description="Replace with libs.json.json"
                 robot="true"
-                replacement="libs.org.json.json"
+                replacement="libs.json.json"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
@@ -1613,12 +1579,12 @@
         message="Hardcoded string &quot;早&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="67"
+            line="69"
             column="13"
-            startOffset="2305"
-            endLine="67"
+            startOffset="2357"
+            endLine="69"
             endColumn="29"
-            endOffset="2321"/>
+            endOffset="2373"/>
     </incident>
 
     <incident
@@ -1627,12 +1593,12 @@
         message="Hardcoded string &quot;英语 +4&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="78"
+            line="80"
             column="13"
-            startOffset="2685"
-            endLine="78"
+            startOffset="2737"
+            endLine="80"
             endColumn="33"
-            endOffset="2705"/>
+            endOffset="2757"/>
     </incident>
 
     <incident
@@ -1641,12 +1607,12 @@
         message="Hardcoded string &quot;午&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="106"
+            line="110"
             column="13"
-            startOffset="3581"
-            endLine="106"
+            startOffset="3693"
+            endLine="110"
             endColumn="29"
-            endOffset="3597"/>
+            endOffset="3709"/>
     </incident>
 
     <incident
@@ -1655,12 +1621,12 @@
         message="Hardcoded string &quot;设计 +6&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="116"
+            line="120"
             column="13"
-            startOffset="3917"
-            endLine="116"
+            startOffset="4029"
+            endLine="120"
             endColumn="33"
-            endOffset="3937"/>
+            endOffset="4049"/>
     </incident>
 
     <incident
@@ -1669,12 +1635,12 @@
         message="Hardcoded string &quot;晚&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="143"
+            line="149"
             column="13"
-            startOffset="4769"
-            endLine="143"
+            startOffset="4941"
+            endLine="149"
             endColumn="29"
-            endOffset="4785"/>
+            endOffset="4957"/>
     </incident>
 
     <incident
@@ -1683,12 +1649,12 @@
         message="Hardcoded string &quot;吃饭&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="153"
+            line="159"
             column="13"
-            startOffset="5105"
-            endLine="153"
+            startOffset="5277"
+            endLine="159"
             endColumn="30"
-            endOffset="5122"/>
+            endOffset="5294"/>
     </incident>
 
     <incident
@@ -1697,12 +1663,12 @@
         message="Hardcoded string &quot;夜&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="180"
+            line="188"
             column="13"
-            startOffset="5954"
-            endLine="180"
+            startOffset="6186"
+            endLine="188"
             endColumn="29"
-            endOffset="5970"/>
+            endOffset="6202"/>
     </incident>
 
     <incident
@@ -1711,12 +1677,12 @@
         message="Hardcoded string &quot;睡觉&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="190"
+            line="198"
             column="13"
-            startOffset="6290"
-            endLine="190"
+            startOffset="6522"
+            endLine="198"
             endColumn="30"
-            endOffset="6307"/>
+            endOffset="6539"/>
     </incident>
 
 </incidents>

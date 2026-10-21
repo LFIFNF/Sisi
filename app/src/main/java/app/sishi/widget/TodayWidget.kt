@@ -9,7 +9,6 @@ import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import androidx.glance.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -50,6 +49,8 @@ import app.sishi.domain.WidgetTask
 import app.sishi.domain.buildWidgetSnapshot
 import app.sishi.domain.label
 import app.sishi.domain.logicalToday
+import app.sishi.data.db.ArrangementEntity
+import app.sishi.data.db.ModeSettings
 import java.time.ZonedDateTime
 
 /**
@@ -68,6 +69,11 @@ private val SlotLabelWidth = 24.dp
 private val SlotTaskGap = 4.dp
 private val HighlightGroupGap = 6.dp
 
+private data class TodayWidgetData(
+    val arrangements: List<ArrangementEntity>,
+    val settings: ModeSettings
+)
+
 class TodayWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -76,29 +82,44 @@ class TodayWidget : GlanceAppWidget() {
             return
         }
         val session = (context.applicationContext as SishiApp).container.session
+        val initialToken = session.state.value
+        val initialDao = session.database(initialToken.mode).sishiDao()
+        val initialData = TodayWidgetData(
+            arrangements = initialDao.allArrangements(),
+            settings = requireNotNull(initialDao.settings()) {
+                "小部件数据集设置尚未初始化"
+            }
+        )
+        val fontScale = context.resources.configuration.fontScale
         provideContent {
             val token by session.state.collectAsState()
             key(token.epoch) {
-            val snapshots = remember(token) {
-                val dao = session.database(token.mode).sishiDao()
-                combine(dao.observeArrangements(), dao.observeSettings()) { _, _ -> session.snapshot(token) }
-            }
-            val data by snapshots.collectAsState(initial = null)
-            val loaded = data
-            if (loaded != null) {
-            val arrangements = loaded.arrangements
-            val fontLevel = loaded.settings.widgetFontPercent
-            val baseSp = loaded.settings.widgetBaseSp
-            val nightPrev = loaded.settings.nightBelongsToPrevious
-            val now = ZonedDateTime.now()
-            val today = logicalToday(now, nightPrev)
-            val snapshot = buildWidgetSnapshot(
-                date = today,
-                arrangements = arrangements,
-                now = now
-            )
-            TodayWidgetContent(snapshot, fontLevel, baseSp, token)
-            }
+                val snapshots = remember(token) {
+                    val dao = session.database(token.mode).sishiDao()
+                    combine(dao.observeArrangements(), dao.observeSettings()) { arrangements, settings ->
+                        settings?.let { TodayWidgetData(arrangements, it) }
+                    }
+                }
+                val data by snapshots.collectAsState(
+                    initial = initialData.takeIf { token.epoch == initialToken.epoch }
+                )
+                val loaded = data
+                if (loaded == null) {
+                    Text("正在加载数据…")
+                } else {
+                    val arrangements = loaded.arrangements
+                    val fontLevel = loaded.settings.widgetFontPercent
+                    val baseSp = loaded.settings.widgetBaseSp
+                    val nightPrev = loaded.settings.nightBelongsToPrevious
+                    val now = ZonedDateTime.now()
+                    val today = logicalToday(now, nightPrev)
+                    val snapshot = buildWidgetSnapshot(
+                        date = today,
+                        arrangements = arrangements,
+                        now = now
+                    )
+                    TodayWidgetContent(snapshot, fontLevel, baseSp, token, fontScale)
+                }
             }
         }
     }
@@ -109,7 +130,8 @@ private fun TodayWidgetContent(
     snapshot: TodayWidgetSnapshot,
     fontLevel: Int,
     baseSp: Int,
-    token: app.sishi.data.session.Session
+    token: app.sishi.data.session.Session,
+    fontScale: Float
 ) {
     val headerSp = SettingsStore.fontSp(28, fontLevel, baseSp)
     val slotSp = SettingsStore.fontSp(24, fontLevel, baseSp)
@@ -197,7 +219,7 @@ private fun TodayWidgetContent(
             // 每段含间距和分隔线仅占外层一项，外层最多 7 项，低于 Glance 的 10 项上限。
             Column(modifier = GlanceModifier.fillMaxWidth()) {
                 if (cell.current) Spacer(modifier = GlanceModifier.height(HighlightGroupGap))
-                SlotBlock(cell, slotSp, titleSp, scoreSp)
+                SlotBlock(cell, slotSp, titleSp, scoreSp, fontScale)
                 if (cell.current) Spacer(modifier = GlanceModifier.height(HighlightGroupGap))
                 if (index < snapshot.cells.lastIndex) divider()
             }
@@ -233,7 +255,8 @@ private fun TodayWidgetContent(
                     cell = cell,
                     slotSp = slotSp,
                     titleSp = titleSp,
-                    scoreSp = scoreSp
+                    scoreSp = scoreSp,
+                    fontScale = fontScale
                 )
                 if (index < snapshot.nextCells.lastIndex) {
                     divider()
@@ -248,9 +271,10 @@ private fun SlotBlock(
     cell: SlotCell,
     slotSp: Float,
     titleSp: Float,
-    scoreSp: Float
+    scoreSp: Float,
+    fontScale: Float
 ) {
-    val slotLabelWidth = (slotSp * LocalContext.current.resources.configuration.fontScale).dp
+    val slotLabelWidth = (slotSp * fontScale).dp
         .coerceAtLeast(SlotLabelWidth)
     // 当前时段：整块铺「深灰底」背景（圆角），高度由右侧内容自然决定
     // （一行任务=一行高，多条任务=覆盖全部；非当前时段不设背景，不占额外空间）

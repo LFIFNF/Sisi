@@ -33,6 +33,56 @@ class BackupTest {
         val read=BackupCodec.decode(file)
         assertEquals(s,read.data); assertEquals("test",read.manifest.getString("mode"))
     }
+    @Test fun recurrenceRulesRoundTripAndValidateReferencesAndConfiguration() = withFile { file ->
+        val base=fixture()
+        val nodeId=base.nodes.first().id
+        val rule=RecurrenceEntity("r1","复习",nodeId,"WEEKLY",1,"DAY","1,3","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z")
+        val data=base.copy(recurrences=listOf(rule))
+        BackupCodec.encode(file,data,"test","manual","0.4.6",62)
+        val backup=BackupCodec.decode(file)
+        assertEquals(data.recurrences,backup.data.recurrences)
+        assertEquals(1,backup.manifest.getInt("recurrences"))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(nodeId=null),rule.copy(nodeId=null))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(nodeId="missing"))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(weekdays="1,not-a-day"))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(weekdays=""))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(kind="UNKNOWN"))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(intervalUnit="FORTNIGHT"))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(intervalCount=100))))
+        }
+    }
+    @Test fun recurrenceManifestCountMismatchIsRejected() = withFile { file ->
+        val base=fixture()
+        val rule=RecurrenceEntity("r1","复习",base.nodes.first().id,"INTERVAL",2,"DAY","","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z")
+        BackupCodec.encode(file,base.copy(recurrences=listOf(rule)),"test","manual","0.4.6",62)
+        val backup=BackupCodec.decode(file)
+        val payload=BackupCodec.payload(backup.data).toString().toByteArray(Charsets.UTF_8)
+        val manifest=backup.manifest.put("recurrences",2)
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("payload.json")); zip.write(payload); zip.closeEntry()
+        }
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+    }
     @Test fun emptyDatabaseRoundTrip() = withFile { file ->
         val s=DataSnapshot(emptyList(),emptyList(),emptyList(),emptyList(),ModeSettings(),0)
         BackupCodec.encode(file,s,"normal","before_restore","0.3",45);assertEquals(s,BackupCodec.decode(file).data)

@@ -1,2 +1,4 @@
-09-29 11:14:38.840  9108  9124 I TestRunner: started: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)
-09-29 11:14:38.872  9108  9124 I TestRunner: finished: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)
+10-21 20:20:42.161  5925  5946 I TestRunner: started: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)
+10-21 20:20:42.190  1142  1142 D ShortcutAndWidgetContainer: appWidgetScale - [x,y]: [1.0,1.0]
+10-21 20:20:42.190  1142  1142 D NavigableAppWidgetHostView: updateScale - [fitScale,bounceScale]: [1.0,1.0]
+10-21 20:20:42.218  5925  5946 I TestRunner: finished: mutationRollsBackAndNoOpDoesNotIncreaseRevision(app.sishi.data.V03DataTest)

@@ -4,6 +4,25 @@
             "outputFile": "app.sishi.test.app-mergeDebugAndroidTestResources-39:/values/values.xml",
             "map": [
                 {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\01e77444807a745bacbd0a8aadd0da81\\workspace\\transformed\\core-1.7.0\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "4,11",
+                        "startColumns": "0,0",
+                        "startOffsets": "142,510",
+                        "endLines": "10,17",
+                        "endColumns": "8,8",
+                        "endOffsets": "509,875"
+                    },
+                    "to": {
+                        "startLines": "151,158",
+                        "startColumns": "4,4",
+                        "startOffsets": "9072,9444",
+                        "endLines": "157,164",
+                        "endColumns": "8,8",
+                        "endOffsets": "9439,9809"
+                    }
+                },
+                {
                     "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\a82d7a998455b0b3dc856641439df6df\\workspace\\transformed\\core-1.15.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,98,99,103,104,105,106,112,122,157,178,211",
@@ -122,25 +141,6 @@
                         "startOffsets": "5819",
                         "endColumns": "53",
                         "endOffsets": "5868"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\8d6f3421f246bd891622140d18bdb699\\workspace\\transformed\\core-1.6.1\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "4,11",
-                        "startColumns": "0,0",
-                        "startOffsets": "142,510",
-                        "endLines": "10,17",
-                        "endColumns": "8,8",
-                        "endOffsets": "509,875"
-                    },
-                    "to": {
-                        "startLines": "151,158",
-                        "startColumns": "4,4",
-                        "startOffsets": "9072,9444",
-                        "endLines": "157,164",
-                        "endColumns": "8,8",
-                        "endOffsets": "9439,9809"
                     }
                 },
                 {

@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
+import app.sishi.data.backup.BackupCodec
+import app.sishi.data.backup.BackupService
 import app.sishi.data.db.*
 import app.sishi.data.session.*
 import app.sishi.domain.*
@@ -14,6 +16,10 @@ import org.junit.Assert.*
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import org.json.JSONArray
+import org.json.JSONObject
 
 class V033DataTest {
     @get:Rule val migration = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), SishiDatabase::class.java)
@@ -61,6 +67,119 @@ class V033DataTest {
         assertEquals(before.arrangements, s.snapshot(token).arrangements)
         assertEquals(1, all(projectHistory(s.snapshot(token), LocalDate.parse(date)).dates).count { it.completion != null })
     } }
+    @Test fun deletingNodeUndoRestoresItsRecurrenceAtomically() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root"))
+        val recurrence = RecurrenceEntity(
+            "repeat-root", "root", "root", "WEEKLY", 1, "DAY", "1,3", "", "",
+            "2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z"
+        )
+        r.saveRecurrence(recurrence)
+        val deleted = r.deleteNode("root")!!
+        assertEquals(listOf(recurrence), deleted.recurrences)
+        assertTrue(s.snapshot(token).recurrences.isEmpty())
+        r.restoreNodeDelete(deleted)
+        assertEquals(listOf(recurrence), s.snapshot(token).recurrences)
+    } }
+    @Test fun deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root"))
+        val recurrence = RecurrenceEntity(
+            "repeat-root", "root", "root", "INTERVAL", 1, "DAY", "", "", "",
+            "2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z"
+        )
+        r.saveRecurrence(recurrence)
+        val deleted = r.deleteNode("root")!!
+        r.addNode(n("root"))
+        val replacement = recurrence.copy(id = "new-repeat", title = "newer")
+        r.saveRecurrence(replacement)
+        val beforeUndo = s.snapshot(token)
+        try {
+            r.restoreNodeDelete(deleted)
+            fail("conflicting recurrence should reject undo")
+        } catch (_: app.sishi.data.repo.DataOpException) {
+        }
+        assertEquals(beforeUndo, s.snapshot(token))
+    } }
+    @Test fun collapsedUpdateCannotOverwriteNodeAndStaleEditorsAreRejected() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root"))
+        val originalNode = r.snapshotNodes().single()
+        val beforeCollapse = s.snapshot(token).revision
+        assertTrue(r.updateNodeCollapsed("root", 1))
+        val collapsed = s.snapshot(token)
+        assertEquals(beforeCollapse, collapsed.revision)
+        assertEquals("root", collapsed.nodes.single().name)
+        assertEquals(1, collapsed.nodes.single().collapsed)
+        try {
+            r.updateNode(originalNode.copy(name = "旧快照改名"), baseline = originalNode)
+            fail("stale node edit should be rejected")
+        } catch (_: app.sishi.data.repo.DataOpException) {
+        }
+        assertEquals("root", r.snapshotNodes().single().name)
+
+        val arrangement = ArrangementEntity("edit", date, "morning", "任务", null, 2, null, stamp)
+        r.addArrangement(arrangement)
+        val baseline = r.snapshotArrangements().single()
+        r.updateArrangement(baseline.copy(slot = "night"))
+        val newer = r.snapshotArrangements().single()
+        try {
+            r.editArrangement(baseline.copy(title = "旧标题"), baseline)
+            fail("stale arrangement edit should be rejected")
+        } catch (_: app.sishi.data.repo.DataOpException) {
+        }
+        assertEquals(newer, r.snapshotArrangements().single())
+    } }
+    @Test fun invalidRecurrenceBackupIsRejectedBeforeReplacingCurrentData() = runBlocking { isolated { s ->
+        val token = s.state.value; val r = s.repository(token)
+        r.addNode(n("root"))
+        r.addArrangement(a("keep").copy(nodeId = null))
+        val before = s.snapshot(token)
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = File.createTempFile("sishi-invalid-recurrence", ".zip", app.cacheDir)
+        try {
+            BackupCodec.encode(file, before, token.mode, "manual", "0.4.6", 62)
+            val backup = BackupCodec.decode(file)
+            val payload = BackupCodec.payload(backup.data).put(
+                "recurrences",
+                JSONArray().put(JSONObject().apply {
+                    put("id", "orphan")
+                    put("title", "孤立规则")
+                    put("nodeId", "missing-node")
+                    put("kind", "INTERVAL")
+                    put("intervalCount", 1)
+                    put("intervalUnit", "DAY")
+                    put("weekdays", "")
+                    put("monthDays", "")
+                    put("months", "")
+                    put("createdAt", stamp)
+                    put("updatedAt", stamp)
+                })
+            )
+            val bytes = payload.toString().toByteArray(Charsets.UTF_8)
+            val manifest = backup.manifest
+                .put("payloadBytes", bytes.size)
+                .put("payloadSha256", BackupCodec.hash(bytes))
+                .put("recurrences", 1)
+            ZipOutputStream(file.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("manifest.json"))
+                zip.write(manifest.toString().toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("payload.json"))
+                zip.write(bytes)
+                zip.closeEntry()
+            }
+            val fingerprint = BackupCodec.hash(file.readBytes())
+            try {
+                BackupService(s).restore(token, file, fingerprint)
+                fail("invalid recurrence reference should reject restore")
+            } catch (_: IllegalArgumentException) {
+            }
+            assertEquals(before, s.snapshot(token))
+        } finally {
+            file.delete()
+        }
+    } }
     @Test fun completionUndoRestoresOriginalDatesAndCancelledFutureArrangement() = runBlocking { isolated { s ->
         val token = s.state.value; val r = s.repository(token)
         r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addNode(n("already", "root", "2026-10-01"))
@@ -96,7 +215,8 @@ class V033DataTest {
         r.addNode(n("root")); r.addNode(n("leaf", "root")); r.addArrangement(a("a", score = 6).copy(record = "原文"))
         val original = s.snapshot(token).arrangements.single()
         r.editArrangement(original.copy(record = "改正文", slot = "night"), original)
-        r.updateNode(n("root").copy(name = "新主题")); r.reorderNode("leaf", null, null)
+        val root = r.snapshotNodes().first { it.id == "root" }
+        r.updateNode(root.copy(name = "新主题"), baseline = root); r.reorderNode("leaf", null, null)
         val saved = s.snapshot(token).arrangements.single()
         assertEquals(6, saved.score); assertEquals(original.sourcePath, saved.sourcePath)
         r.editArrangement(saved.copy(score = 5), saved); assertEquals(5, s.snapshot(token).arrangements.single().score)

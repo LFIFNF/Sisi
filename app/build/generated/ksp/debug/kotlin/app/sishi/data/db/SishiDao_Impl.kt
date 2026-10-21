@@ -6,6 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.room.coroutines.createFlow
 import androidx.room.util.appendPlaceholders
 import androidx.room.util.getColumnIndexOrThrow
+import androidx.room.util.getTotalChangedRows
 import androidx.room.util.performSuspending
 import androidx.sqlite.SQLiteStatement
 import javax.`annotation`.processing.Generated
@@ -42,6 +43,8 @@ public class SishiDao_Impl(
 
   private val __insertAdapterOfDatasetMeta: EntityInsertAdapter<DatasetMeta>
 
+  private val __insertAdapterOfNodeCompletionEntity: EntityInsertAdapter<NodeCompletionEntity>
+
   private val __insertAdapterOfNodeEntity: EntityInsertAdapter<NodeEntity>
 
   private val __insertAdapterOfArrangementEntity: EntityInsertAdapter<ArrangementEntity>
@@ -49,6 +52,8 @@ public class SishiDao_Impl(
   private val __insertAdapterOfSpendEntity: EntityInsertAdapter<SpendEntity>
 
   private val __insertAdapterOfNameUseEntity: EntityInsertAdapter<NameUseEntity>
+
+  private val __insertAdapterOfRecurrenceEntity: EntityInsertAdapter<RecurrenceEntity>
 
   private val __updateAdapterOfNodeEntity: EntityDeleteOrUpdateAdapter<NodeEntity>
 
@@ -132,6 +137,26 @@ public class SishiDao_Impl(
         statement.bindLong(3, _tmp.toLong())
       }
     }
+    this.__insertAdapterOfNodeCompletionEntity = object :
+        EntityInsertAdapter<NodeCompletionEntity>() {
+      protected override fun createQuery(): String =
+          "INSERT OR REPLACE INTO `node_completion` (`id`,`nodeId`,`name`,`date`,`completedAt`,`createdAt`,`sourcePath`) VALUES (?,?,?,?,?,?,?)"
+
+      protected override fun bind(statement: SQLiteStatement, entity: NodeCompletionEntity) {
+        statement.bindText(1, entity.id)
+        statement.bindText(2, entity.nodeId)
+        statement.bindText(3, entity.name)
+        statement.bindText(4, entity.date)
+        val _tmpCompletedAt: String? = entity.completedAt
+        if (_tmpCompletedAt == null) {
+          statement.bindNull(5)
+        } else {
+          statement.bindText(5, _tmpCompletedAt)
+        }
+        statement.bindText(6, entity.createdAt)
+        statement.bindText(7, entity.sourcePath)
+      }
+    }
     this.__insertAdapterOfNodeEntity = object : EntityInsertAdapter<NodeEntity>() {
       protected override fun createQuery(): String =
           "INSERT OR REPLACE INTO `node` (`id`,`parentId`,`name`,`collapsed`,`completedAt`,`createdAt`,`sortIndex`) VALUES (?,?,?,?,?,?,?)"
@@ -158,7 +183,7 @@ public class SishiDao_Impl(
     }
     this.__insertAdapterOfArrangementEntity = object : EntityInsertAdapter<ArrangementEntity>() {
       protected override fun createQuery(): String =
-          "INSERT OR REPLACE INTO `arrangement` (`id`,`date`,`slot`,`title`,`nodeId`,`score`,`completedAt`,`createdAt`,`isProgress`,`record`) VALUES (?,?,?,?,?,?,?,?,?,?)"
+          "INSERT OR REPLACE INTO `arrangement` (`id`,`date`,`slot`,`title`,`nodeId`,`score`,`completedAt`,`createdAt`,`isProgress`,`record`,`sourcePath`,`sourceRecurrenceId`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: ArrangementEntity) {
         statement.bindText(1, entity.id)
@@ -186,6 +211,13 @@ public class SishiDao_Impl(
         statement.bindText(8, entity.createdAt)
         statement.bindLong(9, entity.isProgress.toLong())
         statement.bindText(10, entity.record)
+        statement.bindText(11, entity.sourcePath)
+        val _tmpSourceRecurrenceId: String? = entity.sourceRecurrenceId
+        if (_tmpSourceRecurrenceId == null) {
+          statement.bindNull(12)
+        } else {
+          statement.bindText(12, _tmpSourceRecurrenceId)
+        }
       }
     }
     this.__insertAdapterOfSpendEntity = object : EntityInsertAdapter<SpendEntity>() {
@@ -208,6 +240,29 @@ public class SishiDao_Impl(
         statement.bindText(1, entity.name)
         statement.bindLong(2, entity.count.toLong())
         statement.bindText(3, entity.lastUsedAt)
+      }
+    }
+    this.__insertAdapterOfRecurrenceEntity = object : EntityInsertAdapter<RecurrenceEntity>() {
+      protected override fun createQuery(): String =
+          "INSERT OR REPLACE INTO `recurrence` (`id`,`title`,`nodeId`,`kind`,`intervalCount`,`intervalUnit`,`weekdays`,`monthDays`,`months`,`createdAt`,`updatedAt`) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+
+      protected override fun bind(statement: SQLiteStatement, entity: RecurrenceEntity) {
+        statement.bindText(1, entity.id)
+        statement.bindText(2, entity.title)
+        val _tmpNodeId: String? = entity.nodeId
+        if (_tmpNodeId == null) {
+          statement.bindNull(3)
+        } else {
+          statement.bindText(3, _tmpNodeId)
+        }
+        statement.bindText(4, entity.kind)
+        statement.bindLong(5, entity.intervalCount.toLong())
+        statement.bindText(6, entity.intervalUnit)
+        statement.bindText(7, entity.weekdays)
+        statement.bindText(8, entity.monthDays)
+        statement.bindText(9, entity.months)
+        statement.bindText(10, entity.createdAt)
+        statement.bindText(11, entity.updatedAt)
       }
     }
     this.__updateAdapterOfNodeEntity = object : EntityDeleteOrUpdateAdapter<NodeEntity>() {
@@ -238,7 +293,7 @@ public class SishiDao_Impl(
     this.__updateAdapterOfArrangementEntity = object :
         EntityDeleteOrUpdateAdapter<ArrangementEntity>() {
       protected override fun createQuery(): String =
-          "UPDATE OR ABORT `arrangement` SET `id` = ?,`date` = ?,`slot` = ?,`title` = ?,`nodeId` = ?,`score` = ?,`completedAt` = ?,`createdAt` = ?,`isProgress` = ?,`record` = ? WHERE `id` = ?"
+          "UPDATE OR ABORT `arrangement` SET `id` = ?,`date` = ?,`slot` = ?,`title` = ?,`nodeId` = ?,`score` = ?,`completedAt` = ?,`createdAt` = ?,`isProgress` = ?,`record` = ?,`sourcePath` = ?,`sourceRecurrenceId` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: ArrangementEntity) {
         statement.bindText(1, entity.id)
@@ -266,7 +321,14 @@ public class SishiDao_Impl(
         statement.bindText(8, entity.createdAt)
         statement.bindLong(9, entity.isProgress.toLong())
         statement.bindText(10, entity.record)
-        statement.bindText(11, entity.id)
+        statement.bindText(11, entity.sourcePath)
+        val _tmpSourceRecurrenceId: String? = entity.sourceRecurrenceId
+        if (_tmpSourceRecurrenceId == null) {
+          statement.bindNull(12)
+        } else {
+          statement.bindText(12, _tmpSourceRecurrenceId)
+        }
+        statement.bindText(13, entity.id)
       }
     }
     this.__updateAdapterOfSpendEntity = object : EntityDeleteOrUpdateAdapter<SpendEntity>() {
@@ -314,6 +376,11 @@ public class SishiDao_Impl(
     __insertAdapterOfDatasetMeta.insert(_connection, value)
   }
 
+  public override suspend fun saveCompletions(rows: List<NodeCompletionEntity>): Unit =
+      performSuspending(__db, false, true) { _connection ->
+    __insertAdapterOfNodeCompletionEntity.insert(_connection, rows)
+  }
+
   public override suspend fun insertNode(node: NodeEntity): Unit = performSuspending(__db, false,
       true) { _connection ->
     __insertAdapterOfNodeEntity.insert(_connection, node)
@@ -347,6 +414,11 @@ public class SishiDao_Impl(
   public override suspend fun upsertNameUse(n: NameUseEntity): Unit = performSuspending(__db, false,
       true) { _connection ->
     __insertAdapterOfNameUseEntity.insert(_connection, n)
+  }
+
+  public override suspend fun upsertRecurrence(r: RecurrenceEntity): Unit = performSuspending(__db,
+      false, true) { _connection ->
+    __insertAdapterOfRecurrenceEntity.insert(_connection, r)
   }
 
   public override suspend fun updateNode(node: NodeEntity): Unit = performSuspending(__db, false,
@@ -660,6 +732,50 @@ public class SishiDao_Impl(
     }
   }
 
+  public override suspend fun completions(): List<NodeCompletionEntity> {
+    val _sql: String = "SELECT * FROM node_completion ORDER BY date, id"
+    return performSuspending(__db, true, false) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfNodeId: Int = getColumnIndexOrThrow(_stmt, "nodeId")
+        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, "name")
+        val _columnIndexOfDate: Int = getColumnIndexOrThrow(_stmt, "date")
+        val _columnIndexOfCompletedAt: Int = getColumnIndexOrThrow(_stmt, "completedAt")
+        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
+        val _columnIndexOfSourcePath: Int = getColumnIndexOrThrow(_stmt, "sourcePath")
+        val _result: MutableList<NodeCompletionEntity> = mutableListOf()
+        while (_stmt.step()) {
+          val _item: NodeCompletionEntity
+          val _tmpId: String
+          _tmpId = _stmt.getText(_columnIndexOfId)
+          val _tmpNodeId: String
+          _tmpNodeId = _stmt.getText(_columnIndexOfNodeId)
+          val _tmpName: String
+          _tmpName = _stmt.getText(_columnIndexOfName)
+          val _tmpDate: String
+          _tmpDate = _stmt.getText(_columnIndexOfDate)
+          val _tmpCompletedAt: String?
+          if (_stmt.isNull(_columnIndexOfCompletedAt)) {
+            _tmpCompletedAt = null
+          } else {
+            _tmpCompletedAt = _stmt.getText(_columnIndexOfCompletedAt)
+          }
+          val _tmpCreatedAt: String
+          _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
+          val _tmpSourcePath: String
+          _tmpSourcePath = _stmt.getText(_columnIndexOfSourcePath)
+          _item =
+              NodeCompletionEntity(_tmpId,_tmpNodeId,_tmpName,_tmpDate,_tmpCompletedAt,_tmpCreatedAt,_tmpSourcePath)
+          _result.add(_item)
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
   public override suspend fun allNodes(): List<NodeEntity> {
     val _sql: String = "SELECT * FROM node ORDER BY sortIndex"
     return performSuspending(__db, true, false) { _connection ->
@@ -841,6 +957,9 @@ public class SishiDao_Impl(
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfIsProgress: Int = getColumnIndexOrThrow(_stmt, "isProgress")
         val _columnIndexOfRecord: Int = getColumnIndexOrThrow(_stmt, "record")
+        val _columnIndexOfSourcePath: Int = getColumnIndexOrThrow(_stmt, "sourcePath")
+        val _columnIndexOfSourceRecurrenceId: Int = getColumnIndexOrThrow(_stmt,
+            "sourceRecurrenceId")
         val _result: MutableList<ArrangementEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: ArrangementEntity
@@ -876,8 +995,16 @@ public class SishiDao_Impl(
           _tmpIsProgress = _stmt.getLong(_columnIndexOfIsProgress).toInt()
           val _tmpRecord: String
           _tmpRecord = _stmt.getText(_columnIndexOfRecord)
+          val _tmpSourcePath: String
+          _tmpSourcePath = _stmt.getText(_columnIndexOfSourcePath)
+          val _tmpSourceRecurrenceId: String?
+          if (_stmt.isNull(_columnIndexOfSourceRecurrenceId)) {
+            _tmpSourceRecurrenceId = null
+          } else {
+            _tmpSourceRecurrenceId = _stmt.getText(_columnIndexOfSourceRecurrenceId)
+          }
           _item =
-              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord)
+              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord,_tmpSourcePath,_tmpSourceRecurrenceId)
           _result.add(_item)
         }
         _result
@@ -902,6 +1029,9 @@ public class SishiDao_Impl(
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfIsProgress: Int = getColumnIndexOrThrow(_stmt, "isProgress")
         val _columnIndexOfRecord: Int = getColumnIndexOrThrow(_stmt, "record")
+        val _columnIndexOfSourcePath: Int = getColumnIndexOrThrow(_stmt, "sourcePath")
+        val _columnIndexOfSourceRecurrenceId: Int = getColumnIndexOrThrow(_stmt,
+            "sourceRecurrenceId")
         val _result: MutableList<ArrangementEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: ArrangementEntity
@@ -937,8 +1067,16 @@ public class SishiDao_Impl(
           _tmpIsProgress = _stmt.getLong(_columnIndexOfIsProgress).toInt()
           val _tmpRecord: String
           _tmpRecord = _stmt.getText(_columnIndexOfRecord)
+          val _tmpSourcePath: String
+          _tmpSourcePath = _stmt.getText(_columnIndexOfSourcePath)
+          val _tmpSourceRecurrenceId: String?
+          if (_stmt.isNull(_columnIndexOfSourceRecurrenceId)) {
+            _tmpSourceRecurrenceId = null
+          } else {
+            _tmpSourceRecurrenceId = _stmt.getText(_columnIndexOfSourceRecurrenceId)
+          }
           _item =
-              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord)
+              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord,_tmpSourcePath,_tmpSourceRecurrenceId)
           _result.add(_item)
         }
         _result
@@ -965,6 +1103,9 @@ public class SishiDao_Impl(
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfIsProgress: Int = getColumnIndexOrThrow(_stmt, "isProgress")
         val _columnIndexOfRecord: Int = getColumnIndexOrThrow(_stmt, "record")
+        val _columnIndexOfSourcePath: Int = getColumnIndexOrThrow(_stmt, "sourcePath")
+        val _columnIndexOfSourceRecurrenceId: Int = getColumnIndexOrThrow(_stmt,
+            "sourceRecurrenceId")
         val _result: ArrangementEntity?
         if (_stmt.step()) {
           val _tmpId: String
@@ -999,8 +1140,16 @@ public class SishiDao_Impl(
           _tmpIsProgress = _stmt.getLong(_columnIndexOfIsProgress).toInt()
           val _tmpRecord: String
           _tmpRecord = _stmt.getText(_columnIndexOfRecord)
+          val _tmpSourcePath: String
+          _tmpSourcePath = _stmt.getText(_columnIndexOfSourcePath)
+          val _tmpSourceRecurrenceId: String?
+          if (_stmt.isNull(_columnIndexOfSourceRecurrenceId)) {
+            _tmpSourceRecurrenceId = null
+          } else {
+            _tmpSourceRecurrenceId = _stmt.getText(_columnIndexOfSourceRecurrenceId)
+          }
           _result =
-              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord)
+              ArrangementEntity(_tmpId,_tmpDate,_tmpSlot,_tmpTitle,_tmpNodeId,_tmpScore,_tmpCompletedAt,_tmpCreatedAt,_tmpIsProgress,_tmpRecord,_tmpSourcePath,_tmpSourceRecurrenceId)
         } else {
           _result = null
         }
@@ -1160,6 +1309,234 @@ public class SishiDao_Impl(
     }
   }
 
+  public override suspend fun allRecurrences(): List<RecurrenceEntity> {
+    val _sql: String = "SELECT * FROM recurrence ORDER BY updatedAt DESC"
+    return performSuspending(__db, true, false) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
+        val _columnIndexOfNodeId: Int = getColumnIndexOrThrow(_stmt, "nodeId")
+        val _columnIndexOfKind: Int = getColumnIndexOrThrow(_stmt, "kind")
+        val _columnIndexOfIntervalCount: Int = getColumnIndexOrThrow(_stmt, "intervalCount")
+        val _columnIndexOfIntervalUnit: Int = getColumnIndexOrThrow(_stmt, "intervalUnit")
+        val _columnIndexOfWeekdays: Int = getColumnIndexOrThrow(_stmt, "weekdays")
+        val _columnIndexOfMonthDays: Int = getColumnIndexOrThrow(_stmt, "monthDays")
+        val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
+        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
+        val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _result: MutableList<RecurrenceEntity> = mutableListOf()
+        while (_stmt.step()) {
+          val _item: RecurrenceEntity
+          val _tmpId: String
+          _tmpId = _stmt.getText(_columnIndexOfId)
+          val _tmpTitle: String
+          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
+          val _tmpNodeId: String?
+          if (_stmt.isNull(_columnIndexOfNodeId)) {
+            _tmpNodeId = null
+          } else {
+            _tmpNodeId = _stmt.getText(_columnIndexOfNodeId)
+          }
+          val _tmpKind: String
+          _tmpKind = _stmt.getText(_columnIndexOfKind)
+          val _tmpIntervalCount: Int
+          _tmpIntervalCount = _stmt.getLong(_columnIndexOfIntervalCount).toInt()
+          val _tmpIntervalUnit: String
+          _tmpIntervalUnit = _stmt.getText(_columnIndexOfIntervalUnit)
+          val _tmpWeekdays: String
+          _tmpWeekdays = _stmt.getText(_columnIndexOfWeekdays)
+          val _tmpMonthDays: String
+          _tmpMonthDays = _stmt.getText(_columnIndexOfMonthDays)
+          val _tmpMonths: String
+          _tmpMonths = _stmt.getText(_columnIndexOfMonths)
+          val _tmpCreatedAt: String
+          _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
+          val _tmpUpdatedAt: String
+          _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          _item =
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+          _result.add(_item)
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override fun observeRecurrences(): Flow<List<RecurrenceEntity>> {
+    val _sql: String = "SELECT * FROM recurrence ORDER BY updatedAt DESC"
+    return createFlow(__db, false, arrayOf("recurrence")) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
+        val _columnIndexOfNodeId: Int = getColumnIndexOrThrow(_stmt, "nodeId")
+        val _columnIndexOfKind: Int = getColumnIndexOrThrow(_stmt, "kind")
+        val _columnIndexOfIntervalCount: Int = getColumnIndexOrThrow(_stmt, "intervalCount")
+        val _columnIndexOfIntervalUnit: Int = getColumnIndexOrThrow(_stmt, "intervalUnit")
+        val _columnIndexOfWeekdays: Int = getColumnIndexOrThrow(_stmt, "weekdays")
+        val _columnIndexOfMonthDays: Int = getColumnIndexOrThrow(_stmt, "monthDays")
+        val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
+        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
+        val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _result: MutableList<RecurrenceEntity> = mutableListOf()
+        while (_stmt.step()) {
+          val _item: RecurrenceEntity
+          val _tmpId: String
+          _tmpId = _stmt.getText(_columnIndexOfId)
+          val _tmpTitle: String
+          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
+          val _tmpNodeId: String?
+          if (_stmt.isNull(_columnIndexOfNodeId)) {
+            _tmpNodeId = null
+          } else {
+            _tmpNodeId = _stmt.getText(_columnIndexOfNodeId)
+          }
+          val _tmpKind: String
+          _tmpKind = _stmt.getText(_columnIndexOfKind)
+          val _tmpIntervalCount: Int
+          _tmpIntervalCount = _stmt.getLong(_columnIndexOfIntervalCount).toInt()
+          val _tmpIntervalUnit: String
+          _tmpIntervalUnit = _stmt.getText(_columnIndexOfIntervalUnit)
+          val _tmpWeekdays: String
+          _tmpWeekdays = _stmt.getText(_columnIndexOfWeekdays)
+          val _tmpMonthDays: String
+          _tmpMonthDays = _stmt.getText(_columnIndexOfMonthDays)
+          val _tmpMonths: String
+          _tmpMonths = _stmt.getText(_columnIndexOfMonths)
+          val _tmpCreatedAt: String
+          _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
+          val _tmpUpdatedAt: String
+          _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          _item =
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+          _result.add(_item)
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun recurrence(id: String): RecurrenceEntity? {
+    val _sql: String = "SELECT * FROM recurrence WHERE id = ?"
+    return performSuspending(__db, true, false) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, id)
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
+        val _columnIndexOfNodeId: Int = getColumnIndexOrThrow(_stmt, "nodeId")
+        val _columnIndexOfKind: Int = getColumnIndexOrThrow(_stmt, "kind")
+        val _columnIndexOfIntervalCount: Int = getColumnIndexOrThrow(_stmt, "intervalCount")
+        val _columnIndexOfIntervalUnit: Int = getColumnIndexOrThrow(_stmt, "intervalUnit")
+        val _columnIndexOfWeekdays: Int = getColumnIndexOrThrow(_stmt, "weekdays")
+        val _columnIndexOfMonthDays: Int = getColumnIndexOrThrow(_stmt, "monthDays")
+        val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
+        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
+        val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _result: RecurrenceEntity?
+        if (_stmt.step()) {
+          val _tmpId: String
+          _tmpId = _stmt.getText(_columnIndexOfId)
+          val _tmpTitle: String
+          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
+          val _tmpNodeId: String?
+          if (_stmt.isNull(_columnIndexOfNodeId)) {
+            _tmpNodeId = null
+          } else {
+            _tmpNodeId = _stmt.getText(_columnIndexOfNodeId)
+          }
+          val _tmpKind: String
+          _tmpKind = _stmt.getText(_columnIndexOfKind)
+          val _tmpIntervalCount: Int
+          _tmpIntervalCount = _stmt.getLong(_columnIndexOfIntervalCount).toInt()
+          val _tmpIntervalUnit: String
+          _tmpIntervalUnit = _stmt.getText(_columnIndexOfIntervalUnit)
+          val _tmpWeekdays: String
+          _tmpWeekdays = _stmt.getText(_columnIndexOfWeekdays)
+          val _tmpMonthDays: String
+          _tmpMonthDays = _stmt.getText(_columnIndexOfMonthDays)
+          val _tmpMonths: String
+          _tmpMonths = _stmt.getText(_columnIndexOfMonths)
+          val _tmpCreatedAt: String
+          _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
+          val _tmpUpdatedAt: String
+          _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          _result =
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+        } else {
+          _result = null
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun recurrenceForNode(nodeId: String): RecurrenceEntity? {
+    val _sql: String = "SELECT * FROM recurrence WHERE nodeId = ? LIMIT 1"
+    return performSuspending(__db, true, false) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, nodeId)
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
+        val _columnIndexOfNodeId: Int = getColumnIndexOrThrow(_stmt, "nodeId")
+        val _columnIndexOfKind: Int = getColumnIndexOrThrow(_stmt, "kind")
+        val _columnIndexOfIntervalCount: Int = getColumnIndexOrThrow(_stmt, "intervalCount")
+        val _columnIndexOfIntervalUnit: Int = getColumnIndexOrThrow(_stmt, "intervalUnit")
+        val _columnIndexOfWeekdays: Int = getColumnIndexOrThrow(_stmt, "weekdays")
+        val _columnIndexOfMonthDays: Int = getColumnIndexOrThrow(_stmt, "monthDays")
+        val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
+        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
+        val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _result: RecurrenceEntity?
+        if (_stmt.step()) {
+          val _tmpId: String
+          _tmpId = _stmt.getText(_columnIndexOfId)
+          val _tmpTitle: String
+          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
+          val _tmpNodeId: String?
+          if (_stmt.isNull(_columnIndexOfNodeId)) {
+            _tmpNodeId = null
+          } else {
+            _tmpNodeId = _stmt.getText(_columnIndexOfNodeId)
+          }
+          val _tmpKind: String
+          _tmpKind = _stmt.getText(_columnIndexOfKind)
+          val _tmpIntervalCount: Int
+          _tmpIntervalCount = _stmt.getLong(_columnIndexOfIntervalCount).toInt()
+          val _tmpIntervalUnit: String
+          _tmpIntervalUnit = _stmt.getText(_columnIndexOfIntervalUnit)
+          val _tmpWeekdays: String
+          _tmpWeekdays = _stmt.getText(_columnIndexOfWeekdays)
+          val _tmpMonthDays: String
+          _tmpMonthDays = _stmt.getText(_columnIndexOfMonthDays)
+          val _tmpMonths: String
+          _tmpMonths = _stmt.getText(_columnIndexOfMonths)
+          val _tmpCreatedAt: String
+          _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
+          val _tmpUpdatedAt: String
+          _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          _result =
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+        } else {
+          _result = null
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
   public override suspend fun clearPolicies() {
     val _sql: String = "DELETE FROM slot_score_policy"
     return performSuspending(__db, false, true) { _connection ->
@@ -1296,6 +1673,69 @@ public class SishiDao_Impl(
     }
   }
 
+  public override suspend fun clearRecurrences() {
+    val _sql: String = "DELETE FROM recurrence"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun deleteCompletions(ids: List<String>) {
+    val _stringBuilder: StringBuilder = StringBuilder()
+    _stringBuilder.append("DELETE FROM node_completion WHERE id IN (")
+    val _inputSize: Int = ids.size
+    appendPlaceholders(_stringBuilder, _inputSize)
+    _stringBuilder.append(")")
+    val _sql: String = _stringBuilder.toString()
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        for (_item: String in ids) {
+          _stmt.bindText(_argIndex, _item)
+          _argIndex++
+        }
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun clearCompletions() {
+    val _sql: String = "DELETE FROM node_completion"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun updateNodeCollapsed(id: String, collapsed: Int): Int {
+    val _sql: String = "UPDATE node SET collapsed = ? WHERE id = ?"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindLong(_argIndex, collapsed.toLong())
+        _argIndex = 2
+        _stmt.bindText(_argIndex, id)
+        _stmt.step()
+        getTotalChangedRows(_connection)
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
   public override suspend fun deleteNodes(ids: List<String>) {
     val _stringBuilder: StringBuilder = StringBuilder()
     _stringBuilder.append("DELETE FROM node WHERE id IN (")
@@ -1374,6 +1814,34 @@ public class SishiDao_Impl(
     return performSuspending(__db, false, true) { _connection ->
       val _stmt: SQLiteStatement = _connection.prepare(_sql)
       try {
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun deleteRecurrence(id: String) {
+    val _sql: String = "DELETE FROM recurrence WHERE id = ?"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, id)
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun deleteRecurrenceForNode(nodeId: String) {
+    val _sql: String = "DELETE FROM recurrence WHERE nodeId = ?"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, nodeId)
         _stmt.step()
       } finally {
         _stmt.close()

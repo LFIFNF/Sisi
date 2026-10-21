@@ -60,6 +60,9 @@ interface SishiDao {
     @Update
     suspend fun updateNode(node: NodeEntity)
 
+    @Query("UPDATE node SET collapsed = :collapsed WHERE id = :id")
+    suspend fun updateNodeCollapsed(id: String, collapsed: Int): Int
+
     @Update
     suspend fun updateNodes(nodes: List<NodeEntity>)
 

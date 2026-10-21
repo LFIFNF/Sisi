@@ -18,11 +18,14 @@ class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
                 TodayWidgetScheduler.scheduleNext(context)
                 TodayWidgetUpdater.refresh(context, "系统时间/时区变化")
             }
-            TodayWidgetScheduler.ACTION_REFRESH -> {
-                // 时段边界闹钟：切时段高亮 / 切逻辑日，并补刷
-                TodayWidgetScheduler.scheduleNext(context)
-                TodayWidgetUpdater.refresh(context, "时段边界闹钟")
-            }
         }
+    }
+}
+
+class WidgetRefreshReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != TodayWidgetScheduler.ACTION_REFRESH) return
+        TodayWidgetScheduler.scheduleNext(context)
+        TodayWidgetUpdater.refresh(context, "时段边界闹钟")
     }
 }

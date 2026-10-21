@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -134,8 +134,13 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val updatedState by rememberUpdatedState(state)
     val deepLinkSlot by shellVm.deepLinkSlot.collectAsState()
     val widgetAdd by shellVm.widgetAdd.collectAsState()
-    val listState = rememberLazyListState()
-    val stripState = rememberLazyListState()
+    // Start on the selected day and do not restore a stale viewport from the previous app process.
+    val listState = remember {
+        LazyListState(firstVisibleItemIndex = (LIST_PAGE_DAYS * (Slot.entries.size + 2)).toInt())
+    }
+    val stripState = remember {
+        LazyListState(firstVisibleItemIndex = STRIP_PAGE_DAYS.toInt())
+    }
     // 双向滚动同步：程序滚动计数器（>0 表示正在被代码滚动，用户滑动检测需跳过）
     val programmatic = remember { AtomicInteger(0) }
     val haptic = LocalHapticFeedback.current

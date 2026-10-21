@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.WidgetSnapshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-09-29T19:44:34.669Z" hostname="DESKTOP-GQ9JSTA" time="0.005">
+<testsuite name="app.sishi.domain.WidgetSnapshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-21T19:32:02.540Z" hostname="DESKTOP-GQ9JSTA" time="0.003">
   <properties/>
   <testcase name="单条 标题加分数 未完成" classname="app.sishi.domain.WidgetSnapshotTest" time="0.002"/>
   <testcase name="空安排 四格均无任务 得分0 保留次日日期" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
-  <testcase name="deleted source keeps widget title score completion and ordering" classname="app.sishi.domain.WidgetSnapshotTest" time="0.001"/>
+  <testcase name="deleted source keeps widget title score completion and ordering" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
   <testcase name="当前时段只标当前" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
   <testcase name="多条 全部列出 保持创建顺序 各自标记完成" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
-  <testcase name="evening retains night and tomorrow tasks" classname="app.sishi.domain.WidgetSnapshotTest" time="0.001"/>
+  <testcase name="evening retains night and tomorrow tasks" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
   <testcase name="全完成 逐条标记 done" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
   <testcase name="次日无任务 保留日期供空态预览" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>
   <testcase name="次日预览 只含有任务的时段 日期为次日" classname="app.sishi.domain.WidgetSnapshotTest" time="0.0"/>

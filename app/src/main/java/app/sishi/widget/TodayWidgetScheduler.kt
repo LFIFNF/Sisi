@@ -31,7 +31,7 @@ object TodayWidgetScheduler {
         val pi = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(ACTION_REFRESH).setPackage(context.packageName),
+            Intent(context, WidgetRefreshReceiver::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         try {

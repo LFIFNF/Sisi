@@ -39,11 +39,12 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="4dp"
-        android:background="@color/line" />
+        android:background="@color/line"
+        android:text="" />
 
     <!-- 早：当前时段示例（深灰底 + 浅黄加粗文字） -->
     <LinearLayout
@@ -55,10 +56,11 @@
         android:paddingTop="1dp"
         android:paddingBottom="1dp">
 
-        <View
+        <TextView
             android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:background="@android:color/transparent" />
+            android:layout_height="14dp"
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -81,10 +83,11 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/line" />
+        android:background="@color/line"
+        android:text="" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -94,10 +97,11 @@
         android:paddingTop="1dp"
         android:paddingBottom="1dp">
 
-        <View
+        <TextView
             android:layout_width="3dp"
             android:layout_height="14dp"
-            android:background="@android:color/transparent" />
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -118,10 +122,11 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/line" />
+        android:background="@color/line"
+        android:text="" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -131,10 +136,11 @@
         android:paddingTop="1dp"
         android:paddingBottom="1dp">
 
-        <View
+        <TextView
             android:layout_width="3dp"
             android:layout_height="14dp"
-            android:background="@android:color/transparent" />
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -155,10 +161,11 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/line" />
+        android:background="@color/line"
+        android:text="" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -168,10 +175,11 @@
         android:paddingTop="1dp"
         android:paddingBottom="1dp">
 
-        <View
+        <TextView
             android:layout_width="3dp"
             android:layout_height="14dp"
-            android:background="@android:color/transparent" />
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <TextView
             android:layout_width="wrap_content"

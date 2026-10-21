@@ -8,10 +8,13 @@ import org.json.JSONObject
 data class SourcePart(val id: String, val name: String)
 
 fun sourceChain(nodes: List<NodeEntity>, nodeId: String?): List<SourcePart> {
-    val byId = nodes.associateBy { it.id }
+    return sourceChain(nodes.associateBy { it.id }, nodeId)
+}
+
+fun sourceChain(nodesById: Map<String, NodeEntity>, nodeId: String?): List<SourcePart> {
     val path = mutableListOf<SourcePart>(); val seen = mutableSetOf<String>(); var id = nodeId
     while (id != null && seen.add(id)) {
-        val n = byId[id] ?: return emptyList() // A partial ancestor chain is not a complete source.
+        val n = nodesById[id] ?: return emptyList() // A partial ancestor chain is not a complete source.
         path += SourcePart(n.id, n.name); id = n.parentId
     }
     return if (id == null) path.reversed() else emptyList()
@@ -50,23 +53,23 @@ fun todaySourceLabel(a: ArrangementEntity, nodes: List<NodeEntity>): String {
 
 /** Idempotent backfill, also used for legacy restores and in-memory projection fixtures. */
 fun withSourceSnapshots(s: DataSnapshot): DataSnapshot {
+    val nodesById = s.nodes.associateBy { it.id }
     val arrangements = s.arrangements.map { a ->
         val path = if (a.nodeId == null) "" else if (a.sourcePath.isEmpty() || !a.hasHistory())
-            encodeSource(sourceChain(s.nodes, a.nodeId)).ifEmpty { a.sourcePath } else a.sourcePath
+            encodeSource(sourceChain(nodesById, a.nodeId)).ifEmpty { a.sourcePath } else a.sourcePath
         if (path == a.sourcePath) a else a.copy(sourcePath = path)
     }
     val events = s.completions.associateBy { it.id }.toMutableMap()
     // An active node owns its current completion; deleted nodes retain their event.
-    val nodes = s.nodes.associateBy { it.id }
     events.replaceAll { _, e ->
-        val n = nodes[e.nodeId]
+        val n = nodesById[e.nodeId]
         if (n != null && e.completedAt != null && n.completedAt != e.date) e.copy(completedAt = null) else e
     }
     s.nodes.filter { it.completedAt != null }.forEach { n ->
         val date = n.completedAt!!
         val id = historyKey("completion", n.id, date)
         if (events[id] == null) events[id] = NodeCompletionEntity(id, n.id, n.name, date, date,
-            n.createdAt, encodeSource(sourceChain(s.nodes, n.id)))
+            n.createdAt, encodeSource(sourceChain(nodesById, n.id)))
         // Do not reactivate a deliberately cancelled event while its node was unchanged.
     }
     return s.copy(arrangements = arrangements, completions = events.values.sortedWith(compareBy<NodeCompletionEntity> { it.date }.thenBy { it.id }))

@@ -257,7 +257,7 @@ class TodayViewModel(
                 val nodeId = original.nodeId ?: return@atomic
                 val node = repository.snapshotNodes().firstOrNull { it.id == nodeId } ?: return@atomic
                 val originalNodeName = node.name
-                repository.updateNode(node.copy(name = trimmed))
+                repository.updateNode(node.copy(name = trimmed), baseline = node)
                 repository.updateArrangement(original.copy(title = trimmed))
                 val savedNode = repository.snapshotNodes().first { it.id == nodeId }
                 val savedArrangement = repository.snapshotArrangements().first { it.id == original.id }
@@ -266,7 +266,7 @@ class TodayViewModel(
                     viewModelScope.launch { repository.atomic {
                         check(repository.snapshotNodes().firstOrNull { it.id == nodeId } == savedNode &&
                             repository.snapshotArrangements().firstOrNull { it.id == original.id } == savedArrangement) { "数据已被后续修改，不能撤销本次节点修改" }
-                        repository.updateNode(node.copy(name = originalNodeName))
+                        repository.updateNode(node.copy(name = originalNodeName), baseline = savedNode)
                         repository.updateArrangement(original)
                     } }
                 }

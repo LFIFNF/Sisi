@@ -32,21 +32,24 @@ public class SishiDatabase_Impl : SishiDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(4,
-        "6a9754a44d8eca0095ed399f2b9a8e17", "59079efe838a2128cb7c1735b63fd722") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(8,
+        "e3405c9c6a825efad3b000da5591d101", "53acfb08f5106135a8f788e1517821a2") {
       public override fun createAllTables(connection: SQLiteConnection) {
         connection.execSQL("CREATE TABLE IF NOT EXISTS `node` (`id` TEXT NOT NULL, `parentId` TEXT, `name` TEXT NOT NULL, `collapsed` INTEGER NOT NULL, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `sortIndex` INTEGER NOT NULL, PRIMARY KEY(`id`))")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `arrangement` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `slot` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `score` INTEGER, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `isProgress` INTEGER NOT NULL, `record` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `arrangement` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `slot` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `score` INTEGER, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `isProgress` INTEGER NOT NULL, `record` TEXT NOT NULL DEFAULT '', `sourcePath` TEXT NOT NULL DEFAULT '', `sourceRecurrenceId` TEXT, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `spend` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `amount` INTEGER NOT NULL, `note` TEXT NOT NULL, `createdAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `name_use` (`name` TEXT NOT NULL, `count` INTEGER NOT NULL, `lastUsedAt` TEXT NOT NULL, PRIMARY KEY(`name`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `recurrence` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `kind` TEXT NOT NULL, `intervalCount` INTEGER NOT NULL DEFAULT 1, `intervalUnit` TEXT NOT NULL DEFAULT 'DAY', `weekdays` TEXT NOT NULL DEFAULT '', `monthDays` TEXT NOT NULL DEFAULT '', `months` TEXT NOT NULL DEFAULT '', `createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_recurrence_nodeId` ON `recurrence` (`nodeId`)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `mode_settings` (`id` INTEGER NOT NULL, `widgetFontPercent` INTEGER NOT NULL, `widgetBaseSp` INTEGER NOT NULL, `nightBelongsToPrevious` INTEGER NOT NULL, `autoBackupEnabled` INTEGER NOT NULL, `recordScoringEnabled` INTEGER NOT NULL DEFAULT 0, `singleSlotScoreLimitEnabled` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `dataset_meta` (`id` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `settingsInitialized` INTEGER NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `slot_score_policy` (`date` TEXT NOT NULL, `slot` TEXT NOT NULL, `rule` TEXT NOT NULL, PRIMARY KEY(`date`, `slot`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `history_suppression` (`scopeKey` TEXT NOT NULL, `scopeType` TEXT NOT NULL, `scopeValue` TEXT NOT NULL, `state` TEXT NOT NULL, `labelSnapshot` TEXT NOT NULL, `hiddenAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`scopeKey`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `history_suppression_member` (`scopeKey` TEXT NOT NULL, `memberType` TEXT NOT NULL, `memberId` TEXT NOT NULL, PRIMARY KEY(`scopeKey`, `memberType`, `memberId`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `history_expansion` (`rowKey` TEXT NOT NULL, `expanded` INTEGER NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`rowKey`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `node_completion` (`id` TEXT NOT NULL, `nodeId` TEXT NOT NULL, `name` TEXT NOT NULL, `date` TEXT NOT NULL, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `sourcePath` TEXT NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6a9754a44d8eca0095ed399f2b9a8e17')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e3405c9c6a825efad3b000da5591d101')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -54,12 +57,14 @@ public class SishiDatabase_Impl : SishiDatabase() {
         connection.execSQL("DROP TABLE IF EXISTS `arrangement`")
         connection.execSQL("DROP TABLE IF EXISTS `spend`")
         connection.execSQL("DROP TABLE IF EXISTS `name_use`")
+        connection.execSQL("DROP TABLE IF EXISTS `recurrence`")
         connection.execSQL("DROP TABLE IF EXISTS `mode_settings`")
         connection.execSQL("DROP TABLE IF EXISTS `dataset_meta`")
         connection.execSQL("DROP TABLE IF EXISTS `slot_score_policy`")
         connection.execSQL("DROP TABLE IF EXISTS `history_suppression`")
         connection.execSQL("DROP TABLE IF EXISTS `history_suppression_member`")
         connection.execSQL("DROP TABLE IF EXISTS `history_expansion`")
+        connection.execSQL("DROP TABLE IF EXISTS `node_completion`")
       }
 
       public override fun onCreate(connection: SQLiteConnection) {
@@ -127,6 +132,10 @@ public class SishiDatabase_Impl : SishiDatabase() {
             null, TableInfo.CREATED_FROM_ENTITY))
         _columnsArrangement.put("record", TableInfo.Column("record", "TEXT", true, 0, "''",
             TableInfo.CREATED_FROM_ENTITY))
+        _columnsArrangement.put("sourcePath", TableInfo.Column("sourcePath", "TEXT", true, 0, "''",
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsArrangement.put("sourceRecurrenceId", TableInfo.Column("sourceRecurrenceId", "TEXT",
+            false, 0, null, TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysArrangement: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesArrangement: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoArrangement: TableInfo = TableInfo("arrangement", _columnsArrangement,
@@ -186,6 +195,45 @@ public class SishiDatabase_Impl : SishiDatabase() {
               |
               | Found:
               |""".trimMargin() + _existingNameUse)
+        }
+        val _columnsRecurrence: MutableMap<String, TableInfo.Column> = mutableMapOf()
+        _columnsRecurrence.put("id", TableInfo.Column("id", "TEXT", true, 1, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("title", TableInfo.Column("title", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("nodeId", TableInfo.Column("nodeId", "TEXT", false, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("kind", TableInfo.Column("kind", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("intervalCount", TableInfo.Column("intervalCount", "INTEGER", true,
+            0, "1", TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("intervalUnit", TableInfo.Column("intervalUnit", "TEXT", true, 0,
+            "'DAY'", TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("weekdays", TableInfo.Column("weekdays", "TEXT", true, 0, "''",
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("monthDays", TableInfo.Column("monthDays", "TEXT", true, 0, "''",
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("months", TableInfo.Column("months", "TEXT", true, 0, "''",
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("createdAt", TableInfo.Column("createdAt", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("updatedAt", TableInfo.Column("updatedAt", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        val _foreignKeysRecurrence: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
+        val _indicesRecurrence: MutableSet<TableInfo.Index> = mutableSetOf()
+        _indicesRecurrence.add(TableInfo.Index("index_recurrence_nodeId", true, listOf("nodeId"),
+            listOf("ASC")))
+        val _infoRecurrence: TableInfo = TableInfo("recurrence", _columnsRecurrence,
+            _foreignKeysRecurrence, _indicesRecurrence)
+        val _existingRecurrence: TableInfo = read(connection, "recurrence")
+        if (!_infoRecurrence.equals(_existingRecurrence)) {
+          return RoomOpenDelegate.ValidationResult(false, """
+              |recurrence(app.sishi.data.db.RecurrenceEntity).
+              | Expected:
+              |""".trimMargin() + _infoRecurrence + """
+              |
+              | Found:
+              |""".trimMargin() + _existingRecurrence)
         }
         val _columnsModeSettings: MutableMap<String, TableInfo.Column> = mutableMapOf()
         _columnsModeSettings.put("id", TableInfo.Column("id", "INTEGER", true, 1, null,
@@ -333,6 +381,35 @@ public class SishiDatabase_Impl : SishiDatabase() {
               | Found:
               |""".trimMargin() + _existingHistoryExpansion)
         }
+        val _columnsNodeCompletion: MutableMap<String, TableInfo.Column> = mutableMapOf()
+        _columnsNodeCompletion.put("id", TableInfo.Column("id", "TEXT", true, 1, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("nodeId", TableInfo.Column("nodeId", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("name", TableInfo.Column("name", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("date", TableInfo.Column("date", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("completedAt", TableInfo.Column("completedAt", "TEXT", false, 0,
+            null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("createdAt", TableInfo.Column("createdAt", "TEXT", true, 0, null,
+            TableInfo.CREATED_FROM_ENTITY))
+        _columnsNodeCompletion.put("sourcePath", TableInfo.Column("sourcePath", "TEXT", true, 0,
+            null, TableInfo.CREATED_FROM_ENTITY))
+        val _foreignKeysNodeCompletion: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
+        val _indicesNodeCompletion: MutableSet<TableInfo.Index> = mutableSetOf()
+        val _infoNodeCompletion: TableInfo = TableInfo("node_completion", _columnsNodeCompletion,
+            _foreignKeysNodeCompletion, _indicesNodeCompletion)
+        val _existingNodeCompletion: TableInfo = read(connection, "node_completion")
+        if (!_infoNodeCompletion.equals(_existingNodeCompletion)) {
+          return RoomOpenDelegate.ValidationResult(false, """
+              |node_completion(app.sishi.data.db.NodeCompletionEntity).
+              | Expected:
+              |""".trimMargin() + _infoNodeCompletion + """
+              |
+              | Found:
+              |""".trimMargin() + _existingNodeCompletion)
+        }
         return RoomOpenDelegate.ValidationResult(true, null)
       }
     }
@@ -343,14 +420,14 @@ public class SishiDatabase_Impl : SishiDatabase() {
     val _shadowTablesMap: MutableMap<String, String> = mutableMapOf()
     val _viewTables: MutableMap<String, Set<String>> = mutableMapOf()
     return InvalidationTracker(this, _shadowTablesMap, _viewTables, "node", "arrangement", "spend",
-        "name_use", "mode_settings", "dataset_meta", "slot_score_policy", "history_suppression",
-        "history_suppression_member", "history_expansion")
+        "name_use", "recurrence", "mode_settings", "dataset_meta", "slot_score_policy",
+        "history_suppression", "history_suppression_member", "history_expansion", "node_completion")
   }
 
   public override fun clearAllTables() {
-    super.performClear(false, "node", "arrangement", "spend", "name_use", "mode_settings",
-        "dataset_meta", "slot_score_policy", "history_suppression", "history_suppression_member",
-        "history_expansion")
+    super.performClear(false, "node", "arrangement", "spend", "name_use", "recurrence",
+        "mode_settings", "dataset_meta", "slot_score_policy", "history_suppression",
+        "history_suppression_member", "history_expansion", "node_completion")
   }
 
   protected override fun getRequiredTypeConverterClasses(): Map<KClass<*>, List<KClass<*>>> {

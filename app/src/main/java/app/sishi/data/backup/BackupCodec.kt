@@ -52,6 +52,7 @@ object BackupCodec {
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
             "completions" to data.completions.size, "arrangements" to data.arrangements.size, "spends" to data.spends.size, "nameUses" to data.names.size,
+            "recurrences" to data.recurrences.size,
             "policies" to data.policies.size, "suppressions" to data.suppressions.size, "members" to data.members.size, "expansions" to data.expansions.size)
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
             zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
@@ -92,6 +93,9 @@ object BackupCodec {
         val data = parse(JSONObject(String(bytes, Charsets.UTF_8)), manifest.getLong("revision"), legacy)
         if (!legacy) require(data.policies.size == manifest.getInt("policies") && data.suppressions.size == manifest.getInt("suppressions") &&
             data.members.size == manifest.getInt("members") && data.expansions.size == manifest.getInt("expansions")) { "元数据数量不匹配" }
+        if (manifest.has("recurrences")) {
+            require(data.recurrences.size == manifest.getInt("recurrences")) { "重复规则数量不匹配" }
+        }
         require(data.nodes.size == manifest.getInt("nodes") && data.arrangements.size == manifest.getInt("arrangements") &&
             data.spends.size == manifest.getInt("spends") && data.names.size == manifest.getInt("nameUses")) { "备份数量不匹配" }
         if (manifest.getInt("schemaVersion") == 5) {
@@ -143,9 +147,9 @@ object BackupCodec {
             } else emptyList())
     }
     fun validate(s: DataSnapshot) {
-        require(s.nodes.size.toLong()+s.arrangements.size+s.spends.size+s.names.size+s.policies.size+s.suppressions.size+s.members.size+s.expansions.size+s.completions.size <= 200000) { "数据条数超过上限" }
+        require(s.nodes.size.toLong()+s.arrangements.size+s.spends.size+s.names.size+s.recurrences.size+s.policies.size+s.suppressions.size+s.members.size+s.expansions.size+s.completions.size <= 200000) { "数据条数超过上限" }
         fun unique(ids: List<String>) { require(ids.all { it.isNotBlank() } && ids.distinct().size == ids.size) { "空白或重复 ID" } }
-        unique(s.completions.map { it.id }); unique(s.nodes.map { it.id }); unique(s.arrangements.map { it.id }); unique(s.spends.map { it.id }); unique(s.names.map { it.name })
+        unique(s.completions.map { it.id }); unique(s.nodes.map { it.id }); unique(s.arrangements.map { it.id }); unique(s.spends.map { it.id }); unique(s.names.map { it.name }); unique(s.recurrences.map { it.id })
         fun date(v: String) { require(LocalDate.parse(v).toString() == v) { "日期格式无效" } }
         fun timestamp(v: String) { require(runCatching { LocalDateTime.parse(v) }.isSuccess || runCatching { OffsetDateTime.parse(v) }.isSuccess) { "时间格式无效" } }
         val nodes = s.nodes.associateBy { it.id }
@@ -175,6 +179,30 @@ object BackupCodec {
         }
         s.spends.forEach { require(it.amount > 0 && it.note.isNotBlank()); date(it.date); timestamp(it.createdAt) }
         s.names.forEach { require(it.count >= 0); timestamp(it.lastUsedAt) }
+        unique(s.recurrences.mapNotNull { it.nodeId })
+        fun intSet(raw: String, range: IntRange): Set<Int> {
+            if (raw.isEmpty()) return emptySet()
+            val values = raw.split(',').map { it.toIntOrNull() ?: throw IllegalArgumentException("重复规则配置无效") }
+            require(values.distinct().size == values.size && values.all { it in range }) { "重复规则配置无效" }
+            return values.toSet()
+        }
+        s.recurrences.forEach { recurrence ->
+            require(recurrence.title.isNotBlank()) { "重复规则标题不能为空" }
+            require(recurrence.kind in app.sishi.domain.RecurrenceKind.entries.map { it.name }) { "重复规则类型无效" }
+            require(recurrence.intervalCount in 1..99) { "重复间隔无效" }
+            require(recurrence.intervalUnit in app.sishi.domain.IntervalUnit.entries.map { it.storage }) { "重复间隔单位无效" }
+            recurrence.nodeId?.let { require(it in nodes) { "重复规则来源项目不存在" } }
+            val weekdays = intSet(recurrence.weekdays, 1..7)
+            val monthDays = intSet(recurrence.monthDays, 1..31)
+            val months = intSet(recurrence.months, 1..12)
+            when (recurrence.kind) {
+                "INTERVAL" -> Unit
+                "WEEKLY" -> require(weekdays.isNotEmpty()) { "每周重复规则未选择星期" }
+                "MONTHLY" -> require(monthDays.isNotEmpty()) { "每月重复规则未选择日期" }
+                "YEARLY" -> require(months.isNotEmpty()) { "每年重复规则未选择月份" }
+            }
+            timestamp(recurrence.createdAt); timestamp(recurrence.updatedAt)
+        }
         unique(s.policies.map { app.sishi.domain.historyKey(it.date, it.slot) })
         s.policies.forEach { date(it.date); require(it.slot in listOf("morning", "afternoon", "evening", "night") && it.rule in listOf("SUM", "MAX")) }
         val policyKeys = s.policies.map { it.date to it.slot }.toSet()

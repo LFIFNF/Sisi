@@ -187,7 +187,7 @@ class ProjectsViewModel(
     // ---------- 操作 ----------
     fun toggleCollapsed(node: NodeEntity) {
         viewModelScope.launch {
-            repository.updateNode(node.copy(collapsed = if (node.collapsed == 1) 0 else 1))
+            repository.updateNodeCollapsed(node.id, if (node.collapsed == 1) 0 else 1)
         }
     }
     /** 添加主题 / 子级 / 同级。添加同级、子级都必须用快照里的 parentId。成功弹「保存成功」+ 撤销。 */
@@ -233,22 +233,24 @@ class ProjectsViewModel(
     /** 编辑名称必须改原节点（用快照 id），绝不能变成新增。未改名就关闭不弹提示。 */
     fun saveRename(node: NodeEntity, name: String) {
         viewModelScope.launch {
-            repository.updateNode(node.copy(name = name))
+            val updated = node.copy(name = name)
+            repository.updateNode(updated, baseline = node)
             sheet = Sheet.Hidden
             // 未做任何修改就关闭：不弹「保存成功」
             if (node.name != name) {
                 shellVm.emitSnackbar("保存成功") {
-                    viewModelScope.launch { repository.updateNode(node) }
+                    viewModelScope.launch { repository.updateNode(node, baseline = updated) }
                 }
             }
         }
     }
     fun renameNode(node: NodeEntity, name: String) {
         viewModelScope.launch {
-            repository.updateNode(node.copy(name = name))
+            val updated = node.copy(name = name)
+            repository.updateNode(updated, baseline = node)
             sheet = Sheet.Hidden
             shellVm.emitSnackbar("修改成功") {
-                viewModelScope.launch { repository.updateNode(node) }
+                viewModelScope.launch { repository.updateNode(node, baseline = updated) }
             }
         }
     }
@@ -283,7 +285,7 @@ class ProjectsViewModel(
     /** 排进日程：选日期 + 时段，标题 = 节点名，nodeId = 该节点，分数空。成功弹「保存成功」+ 撤销。 */
     suspend fun scheduleNode(node: NodeEntity, title: String, date: LocalDate, slot: Slot) {
         if (title.isNotBlank() && title != node.name) {
-            repository.updateNode(node.copy(name = title))
+            repository.updateNode(node.copy(name = title), baseline = node)
         }
         val entity = ArrangementEntity(
             id = uid("a_"),
@@ -301,4 +303,3 @@ class ProjectsViewModel(
         }
     }
 }
-
