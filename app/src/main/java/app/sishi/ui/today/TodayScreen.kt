@@ -436,7 +436,9 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                     .padding(vertical = 4.dp)
             )
             Spacer(Modifier.weight(1f))
-            if (state.selectedDate != state.today) {
+            // 「今天」依据月份框右侧日期条左缘可见日（与月份框同一套 visibleStripDate）
+            val stripLeftDay = visibleStripDate()
+            if (stripLeftDay != null && stripLeftDay != state.today) {
                 TextButton(onClick = { shellVm.selectDate(state.today) }) {
                     Text("今天", color = Accent)
                 }

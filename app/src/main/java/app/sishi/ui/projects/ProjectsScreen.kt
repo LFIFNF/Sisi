@@ -290,7 +290,11 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 }
                 items(recurrences.size, key = { recurrences[it].id }) { index ->
                     val r = recurrences[index]
-                    val linked = r.nodeId?.let { id -> nodes.firstOrNull { it.id == id }?.name }
+                    val linked = r.nodeId?.let { id ->
+                        val node = nodes.firstOrNull { it.id == id } ?: return@let null
+                        // 有父级显示父节点名；顶层（parentId == null）显示自身
+                        node.parentId?.let { pid -> nodes.firstOrNull { it.id == pid }?.name } ?: node.name
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
