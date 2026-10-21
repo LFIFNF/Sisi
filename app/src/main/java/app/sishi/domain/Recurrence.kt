@@ -1,5 +1,7 @@
 package app.sishi.domain
 
+import java.time.LocalDate
+
 /**
  * 重复规则（产品：间隔重复 / 固定周·月·年）。
  * 存库用 RecurrenceEntity；本文件只做解析、校验与展示文案。
@@ -45,6 +47,17 @@ fun RecurrenceConfig.isValid(): Boolean = when (kind) {
     RecurrenceKind.YEARLY -> months.any { it in 1..12 }
 }
 
+/** 切到周/月/年且集合为空时，默认勾选第一项。 */
+fun RecurrenceConfig.withKindDefaults(): RecurrenceConfig = when (kind) {
+    RecurrenceKind.INTERVAL -> this
+    RecurrenceKind.WEEKLY -> if (weekdays.isEmpty()) copy(weekdays = setOf(1)) else this
+    RecurrenceKind.MONTHLY -> if (monthDays.isEmpty()) copy(monthDays = setOf(1)) else this
+    RecurrenceKind.YEARLY -> if (months.isEmpty()) copy(months = setOf(1)) else this
+}
+
+fun RecurrenceConfig.changeKind(kind: RecurrenceKind): RecurrenceConfig =
+    copy(kind = kind).withKindDefaults()
+
 private val weekdayLabels = listOf("", "一", "二", "三", "四", "五", "六", "日")
 
 fun RecurrenceConfig.summaryLabel(): String = when (kind) {
@@ -61,6 +74,13 @@ val weekdayNames = listOf(
     5 to "周五", 6 to "周六", 7 to "周日"
 )
 
+fun addInterval(from: LocalDate, count: Int, unit: IntervalUnit): LocalDate = when (unit) {
+    IntervalUnit.DAY -> from.plusDays(count.toLong())
+    IntervalUnit.WEEK -> from.plusWeeks(count.toLong())
+    IntervalUnit.MONTH -> from.plusMonths(count.toLong())
+    IntervalUnit.YEAR -> from.plusYears(count.toLong())
+}
+
 fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = RecurrenceConfig(
     kind = RecurrenceKind.entries.firstOrNull { it.name == kind } ?: RecurrenceKind.INTERVAL,
     intervalCount = clampIntervalCount(intervalCount),
@@ -68,41 +88,34 @@ fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = Recurrence
     weekdays = parseIntCsv(weekdays),
     monthDays = parseIntCsv(monthDays),
     months = parseIntCsv(months)
-)
-
+).withKindDefaults()
 
 /**
  * 添加安排提醒：
  * - 排除本窗已隐藏、以及仍有安排占用的重复；
- * - **每个重复任务最多一条**：有 nodeId 的按 nodeId 去重，独立活动按 id 去重（输入已按 updatedAt 新→旧时保留较新）。
+ * - 间隔类：有锚点则仅当 today >= 锚点+间隔 才显示；无锚点立刻显示；
+ * - 每个重复任务最多一条（nodeId / id 去重，保留较新）；
+ * - 列表顺序：旧 → 新（updatedAt 升序，新建议在后）。
  */
 fun visibleRecurrenceReminders(
     all: List<app.sishi.data.db.RecurrenceEntity>,
     dismissedIds: Set<String>,
-    consumedByArrangementIds: Set<String>
+    consumedByArrangementIds: Set<String>,
+    today: LocalDate
 ): List<app.sishi.data.db.RecurrenceEntity> {
-    val filtered = all.filter { it.id !in dismissedIds && it.id !in consumedByArrangementIds }
-    val seen = linkedSetOf<String>()
-    val out = ArrayList<app.sishi.data.db.RecurrenceEntity>(filtered.size)
-    for (r in filtered) {
-        val key = r.nodeId ?: r.id
-        if (seen.add(key)) out += r
+    val filtered = all.filter { r ->
+        if (r.id in dismissedIds || r.id in consumedByArrangementIds) return@filter false
+        val cfg = r.toConfig()
+        if (cfg.kind != RecurrenceKind.INTERVAL) return@filter true
+        val anchorRaw = r.lastReminderAnchorDate ?: return@filter true
+        val anchor = runCatching { LocalDate.parse(anchorRaw) }.getOrNull() ?: return@filter true
+        val next = addInterval(anchor, cfg.intervalCount, cfg.intervalUnit)
+        !today.isBefore(next) // today >= next
     }
-    return out
-}
-
-/** 同一 nodeId 只保留 updatedAt 最新的一条（并列时保留先出现的）。 */
-fun dedupeRecurrencesByNode(all: List<app.sishi.data.db.RecurrenceEntity>): List<app.sishi.data.db.RecurrenceEntity> {
     val best = linkedMapOf<String, app.sishi.data.db.RecurrenceEntity>()
-    val standalone = mutableListOf<app.sishi.data.db.RecurrenceEntity>()
-    for (r in all) {
-        val nid = r.nodeId
-        if (nid == null) {
-            standalone += r
-        } else {
-            val prev = best[nid]
-            if (prev == null || r.updatedAt >= prev.updatedAt) best[nid] = r
-        }
+    for (r in filtered.sortedByDescending { it.updatedAt }) {
+        val key = r.nodeId ?: r.id
+        if (key !in best) best[key] = r
     }
-    return best.values.toList() + standalone
+    return best.values.sortedBy { it.updatedAt }
 }

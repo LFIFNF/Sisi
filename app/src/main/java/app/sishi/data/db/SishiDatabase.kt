@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NameUseEntity::class, RecurrenceEntity::class, ModeSettings::class, DatasetMeta::class,
         SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -26,6 +26,13 @@ abstract class SishiDatabase : RoomDatabase() {
         
         
         
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE recurrence ADD COLUMN lastReminderAnchorDate TEXT DEFAULT NULL")
+            }
+        }
+
         val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // 同一 nodeId 只留 updatedAt 最新（并列取 id 更大）；不依赖窗口函数（兼容 API 26）
@@ -122,7 +129,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build()
         }
     }
 }

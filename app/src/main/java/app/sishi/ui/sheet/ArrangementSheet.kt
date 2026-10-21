@@ -49,6 +49,7 @@ import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.label
 import app.sishi.domain.summaryLabel
 import app.sishi.domain.toConfig
+import app.sishi.domain.RecurrenceKind
 import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
@@ -60,7 +61,7 @@ import java.time.LocalDate
  * 添加 / 编辑安排 Sheet。
  * - 编辑态：禁止「从项目里选」，用被点中那条填表（禁止沿用上一次表单）。
  * - 挂项目的安排：标题跟节点（只读）；临时安排可编辑标题。
- * - 重复性任务提醒：来自已设重复的任务／活动；点选填入名称；× 仅隐藏本窗口建议（不影响重复页）；隐藏后可「撤回」。
+ * - 重复性任务提醒：点选填入名称；展示仅标题；新建议在后；间隔类 × 写锚点计时，固定类 × 本窗隐藏可撤回。
  * - 关闭即保存：下滑 / 点外部关闭 = 保存当前表单；底部「关闭且不保存」才放弃。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -71,9 +72,10 @@ fun ArrangementSheet(
     nodes: List<NodeEntity>,           // 进行中的节点（从项目里选）
     recurrences: List<RecurrenceEntity>, // 重复性任务提醒（仅新增临时）
     consumedRecurrenceIds: Set<String> = emptySet(), // 已有安排占用的重复 id
+    logicalToday: LocalDate,
     defaultSlot: Slot,
     onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?) -> Unit,
-    
+    onIntervalReminderDismiss: (RecurrenceEntity) -> Unit = {},
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
 ) {
@@ -197,7 +199,9 @@ fun ArrangementSheet(
             Spacer8()
 
             if (!titleLocked && !isEdit) {
-                val visibleReminders = visibleRecurrenceReminders(recurrences, dismissedReminderIds, consumedRecurrenceIds)
+                val visibleReminders = visibleRecurrenceReminders(
+                    recurrences, dismissedReminderIds, consumedRecurrenceIds, logicalToday
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -218,7 +222,7 @@ fun ArrangementSheet(
                         text = if (recurrences.isEmpty())
                             "可在「项目 → 重复」设置；点选填入名称，不会进入今日主列表"
                         else
-                            "已隐藏本窗建议，可点「撤回」恢复",
+                            "暂无提醒（间隔未到期或已本窗隐藏，可点「撤回」恢复隐藏项）",
                         style = MaterialTheme.typography.labelSmall,
                         color = Faint,
                         modifier = Modifier.padding(top = 4.dp)
@@ -231,10 +235,15 @@ fun ArrangementSheet(
                         visibleReminders.forEach { r ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { title = r.title; nodeId = r.nodeId; selectedRecurrenceId = r.id }) {
-                                    Text("${r.title}（${r.toConfig().summaryLabel()}）")
+                                    Text(r.title)
                                 }
                                 TextButton(onClick = {
-                                    dismissedReminderIds = dismissedReminderIds + r.id
+                                    if (r.toConfig().kind == RecurrenceKind.INTERVAL) {
+                                        onIntervalReminderDismiss(r)
+                                        dismissedReminderIds = dismissedReminderIds + r.id
+                                    } else {
+                                        dismissedReminderIds = dismissedReminderIds + r.id
+                                    }
                                 }) {
                                     Text("×", style = MaterialTheme.typography.labelSmall, color = Faint)
                                 }

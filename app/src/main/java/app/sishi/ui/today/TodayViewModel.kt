@@ -158,6 +158,9 @@ class TodayViewModel(
                     sourceRecurrenceId = sourceRecurrenceId
                 )
                 repository.addArrangement(entity)
+                if (sourceRecurrenceId != null) {
+                    repository.anchorIntervalReminder(sourceRecurrenceId, date)
+                }
                 shellVm.emitSnackbar("保存成功") {
                     viewModelScope.launch { repository.deleteArrangement(entity.id) }
                 }
@@ -312,5 +315,9 @@ class TodayViewModel(
 
     fun deleteRecurrenceReminder(id: String) {
         viewModelScope.launch { repository.deleteRecurrence(id) }
+    }
+
+    fun dismissIntervalReminder(id: String, today: java.time.LocalDate) {
+        viewModelScope.launch { repository.anchorIntervalReminder(id, today) }
     }
 }

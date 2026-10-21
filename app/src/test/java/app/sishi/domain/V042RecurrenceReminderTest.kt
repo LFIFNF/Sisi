@@ -3,12 +3,15 @@ package app.sishi.domain
 import app.sishi.data.db.RecurrenceEntity
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
 
 class V042RecurrenceReminderTest {
-    private fun r(id: String, updatedAt: String = id) = RecurrenceEntity(
-        id = id, title = id, nodeId = null, kind = "INTERVAL",
+    private val today = LocalDate.of(2026, 10, 22)
+
+    private fun r(id: String, updatedAt: String = id, kind: String = "WEEKLY") = RecurrenceEntity(
+        id = id, title = id, nodeId = null, kind = kind,
         intervalCount = 1, intervalUnit = "DAY",
-        weekdays = "", monthDays = "", months = "",
+        weekdays = "1", monthDays = "", months = "",
         createdAt = updatedAt, updatedAt = updatedAt
     )
 
@@ -18,7 +21,8 @@ class V042RecurrenceReminderTest {
         val visible = visibleRecurrenceReminders(
             all,
             dismissedIds = setOf("b"),
-            consumedByArrangementIds = setOf("c")
+            consumedByArrangementIds = setOf("c"),
+            today = today
         )
         assertEquals(listOf("a"), visible.map { it.id })
     }
@@ -26,9 +30,9 @@ class V042RecurrenceReminderTest {
     @Test
     fun deletingArrangementRestoresReminder() {
         val all = listOf(r("x"), r("y"))
-        val afterSchedule = visibleRecurrenceReminders(all, emptySet(), setOf("x"))
+        val afterSchedule = visibleRecurrenceReminders(all, emptySet(), setOf("x"), today)
         assertEquals(listOf("y"), afterSchedule.map { it.id })
-        val afterDelete = visibleRecurrenceReminders(all, emptySet(), emptySet())
+        val afterDelete = visibleRecurrenceReminders(all, emptySet(), emptySet(), today)
         assertEquals(listOf("x", "y"), afterDelete.map { it.id })
     }
 }

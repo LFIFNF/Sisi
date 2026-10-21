@@ -150,6 +150,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     var menuAnchor by remember { mutableStateOf(IntRect.Zero) }
     var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
     var nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
+    var todayScrollRequest by remember { mutableStateOf(0) }
 
     // ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----
     var stripStart by remember { mutableStateOf(state.today.minusDays(STRIP_PAGE_DAYS)) }
@@ -229,7 +230,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         stripDates.getOrNull(stripState.firstVisibleItemIndex)
 
     // 选中日：两边扩展并带动画对齐（点击 / 选月 /「今天」）
-    LaunchedEffect(state.selectedDate) {
+    LaunchedEffect(state.selectedDate, todayScrollRequest) {
         ensureStripContains(state.selectedDate)
         ensureListContains(state.selectedDate)
         displayMonth = YearMonth.from(state.selectedDate)
@@ -423,7 +424,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 顶栏：四时 + 非今日「今天」按钮（添加入口移到任务列表的日期行）
+        // 顶栏：四时 + 非今日「回到今天」按钮（添加入口移到任务列表的日期行）
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -438,9 +439,17 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
             Spacer(Modifier.weight(1f))
             // 「今天」依据月份框右侧日期条左缘可见日（与月份框同一套 visibleStripDate）
             val stripLeftDay = visibleStripDate()
-            if (stripLeftDay != null && stripLeftDay != state.today) {
-                TextButton(onClick = { shellVm.selectDate(state.today) }) {
-                    Text("今天", color = Accent)
+            Box(
+                modifier = Modifier.width(112.dp).height(48.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                if (stripLeftDay != null && stripLeftDay != state.today) {
+                    TextButton(onClick = {
+                        shellVm.selectDate(state.today)
+                        todayScrollRequest++
+                    }) {
+                        Text("回到今天", color = Accent)
+                    }
                 }
             }
         }
@@ -530,11 +539,13 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 nodes = state.nodes.filter { it.completedAt == null },
                 recurrences = state.recurrences,
                 consumedRecurrenceIds = state.arrangements.mapNotNull { it.sourceRecurrenceId }.toSet(),
+                logicalToday = state.today,
                 defaultSlot = s.defaultSlot ?: currentSlot(),
                 onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)
                 },
-                                onDismiss = { vm.dismissSheet() }
+                onIntervalReminderDismiss = { r -> vm.dismissIntervalReminder(r.id, state.today) },
+                onDismiss = { vm.dismissSheet() }
             )
         }
         is TodayViewModel.SheetState.Edit -> {
@@ -544,6 +555,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                     .getOrDefault(state.today),
                 nodes = emptyList(), // 编辑态禁止「从项目里选」
                 recurrences = emptyList(),
+                logicalToday = state.today,
                 defaultSlot = currentSlot(),
                 onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)

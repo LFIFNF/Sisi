@@ -32,7 +32,7 @@ object BackupCodec {
         "nameUses" to array(s.names.map { obj("name" to it.name, "count" to it.count, "lastUsedAt" to it.lastUsedAt) }),
         "recurrences" to array(s.recurrences.map { obj("id" to it.id, "title" to it.title, "nodeId" to it.nodeId, "kind" to it.kind,
             "intervalCount" to it.intervalCount, "intervalUnit" to it.intervalUnit, "weekdays" to it.weekdays,
-            "monthDays" to it.monthDays, "months" to it.months, "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
+            "monthDays" to it.monthDays, "months" to it.months, "lastReminderAnchorDate" to it.lastReminderAnchorDate, "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
             "nightBelongsToPrevious" to s.settings.nightBelongsToPrevious, "autoBackupEnabled" to s.settings.autoBackupEnabled,
             "recordScoringEnabled" to s.settings.recordScoringEnabled, "singleSlotScoreLimitEnabled" to s.settings.singleSlotScoreLimitEnabled),
@@ -142,7 +142,10 @@ object BackupCodec {
                 RecurrenceEntity(
                     it.text("id"), it.text("title"), it.nullText("nodeId"), it.text("kind"),
                     it.int("intervalCount"), it.text("intervalUnit"), it.text("weekdays"),
-                    it.text("monthDays"), it.text("months"), it.text("createdAt"), it.text("updatedAt")
+                    it.text("monthDays"), it.text("months"),
+                    it.text("createdAt"), it.text("updatedAt"),
+                    if (it.has("lastReminderAnchorDate") && it.get("lastReminderAnchorDate") != org.json.JSONObject.NULL)
+                        it.nullText("lastReminderAnchorDate") else null
                 )
             } else emptyList())
     }

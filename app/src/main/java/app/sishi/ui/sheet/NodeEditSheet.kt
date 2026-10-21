@@ -308,22 +308,22 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
         FilterChip(
             selected = config.kind == RecurrenceKind.INTERVAL,
-            onClick = { onChange(config.copy(kind = RecurrenceKind.INTERVAL)) },
+            onClick = { onChange(config.changeKind(RecurrenceKind.INTERVAL)) },
             label = { Text("间隔") }
         )
         FilterChip(
             selected = config.kind == RecurrenceKind.WEEKLY,
-            onClick = { onChange(config.copy(kind = RecurrenceKind.WEEKLY)) },
+            onClick = { onChange(config.changeKind(RecurrenceKind.WEEKLY)) },
             label = { Text("周") }
         )
         FilterChip(
             selected = config.kind == RecurrenceKind.MONTHLY,
-            onClick = { onChange(config.copy(kind = RecurrenceKind.MONTHLY)) },
+            onClick = { onChange(config.changeKind(RecurrenceKind.MONTHLY)) },
             label = { Text("月") }
         )
         FilterChip(
             selected = config.kind == RecurrenceKind.YEARLY,
-            onClick = { onChange(config.copy(kind = RecurrenceKind.YEARLY)) },
+            onClick = { onChange(config.changeKind(RecurrenceKind.YEARLY)) },
             label = { Text("年") }
         )
     }
@@ -360,8 +360,20 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
                     )
                 }
             }
+            Text(
+                "安排或从提醒去掉后，按间隔再出现。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(top = 6.dp)
+            )
         }
         RecurrenceKind.WEEKLY -> {
+            Text(
+                "到勾选的星期才提醒；至少保留一天。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(top = 8.dp)
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.padding(top = 8.dp)
@@ -371,7 +383,10 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
                         selected = d in config.weekdays,
                         onClick = {
                             val next = config.weekdays.toMutableSet()
-                            if (d in next) next.remove(d) else next.add(d)
+                            if (d in next) {
+                                if (next.size <= 1) return@FilterChip // 至少保留一项
+                                next.remove(d)
+                            } else next.add(d)
                             onChange(config.copy(weekdays = next))
                         },
                         label = { Text(label) }
@@ -380,16 +395,25 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
             }
         }
         RecurrenceKind.MONTHLY -> {
+            Text(
+                "到勾选的日期才提醒；至少保留一天。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(top = 8.dp)
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 4.dp)
             ) {
                 (1..31).forEach { d ->
                     FilterChip(
                         selected = d in config.monthDays,
                         onClick = {
                             val next = config.monthDays.toMutableSet()
-                            if (d in next) next.remove(d) else next.add(d)
+                            if (d in next) {
+                                if (next.size <= 1) return@FilterChip
+                                next.remove(d)
+                            } else next.add(d)
                             onChange(config.copy(monthDays = next))
                         },
                         label = { Text("$d") }
@@ -398,16 +422,25 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
             }
         }
         RecurrenceKind.YEARLY -> {
+            Text(
+                "到勾选的月份才提醒；至少保留一月。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(top = 8.dp)
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 4.dp)
             ) {
                 (1..12).forEach { m ->
                     FilterChip(
                         selected = m in config.months,
                         onClick = {
                             val next = config.months.toMutableSet()
-                            if (m in next) next.remove(m) else next.add(m)
+                            if (m in next) {
+                                if (next.size <= 1) return@FilterChip
+                                next.remove(m)
+                            } else next.add(m)
                             onChange(config.copy(months = next))
                         },
                         label = { Text("${m}月") }

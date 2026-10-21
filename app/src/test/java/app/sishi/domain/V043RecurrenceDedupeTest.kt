@@ -3,31 +3,34 @@ package app.sishi.domain
 import app.sishi.data.db.RecurrenceEntity
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
 
 class V043RecurrenceDedupeTest {
+    private val today = LocalDate.of(2026, 10, 22)
+
     private fun r(
         id: String,
         nodeId: String? = null,
         updatedAt: String = id,
         title: String = id
     ) = RecurrenceEntity(
-        id = id, title = title, nodeId = nodeId, kind = "INTERVAL",
+        id = id, title = title, nodeId = nodeId, kind = "WEEKLY",
         intervalCount = 1, intervalUnit = "DAY",
-        weekdays = "", monthDays = "", months = "",
+        weekdays = "1", monthDays = "", months = "",
         createdAt = updatedAt, updatedAt = updatedAt
     )
 
     @Test
-    fun sameNode_onlyOneReminder_keepsNewer() {
+    fun sameNode_onlyOneReminder_keepsNewer_orderOldToNew() {
         val all = listOf(
             r("old", nodeId = "n1", updatedAt = "2020"),
             r("new", nodeId = "n1", updatedAt = "2026", title = "keep"),
             r("solo", nodeId = null, updatedAt = "2025")
         )
-        // input newer-first as DAO does
         val ordered = all.sortedByDescending { it.updatedAt }
-        val visible = visibleRecurrenceReminders(ordered, emptySet(), emptySet())
-        assertEquals(listOf("new", "solo"), visible.map { it.id })
+        val visible = visibleRecurrenceReminders(ordered, emptySet(), emptySet(), today)
+        // 去重保留较新 new；整体旧→新：solo(2025) 在 new(2026) 前？ solo 2025 < new 2026 → solo, new
+        assertEquals(listOf("solo", "new"), visible.map { it.id })
     }
 
     @Test
@@ -36,7 +39,8 @@ class V043RecurrenceDedupeTest {
             r("a", nodeId = "n1", updatedAt = "2"),
             r("b", nodeId = "n2", updatedAt = "1")
         )
-        val visible = visibleRecurrenceReminders(all, emptySet(), emptySet())
+        val visible = visibleRecurrenceReminders(all, emptySet(), emptySet(), today)
         assertEquals(2, visible.size)
+        assertEquals(listOf("b", "a"), visible.map { it.id }) // updatedAt 1 then 2
     }
 }

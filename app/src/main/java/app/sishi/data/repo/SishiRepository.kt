@@ -498,13 +498,34 @@ class SishiRepository(
         if (nid != null) {
             val existing = dao.recurrenceForNode(nid)
             val toSave = if (existing != null) {
-                entity.copy(id = existing.id, createdAt = existing.createdAt.ifBlank { entity.createdAt })
+                entity.copy(
+                    id = existing.id,
+                    createdAt = existing.createdAt.ifBlank { entity.createdAt },
+                    // 编辑规则时保留间隔提醒锚点
+                    lastReminderAnchorDate = existing.lastReminderAnchorDate
+                )
             } else entity
             dao.deleteRecurrenceForNode(nid)
             dao.upsertRecurrence(toSave)
         } else {
-            dao.upsertRecurrence(entity)
+            val existing = dao.recurrence(entity.id)
+            val toSave = if (existing != null && entity.lastReminderAnchorDate == null) {
+                entity.copy(lastReminderAnchorDate = existing.lastReminderAnchorDate)
+            } else entity
+            dao.upsertRecurrence(toSave)
         }
+    }
+
+    /** 间隔类：写入提醒锚点日；非间隔忽略。 */
+    suspend fun anchorIntervalReminder(id: String, anchorDate: java.time.LocalDate): Unit = guard {
+        val existing = dao.recurrence(id) ?: return@guard
+        if (existing.kind != app.sishi.domain.RecurrenceKind.INTERVAL.name) return@guard
+        dao.upsertRecurrence(
+            existing.copy(
+                lastReminderAnchorDate = anchorDate.toString(),
+                updatedAt = java.time.Instant.now().toString()
+            )
+        )
     }
 
     suspend fun deleteRecurrence(id: String): Unit = guard {
