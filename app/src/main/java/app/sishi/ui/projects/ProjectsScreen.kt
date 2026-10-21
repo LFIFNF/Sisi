@@ -115,6 +115,13 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     var dragY by remember { mutableStateOf(0f) }
     var listTopInWindow by remember { mutableStateOf(0f) }
     var recurrenceMenu by remember { mutableStateOf<app.sishi.data.db.RecurrenceEntity?>(null) }
+    val recurrenceRowBounds = remember { mutableStateMapOf<String, IntRect>() }
+
+    LaunchedEffect(recurrences) {
+        val ids = recurrences.map { it.id }.toSet()
+        recurrenceRowBounds.keys.filter { it !in ids }.forEach { recurrenceRowBounds.remove(it) }
+    }
+
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏：项目标题 + 添加主题
@@ -300,6 +307,15 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .background(Paper, RoundedCornerShape(12.dp))
+                            .onGloballyPositioned { coords ->
+                                val b = coords.boundsInWindow()
+                                recurrenceRowBounds[r.id] = IntRect(
+                                    left = b.left.toInt(),
+                                    top = b.top.toInt(),
+                                    right = b.right.toInt(),
+                                    bottom = b.bottom.toInt()
+                                )
+                            }
                             .combinedClickable(
                                 onClick = { vm.openEditRecurrence(r) },
                                 onLongClick = {
@@ -334,7 +350,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                     vm.deleteRecurrence(r.id)
                 }
             ),
-            anchorBounds = IntRect.Zero,
+            anchorBounds = recurrenceRowBounds[r.id] ?: IntRect.Zero,
             onDismiss = { recurrenceMenu = null }
         )
     }

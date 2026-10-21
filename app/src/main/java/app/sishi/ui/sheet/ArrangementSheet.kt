@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -50,6 +51,7 @@ import app.sishi.domain.label
 import app.sishi.domain.summaryLabel
 import app.sishi.domain.toConfig
 import app.sishi.domain.RecurrenceKind
+import app.sishi.domain.isArrangementNameLockedBySelection
 import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
@@ -61,7 +63,7 @@ import java.time.LocalDate
  * 添加 / 编辑安排 Sheet。
  * - 编辑态：禁止「从项目里选」，用被点中那条填表（禁止沿用上一次表单）。
  * - 挂项目的安排：标题跟节点（只读）；临时安排可编辑标题。
- * - 重复性任务提醒：点选填入名称；展示仅标题；新建议在后；间隔类 × 写锚点计时，固定类 × 本窗隐藏可撤回。
+ * - 重复性任务提醒：新增态始终显示；与选择项目共用名称锁定／×／替换；展示仅标题。
  * - 关闭即保存：下滑 / 点外部关闭 = 保存当前表单；底部「关闭且不保存」才放弃。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -94,7 +96,10 @@ fun ArrangementSheet(
         if (!scoreEnabled) scoreText = initial?.score?.toString() ?: ""
     }
 
-    val titleLocked = (nodeId != null)
+    var selectedRecurrenceId by remember { mutableStateOf<String?>(null) }
+    // 新增：提醒或项目选中即锁名称；编辑挂项目仍只读（无 ×）
+    val addSelectionLocked = !isEdit && isArrangementNameLockedBySelection(nodeId, selectedRecurrenceId)
+    val titleReadOnly = addSelectionLocked || (isEdit && nodeId != null)
     val trimmed = title.trim()
     val canSave = trimmed.isNotEmpty()
 
@@ -102,7 +107,11 @@ fun ArrangementSheet(
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var dismissedReminderIds by remember { mutableStateOf(setOf<String>()) }
-    var selectedRecurrenceId by remember { mutableStateOf<String?>(null) }
+    fun clearSelection() {
+        nodeId = null
+        selectedRecurrenceId = null
+        title = ""
+    }
     fun saveAndClose() {
         if (saving) return
         if (!canSave) { onDismiss(); return }
@@ -138,24 +147,20 @@ fun ArrangementSheet(
             if (saving) Text("正在保存…")
             Spacer8()
 
-            if (titleLocked) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = {},
-                    label = { Text("名称（跟项目）") },
-                    readOnly = true,
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("名称") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-            }
+            OutlinedTextField(
+                value = title,
+                onValueChange = { if (!titleReadOnly) title = it },
+                label = { Text(if (titleReadOnly) "名称（已选）" else "名称") },
+                readOnly = titleReadOnly,
+                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = if (addSelectionLocked) {
+                    {
+                        IconButton(onClick = { clearSelection() }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "清除选择")
+                        }
+                    }
+                } else null
+            )
 
             if (isEdit) {
             OutlinedTextField(
@@ -198,7 +203,7 @@ fun ArrangementSheet(
 
             Spacer8()
 
-            if (!titleLocked && !isEdit) {
+            if (!isEdit) {
                 val visibleReminders = visibleRecurrenceReminders(
                     recurrences, dismissedReminderIds, consumedRecurrenceIds, logicalToday
                 )
