@@ -1,1 +1,11 @@
 .android-local/
+
+# build / local tooling
+/.gradle/
+/build/
+/app/build/
+/.v035/
+*.apk
+*.dex
+local.properties
+.DS_Store

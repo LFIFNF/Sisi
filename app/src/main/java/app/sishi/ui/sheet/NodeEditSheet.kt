@@ -46,7 +46,7 @@ fun NodeEditSheet(
     var date by remember { mutableStateOf(defaultDate) }
     var slot by remember { mutableStateOf(currentSlot()) }
     var scheduleExpanded by remember { mutableStateOf(false) }
-    var recurrenceExpanded by remember { mutableStateOf(existing != null) }
+    var recurrenceExpanded by remember { mutableStateOf(false) }
     var config by remember {
         mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
     }
@@ -120,22 +120,32 @@ fun NodeEditSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(Modifier.height(16.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { scheduleExpanded = !scheduleExpanded },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    if (scheduleExpanded) Icons.Outlined.KeyboardArrowDown
-                    else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Faint
-                )
-                Text("排进日程", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp))
+            val showingPanel = scheduleExpanded || recurrenceExpanded
+
+            if (!showingPanel) {
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { scheduleExpanded = true; recurrenceExpanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("排进日程") }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { recurrenceExpanded = true; scheduleExpanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("设置重复") }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = onAddSibling, modifier = Modifier.weight(1f)) { Text("添加同级") }
+                    OutlinedButton(onClick = onAddChild, modifier = Modifier.weight(1f)) { Text("添加子级") }
+                }
             }
+
             if (scheduleExpanded) {
+                Spacer(Modifier.height(16.dp))
+                OutlinedButton(
+                    onClick = { scheduleExpanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("排进日程（点击收起）") }
                 Text("选择日期", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                     (-2..2).map { date.plusDays(it.toLong()) }.forEach { d ->
@@ -163,22 +173,12 @@ fun NodeEditSheet(
                 ) { Text("确定") }
             }
 
-            Spacer(Modifier.height(16.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { recurrenceExpanded = !recurrenceExpanded },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    if (recurrenceExpanded) Icons.Outlined.KeyboardArrowDown
-                    else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Faint
-                )
-                Text("设置重复", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp))
-            }
             if (recurrenceExpanded) {
+                Spacer(Modifier.height(16.dp))
+                OutlinedButton(
+                    onClick = { recurrenceExpanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("设置重复（点击收起）") }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     Switch(
                         checked = recurrenceEnabled,
@@ -186,12 +186,6 @@ fun NodeEditSheet(
                     )
                     Text(if (recurrenceEnabled) "已开启重复" else "未设置重复", modifier = Modifier.padding(start = 8.dp))
                 }
-
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onAddSibling, modifier = Modifier.weight(1f)) { Text("添加同级") }
-                OutlinedButton(onClick = onAddChild, modifier = Modifier.weight(1f)) { Text("添加子级") }
-            }
                 if (recurrenceEnabled) {
                     RecurrenceEditor(
                         config = config,
