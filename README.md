@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.11`、`versionCode` 为 `67`，尚未发布。
-- **当前：v0.4.11** — 重复长按菜单跟条目；添加安排提醒锁定后仍显示；提醒与项目共用锁定／×。详见 [v0.4.11 开发日志](docs/v0.4/v0.4.11-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.12`、`versionCode` 为 `68`，尚未发布。
+- **当前：v0.4.12** — 应用图标改为竖笔+四横条（预览 B）。详见 [v0.4.12 开发日志](docs/v0.4/v0.4.12-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建
