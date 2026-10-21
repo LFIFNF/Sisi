@@ -1,0 +1,453 @@
+package app.sishi.data.repo
+
+import android.content.Context
+import app.sishi.data.SettingsStore
+import app.sishi.domain.*
+import app.sishi.data.db.NodeCompletionEntity
+import app.sishi.data.session.DataSnapshot
+import app.sishi.domain.logicalToday
+import androidx.room.withTransaction
+import app.sishi.data.db.ArrangementEntity
+import app.sishi.data.db.NameUseEntity
+import app.sishi.data.db.NodeEntity
+import app.sishi.data.db.SishiDao
+import app.sishi.data.db.SishiDatabase
+import app.sishi.data.db.SpendEntity
+import app.sishi.domain.CancelPlan
+import app.sishi.domain.CompletePlan
+import app.sishi.domain.DeleteNodePlan
+import app.sishi.domain.balance
+import app.sishi.domain.cancelArrangementCompletePlan
+import app.sishi.domain.cancelNodeCompletePlan
+import app.sishi.domain.completeFromDayPlan
+import app.sishi.domain.completeNodePlan
+import app.sishi.domain.deleteNodePlan
+import app.sishi.domain.canMoveNode
+import app.sishi.domain.repairNodeCycles
+import app.sishi.domain.rememberName
+import app.sishi.domain.validateSpend
+import app.sishi.domain.SpendError
+import app.sishi.widget.TodayWidgetUpdater
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** 删除节点前的快照（被删子树 + 相关安排），供「撤销删除」原样重建。 */
+data class NodeDeleteSnapshot(
+    val nodes: List<NodeEntity>,
+    val arrangements: List<ArrangementEntity>
+)
+
+/**
+ * 单一数据入口：Room → Repository → ViewModel → Compose。
+ * 所有写操作成功后刷新小部件；跨表规则在单事务内应用。
+ */
+class SishiRepository(
+    private val dao: SishiDao,
+    private val db: SishiDatabase,
+    private val appContext: Context,
+    private val session: app.sishi.data.session.DataSession,
+    val token: app.sishi.data.session.Session
+) {
+    private suspend fun <T> guard(block: suspend () -> T): T = try {
+        session.transaction(token, block = block)
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) {
+        session.error.value = e.message ?: "数据保存失败，请重试"
+        throw kotlinx.coroutines.CancellationException("数据操作失败", e)
+    }
+    suspend fun <T> atomic(block: suspend () -> T): T = guard(block)
+
+    val nodes: Flow<List<NodeEntity>> = dao.observeNodes().map { observed ->
+        if (repairNodeCycles(observed) == observed) observed else snapshotNodes()
+    }
+    val arrangements: Flow<List<ArrangementEntity>> = dao.observeArrangements()
+    val spends: Flow<List<SpendEntity>> = dao.observeSpends()
+    val nameUses: Flow<List<NameUseEntity>> = dao.observeNameUses()
+    val historyData = dao.observeMeta().map { session.snapshot(token) }
+    suspend fun editArrangement(a: ArrangementEntity, baseline: ArrangementEntity? = null): Unit = guard {
+        val current = dao.arrangementById(a.id) ?: error("安排已删除，请重新打开")
+        if (baseline != null) check(current.record == baseline.record && current.score == baseline.score && current.nodeId == baseline.nodeId) { "安排已改变，请重新打开" }
+        val score = if (dao.settings()!!.recordScoringEnabled && a.record.isBlank()) current.score else a.score
+        dao.updateArrangement(current.copy(date = a.date, slot = a.slot, title = a.title,
+            nodeId = a.nodeId, score = score, record = app.sishi.domain.normalizeRecord(a.record),
+            sourcePath = arrangementSource(a, current)))
+    }
+
+    private suspend fun arrangementSource(a: ArrangementEntity, current: ArrangementEntity?): String = when {
+        a.nodeId == null -> ""
+        current != null && current.nodeId == a.nodeId && current.hasHistory() -> current.sourcePath
+        current != null && current.nodeId == a.nodeId && a.sourcePath.isNotEmpty() -> a.sourcePath
+        else -> encodeSource(sourceChain(dao.allNodes(), a.nodeId)).ifEmpty { a.sourcePath }
+    }
+
+    suspend fun hideHistory(type: String, value: String, label: String) = guard {
+        require(type in listOf("PROJECT", "LOOSE"))
+        val key = app.sishi.domain.historyKey(type, value)
+        if (dao.suppressions().none { it.scopeKey == key }) {
+            val now = java.time.Instant.now().toString()
+            dao.saveSuppressions(listOf(app.sishi.data.db.HistorySuppression(key, type, value, "TRASH", label, now, now)))
+        }
+    }
+    suspend fun restoreHistory(key: String) = guard {
+        if (dao.suppressions().any { it.scopeKey == key && it.state == "TRASH" }) {
+            dao.removeMembers(key); dao.removeSuppression(key)
+        }
+    }
+    suspend fun purgeHistory(key: String? = null) = guard {
+        dao.saveSuppressions(dao.suppressions().filter { it.state == "TRASH" && (key == null || it.scopeKey == key) }
+            .map { it.copy(state = "PURGED", updatedAt = java.time.Instant.now().toString()) })
+    }
+    suspend fun expandHistory(key: String, expanded: Boolean) = session.expansion(token, key, expanded)
+
+    // ---------- 查询（一次性） ----------
+    suspend fun snapshotNodes(): List<NodeEntity> = guard {  db.withTransaction {
+        // 在事务内重新读取，避免多个观察者用过期快照覆盖用户的新修改。
+        val original = dao.allNodes()
+        val repaired = repairNodeCycles(original)
+        val changes = repaired.filterIndexed { index, node -> node != original[index] }
+        if (changes.isNotEmpty()) dao.updateNodes(changes)
+        repaired
+    } }
+
+    suspend fun snapshotArrangements(): List<ArrangementEntity> = guard {  dao.allArrangements() }
+
+    suspend fun snapshotSpends(): List<SpendEntity> = guard {  dao.allSpends() }
+
+    suspend fun snapshotBalance(): Int = guard {  balance(dao.allArrangements(), dao.allSpends(), dao.policies()) }
+
+    suspend fun snapshotNameUses(): List<NameUseEntity> = guard {  dao.allNameUses() }
+
+    // ---------- 安排 ----------
+
+    /** 新增安排（不再自动记常用词；常用词由用户在表单里点 + 手动添加）。 */
+    suspend fun addArrangement(a: ArrangementEntity): Unit = guard { 
+        dao.insertArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record), sourcePath = arrangementSource(a, dao.arrangementById(a.id))))
+        refreshWidget("新增安排")
+    
+    }
+
+    /** 编辑安排（不再自动记常用词）。 */
+    suspend fun updateArrangement(a: ArrangementEntity): Unit = guard { 
+        dao.updateArrangement(a.copy(record = app.sishi.domain.normalizeRecord(a.record), sourcePath = arrangementSource(a, dao.arrangementById(a.id))))
+        refreshWidget("编辑安排")
+    
+    }
+
+    suspend fun deleteArrangement(id: String): Unit = guard { 
+        dao.deleteArrangements(listOf(id))
+        refreshWidget("删除安排")
+    
+    }
+
+    /** 从今日完成一条安排（挂项目的整棵进历史；临时只打标）。 */
+    suspend fun completeArrangementFromDay(arrangementId: String): Unit = guard { 
+        db.withTransaction {
+            val nodes = dao.allNodes()
+            val arrangements = dao.allArrangements()
+            val plan = completeFromDayPlan(nodes, arrangements, arrangementId)
+            // 必须传入该安排的日期作为 at，否则 completedAt 会被写成 null（等于没完成）
+            val at = arrangements.firstOrNull { it.id == arrangementId }?.date
+            apply(plan, at)
+        }
+        refreshWidget("完成安排")
+    
+    }
+
+    /** 项目页「标记完成」= completeNode(menu.id, selectedDate ?: logicalToday())。 */
+    suspend fun completeNode(nodeId: String, at: String): Unit = guard { 
+        db.withTransaction {
+            val nodes = dao.allNodes()
+            val arrangements = dao.allArrangements()
+            apply(completeNodePlan(nodes, arrangements, nodeId, at), at)
+        }
+        refreshWidget("完成节点")
+    
+    }
+
+    private suspend fun apply(plan: CompletePlan, at: String? = null) {
+        if (plan.nodeIdsToComplete.isNotEmpty()) {
+            val existing = dao.allNodes().associateBy { it.id }
+            dao.updateNodes(
+                plan.nodeIdsToComplete.mapNotNull { id ->
+                    existing[id]?.copy(completedAt = at)
+                }
+            )
+        }
+        if (at != null && plan.nodeIdsToComplete.isNotEmpty()) {
+            val nodes = dao.allNodes()
+            val existing = dao.completions().associateBy { it.id }
+            dao.saveCompletions(nodes.filter { it.id in plan.nodeIdsToComplete }.map { n ->
+                val id = historyKey("completion", n.id, at)
+                existing[id]?.copy(completedAt = at) ?: NodeCompletionEntity(id, n.id, n.name, at, at, n.createdAt,
+                    encodeSource(sourceChain(nodes, n.id)))
+            })
+        }
+        if (plan.arrangementIdsToComplete.isNotEmpty()) {
+            val existing = dao.allArrangements().associateBy { it.id }
+            dao.updateArrangements(
+                plan.arrangementIdsToComplete.mapNotNull { id ->
+                    existing[id]?.copy(completedAt = at)
+                }
+            )
+        }
+        if (plan.arrangementIdsToDelete.isNotEmpty()) {
+            dao.deleteArrangements(plan.arrangementIdsToDelete)
+        }
+    }
+
+    // ---------- 取消完成 ----------
+
+    /** 历史里取消标记完成：节点或临时安排。 */
+    suspend fun cancelComplete(plan: CancelPlan): Unit = guard { 
+        db.withTransaction {
+            if (plan.nodeIdsToUncomplete.isNotEmpty()) {
+                val existing = dao.allNodes().associateBy { it.id }
+                dao.updateNodes(
+                    plan.nodeIdsToUncomplete.mapNotNull { id ->
+                        existing[id]?.copy(completedAt = null)
+                    }
+                )
+            }
+            dao.saveCompletions(dao.completions().filter { it.nodeId in plan.nodeIdsToUncomplete && it.completedAt != null }
+                .map { it.copy(completedAt = null) })
+            if (plan.arrangementIdsToUncomplete.isNotEmpty()) {
+                val existing = dao.allArrangements().associateBy { it.id }
+                dao.updateArrangements(
+                    plan.arrangementIdsToUncomplete.mapNotNull { id ->
+                        existing[id]?.copy(completedAt = null)
+                    }
+                )
+            }
+        }
+        refreshWidget("取消完成")
+    
+    }
+
+    suspend fun cancelNodeComplete(nodeId: String) = guard { 
+        cancelComplete(cancelNodeCompletePlan(dao.allArrangements(), nodeId)) }
+
+    suspend fun cancelArrangementComplete(arrangementId: String) = guard { 
+        cancelComplete(cancelArrangementCompletePlan(arrangementId)) }
+
+    suspend fun cancelCompletion(id: String): Unit = guard {
+        val event = dao.completions().firstOrNull { it.id == id && it.completedAt != null } ?: return@guard
+        if (dao.nodeById(event.nodeId)?.completedAt == event.date) cancelNodeComplete(event.nodeId)
+        dao.saveCompletions(listOf(event.copy(completedAt = null)))
+    }
+
+    private suspend fun operationState(): OperationState {
+        val raw = DataSnapshot(dao.allNodes(), dao.allArrangements(), emptyList(), emptyList(), dao.settings()!!, 0,
+            completions = dao.completions())
+        val normalized = withSourceSnapshots(raw)
+        dao.updateArrangements(normalized.arrangements.filter { it !in raw.arrangements })
+        dao.saveCompletions(normalized.completions.filter { it !in raw.completions })
+        return OperationState(normalized.nodes, normalized.arrangements, normalized.completions)
+    }
+
+    suspend fun addNodeUndoable(node: NodeEntity, first: Boolean): OperationUndo = guard {
+        require(node.name.isNotBlank()) { "名称不能为空" }
+        check(dao.nodeById(node.id) == null && (node.parentId == null || dao.nodeById(node.parentId) != null)) { "项目已改变，请重新打开" }
+        val before = operationState()
+        if (first) addNodeAsFirstChild(node) else addNode(node)
+        OperationUndo(before, operationState())
+    }
+
+    suspend fun completeNodeUndoable(nodeId: String, date: String): OperationUndo? = guard {
+        if (dao.nodeById(nodeId) == null) return@guard null
+        val before = operationState()
+        completeNode(nodeId, date)
+        val after = operationState()
+        if (before == after) null else OperationUndo(before, after)
+    }
+
+    suspend fun undoOperation(undo: OperationUndo): Boolean = guard {
+        val current = operationState()
+        if (!canUndoOperation(undo, current)) return@guard false
+        val nodeIds = changedIds(undo.before.nodes, undo.after.nodes) { it.id }
+        val arrIds = changedIds(undo.before.arrangements, undo.after.arrangements) { it.id }
+        val eventIds = changedIds(undo.before.completions, undo.after.completions) { it.id }
+        dao.deleteNodes(nodeIds.toList()); dao.insertNodes(undo.before.nodes.filter { it.id in nodeIds })
+        dao.deleteArrangements(arrIds.toList()); dao.insertArrangements(undo.before.arrangements.filter { it.id in arrIds })
+        dao.deleteCompletions(eventIds.toList()); dao.saveCompletions(undo.before.completions.filter { it.id in eventIds })
+        true
+    }
+
+    // ---------- 节点 ----------
+
+    suspend fun addNode(node: NodeEntity): Unit = guard { 
+        dao.insertNode(node)
+        refreshWidget("新增节点")
+    
+    }
+
+    /** 插入为父级子级队列的第一个：先给同层兄弟 sortIndex 让位，再插入。 */
+    suspend fun addNodeAsFirstChild(node: NodeEntity): Unit = guard { 
+        db.withTransaction {
+            val siblings = dao.allNodes().filter { it.parentId == node.parentId }
+            if (siblings.isNotEmpty()) {
+                dao.updateNodes(siblings.map { it.copy(sortIndex = it.sortIndex + 1) })
+            }
+            dao.insertNode(node)
+        }
+        refreshWidget("新增节点（置顶）")
+    
+    }
+
+    suspend fun updateNode(node: NodeEntity): Boolean = guard { 
+        val updated = db.withTransaction {
+            if (!canMoveNode(dao.allNodes(), node.id, node.parentId)) return@withTransaction false
+            dao.updateNode(node)
+            // 节点改名时，未完成的对应安排标题同步改名
+            if (node.completedAt == null) {
+                val arrangements = dao.allArrangements()
+                    .filter { it.nodeId == node.id && it.completedAt == null && it.title != node.name }
+                    .map { it.copy(title = node.name) }
+                if (arrangements.isNotEmpty()) dao.updateArrangements(arrangements)
+            }
+            true
+        }
+        if (updated) refreshWidget("编辑节点")
+        return@guard updated
+    
+    }
+
+    /**
+     * 快速编辑：把 targetId 移动到 newParentId 下，排在 beforeId 之前（beforeId=null 表示末尾）。
+     * 同层兄弟重排 sortIndex；不允许把节点移到自己或其子孙下。
+     */
+    suspend fun reorderNode(targetId: String, newParentId: String?, beforeId: String?): Boolean = guard { 
+        val moved = db.withTransaction {
+            val all = dao.allNodes()
+            val target = all.firstOrNull { it.id == targetId } ?: return@withTransaction false
+            // 防环：不能作为自己/子孙的子级
+            if (!canMoveNode(all, targetId, newParentId)) return@withTransaction false
+            val siblings = all
+                .filter { it.parentId == newParentId && it.id != targetId }
+                .sortedBy { it.sortIndex }
+            // 插入：beforeId 在兄弟中则插到其前，否则末尾
+            val insertPos = beforeId?.let { id -> siblings.indexOfFirst { it.id == id } } ?: siblings.size
+            val ordered = siblings.toMutableList()
+            ordered.add(insertPos.coerceIn(0, ordered.size), target.copy(parentId = newParentId))
+            // 重新赋 sortIndex
+            dao.updateNodes(ordered.mapIndexed { idx, n -> n.copy(sortIndex = idx) })
+            true
+        }
+        if (moved) refreshWidget("重排节点")
+        return@guard moved
+    
+    }
+
+    suspend fun deleteNode(nodeId: String): NodeDeleteSnapshot? = guard { 
+        val snapshot = db.withTransaction {
+            val prepared = operationState()
+            val nodes = prepared.nodes
+            val arrangements = prepared.arrangements
+            val plan = deleteNodePlan(nodes, arrangements, nodeId, deletionToday())
+            if (plan.nodeIdsToDelete.isEmpty()) return@withTransaction null
+            val snap = NodeDeleteSnapshot(
+                nodes = nodes.filter { it.id in plan.nodeIdsToDelete },
+                arrangements = arrangements.filter { it.id in plan.arrangementIdsToDelete }
+            )
+            if (plan.nodeIdsToDelete.isNotEmpty()) dao.deleteNodes(plan.nodeIdsToDelete)
+            if (plan.reparent.isNotEmpty()) {
+                val existing = dao.allNodes().associateBy { it.id }
+                dao.updateNodes(
+                    plan.reparent.mapNotNull { (id, newParent) ->
+                        existing[id]?.copy(parentId = newParent)
+                    }
+                )
+            }
+            if (plan.arrangementIdsToDelete.isNotEmpty()) {
+                dao.deleteArrangements(plan.arrangementIdsToDelete)
+            }
+            snap
+        }
+        refreshWidget("删除节点")
+        return@guard snapshot
+    
+    }
+
+    /** 撤销只重建被删数据，不覆盖仍存在安排的最新完成状态或分数。 */
+    suspend fun restoreNodeDelete(snap: NodeDeleteSnapshot): Unit = guard { 
+        db.withTransaction {
+            val events = dao.completions()
+            val existingNodeIds = dao.allNodes().map { it.id }.toSet()
+            dao.insertNodes(snap.nodes.filter { it.id !in existingNodeIds }.map { n ->
+                if (n.completedAt != null && events.any { it.nodeId == n.id && it.date == n.completedAt && it.completedAt == null })
+                    n.copy(completedAt = null) else n
+            })
+            val existingIds = dao.allArrangements().map { it.id }.toSet()
+            val missing = snap.arrangements.filter { it.id !in existingIds }
+            if (missing.isNotEmpty()) dao.insertArrangements(missing)
+        }
+        refreshWidget("撤销删除节点")
+    
+    }
+
+    private fun deletionToday(): String = logicalToday(
+        nightBelongsToPrevious = SettingsStore.nightBelongsToPrevious(appContext)
+    ).toString()
+
+    // ---------- 支出 ----------
+
+    /**
+     * 添加支出：金额整数 ≥ 1，备注必填；amount > balance → 积分不足。
+     */
+    suspend fun addSpend(s: SpendEntity): SpendError? = guard { 
+        val available = balance(dao.allArrangements(), dao.allSpends(), dao.policies())
+        validateSpend(s.amount, s.note, available)?.let { return@guard it }
+        dao.insertSpend(s)
+        refreshWidget("新增支出")
+        return@guard null
+    
+    }
+
+    /** 编辑支出：用「去掉本条后的余额」重新校验。 */
+    suspend fun updateSpend(s: SpendEntity): SpendError? = guard { 
+        val available = balance(
+            dao.allArrangements(),
+            dao.allSpends().filterNot { it.id == s.id }, dao.policies()
+        )
+        validateSpend(s.amount, s.note, available)?.let { return@guard it }
+        dao.updateSpend(s)
+        refreshWidget("编辑支出")
+        return@guard null
+    
+    }
+
+    suspend fun deleteSpend(id: String): Unit = guard { 
+        dao.deleteSpend(id)
+        refreshWidget("删除支出")
+    
+    }
+
+    // ---------- 常用输入历史 ----------
+
+    /** 表单里点「+」手动把标题存为常用词。 */
+    suspend fun rememberName(name: String): Unit = guard { 
+        rememberNameInternal(name)
+    
+    }
+
+    suspend fun rememberNameInternal(name: String): Unit = guard { 
+        if (name.isBlank()) return@guard
+        val now = LocalDateTime.now().toString()
+        val existing = dao.nameUse(name)
+        dao.upsertNameUse(rememberName(existing, name, now))
+        dao.trimNameUse() // 最多保留 40 条
+    
+    }
+
+    /** × → forgetName：从历史去掉，不删已有安排。 */
+    suspend fun forgetName(name: String): Unit = guard { 
+        dao.deleteNameUse(name)
+    
+    }
+
+    // ---------- 小部件 ----------
+    private fun refreshWidget(reason: String) {
+        // The outer session transaction refreshes once, only after a successful commit.
+    }
+}

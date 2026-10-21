@@ -1,0 +1,316 @@
+﻿==== 绯荤粺鏋舵瀯涓庤璁?md 8186 ====
+# 绯荤粺鏋舵瀯涓庤璁?
+
+> **缁?AI锛忓紑鍙戠殑蹇€熸寚璺浘**锛氭敼鍝噷銆佹暟鎹€庝箞璧般€佸拰鍒殑鏂囨。鎬庝箞鍒嗗伐銆? 
+> 浜у搧銆屽仛浠€涔堬紡鎬庝箞鍒ゅ畾銆嶈 [鍔熻兘涓庝笟鍔¤鍒橾(鍔熻兘涓庝笟鍔¤鍒?md)銆傜幆澧冩瀯寤鸿 [鏍?README](../README.md)銆傝竟鐣岄櫡闃变笌楠岃瘉鍏ュ彛瑙?[寮€鍙戞寚鍗梋(寮€鍙戞寚鍗?md)銆?
+
+褰撳墠搴旂敤鐗堟湰浠?`app/build.gradle.kts` 鐨?`versionName` / `versionCode` 涓哄噯锛堟挵鍐欐椂绾?`0.3.10` / `55`锛夈€?
+
+---
+
+## 0. 涓ゅ垎閽熺粨璁?
+
+| 闂 | 绛旀 |
+| --- | --- |
+| 宸ョ▼褰㈡€?| 鍗曟ā鍧?`app`锛屽崟 Activity锛孋ompose UI锛孯oom 鎸佷箙鍖栵紝Glance 灏忛儴浠讹紱**鎵嬪姩 DI**锛堟棤 Hilt锛?|
+| 鍖呮牴 | `app/src/main/java/app/sishi/` |
+| 涓氬姟浜嬪疄婧?| Room锛堢粡 `DataSession` 鈫?`SishiRepository`锛?|
+| UI 鎬庝箞鎷挎暟鎹?| 澶氶〉鍏变韩 `DataSession` 鐨?snapshot `StateFlow`锛涙姌鍙犵瓑 UI-only 鍐欒蛋 `writeUi`锛屼笉鎶?revision |
+| 瑙勫垯鏀惧摢 | 鍙崟娴嬬函鍑芥暟鍦?`domain/`锛涚湡姝ｈ惤搴撳湪 `SishiRepository` 浜嬪姟閲?|
+| 鏀逛骇鍝佽涔夊厛鐪?| [鍔熻兘涓庝笟鍔¤鍒橾(鍔熻兘涓庝笟鍔¤鍒?md) |
+| 鏀逛唬鐮佽惤鐐瑰厛鐪?| 鏈枃銆屾敼鏌愬姛鑳借鐪嬪摢銆?|
+
+---
+
+## 1. 涓庛€婂姛鑳戒笌涓氬姟瑙勫垯銆嬬殑鍒嗗伐
+
+| 鏂囨。 | 鍐欎粈涔?| 涓嶅啓浠€涔?|
+| --- | --- | --- |
+| [鍔熻兘涓庝笟鍔¤鍒橾(鍔熻兘涓庝笟鍔¤鍒?md) | 鐢ㄦ埛鍙琛屼负銆佷笟鍔″垽瀹氥€佷笉瀵圭О瑙勫垯锛堝瀹屾垚鏁存爲锛忓彇娑堝綋鍓嶏級 | 绫诲悕銆佸寘璺緞銆佸簱琛ㄣ€佹灦鏋?|
+| **鏈枃锛堢郴缁熸灦鏋勪笌璁捐锛?* | 鍒嗗眰銆佽矾寰勩€佹暟鎹祦銆佹敼鍔熻兘鍏ュ彛銆佸崗浣滅害瀹?| 瀹屾暣闇€姹傚彊杩般€侀獙鏀舵竻鍗?|
+| [寮€鍙戞寚鍗梋(寮€鍙戞寚鍗?md) | 鏁版嵁鎵€鏈夋潈銆佺敓鍛藉懆鏈熼櫡闃便€佸吋瀹逛笌楠岃瘉鍛戒护 | 閫愮増闇€姹傛鏂?|
+| `docs/v0.3/*` | 鏌愮増鏈渶姹傦紡鏂藉伐锛忛獙鏀讹紡寮€鍙戞棩蹇?| 褰撲綔銆屽綋鍓嶅敮涓€鐪熺浉銆嶏紙浠ユ簮鐮?+ 瑙勫垯鏂囨。涓哄噯锛?|
+
+**AI 榛樿宸ヤ綔娴侊細**
+
+1. 鐢ㄦ埛璇存竻瑕佹敼鐨勮涓?鈫?瀵圭収銆婂姛鑳戒笌涓氬姟瑙勫垯銆嬫槸鍚﹀凡鏈夌害瀹氥€? 
+2. 鐢ㄦ湰鏂囧畾浣嶅寘锛忔枃浠?鈫?鏀?`domain` 瑙勫垯涓庯紡鎴?`Repository`锛忓搴?`*ViewModel`锛廯*Screen`銆? 
+3. 璺?`compileDebugKotlin` + `testDebugUnitTest`锛涢渶瑕佸垯 `assembleDebug`銆佸啓 `docs/v0.3/v0.x.y-寮€鍙戞棩蹇?md`銆佹洿鏂扮储寮曪紱**commit 鍕?push**锛堥櫎闈炵敤鎴锋槑纭姹?push锛夈€?
+
+---
+
+## 2. 妯″潡鍒嗗眰锛堥€昏緫灞傦紝闈?Gradle 澶氭ā鍧楋級
+
+```
+鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹? widget/     Glance 灏忛儴浠躲€侀椆閽熻皟搴︺€佺偣鍑诲洖 App          鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹? ui/         Compose 椤甸潰 + ViewModel + sheet + theme   鈹?
+鈹?             shell 鎸佹湁鍥?Tab 涓庡叡浜€変腑鏃ユ湡               鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹? domain/     绾鍒欎笌鎶曞奖锛圖ates/Slot/Rules/Scoring/鈥︼級 鈹?
+鈹?             鐩存帴浣跨敤 Room 瀹炰綋绫诲瀷锛屼絾灏介噺鏃?Android UI  鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹? data/       session 闂ㄩ棭銆丷epository銆丷oom銆乥ackup銆佽缃?鈹?
+鈹溾攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鈹? di/         AppContainer 缁勮渚濊禆                        鈹?
+鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+鍏ュ彛锛歋ishiApp 鈫?AppContainer锛汳ainActivity 鈫?AppShell锛圕ompose锛?
+```
+
+娴嬭瘯锛?
+
+- JVM锛歚app/src/test/java/app/sishi/`锛堝ぇ閲?`domain/*Test`銆侀〉闈㈣鍒欏 `ui/projects/V039*`锛? 
+- 璁惧锛歚app/src/androidTest/java/app/sishi/`锛堟暟鎹眰绛夛級
+
+---
+
+## 3. 鍏抽敭鍖呬笌鏂囦欢鍦板浘
+
+璺緞鍧囩浉瀵?`app/src/main/java/app/sishi/`銆?
+
+### 3.1 鍚姩涓庡３
+
+| 璺緞 | 鑱岃矗 |
+| --- | --- |
+| `SishiApp.kt` | Application锛涘缓 `AppContainer`锛涗笉鐏屾紨绀烘暟鎹?|
+| `MainActivity.kt` | Compose 瀹夸富锛沗singleTask`锛涙繁閾撅紡灏忛儴浠?Intent锛涙椂闂存帴鏀朵笌鍓嶅彴琛ュ埛 |
+| `di/AppContainer.kt` | 鎵嬪姩娉ㄥ叆锛欴B锛廠ession锛廟epository锛忚缃瓑 |
+| `ui/shell/AppShell.kt` | 鍥?Tab 瀵艰埅 |
+| `ui/shell/AppShellViewModel.kt` | **鍏变韩** `selectedDate`銆佸褰掑睘鐩稿叧鐘舵€併€丼nackbar銆佷竴娆℃€ц姹?|
+
+### 3.2 UI 鎸夊姛鑳?
+
+| 璺緞 | 鑱岃矗 |
+| --- | --- |
+| `ui/today/TodayScreen.kt` + `TodayViewModel.kt` | 浠婃棩鏃ユ湡鏉°€佹椂娈靛垪琛ㄣ€佸畨鎺掔紪杈戝叆鍙?|
+| `ui/projects/ProjectsScreen.kt` + `ProjectsViewModel.kt` | 椤圭洰鏍戙€佹姌鍙犮€佹嫋鎷借惤鐐癸紙鐏扮嚎棰勮锛忓崌鏍癸級 |
+| `ui/points/PointsScreen.kt` + `PointsViewModel.kt` | 浣欓銆佹湀璐︺€佹敮鍑?|
+| `ui/history/HistoryScreen.kt` + `HistoryViewModel.kt` + `HistoryItem.kt` | 鍘嗗彶涓ょ瑙嗗浘銆佹姌鍙犮€佽彍鍗?|
+| `ui/sheet/*` | `ScheduleSheet`锛廯ArrangementSheet`锛廯SpendSheet`锛廯ActionMenuSheet` 绛夎〃鍗曚笌鑿滃崟 |
+| `ui/settings/DataControls.kt` | 澶囦唤锛忔仮澶嶏紡妯″紡鍒囨崲绛夎缃悜鎺т欢 |
+| `ui/components/RecordSummary.kt` | 璁板綍涓€琛屾憳瑕佸睍绀?|
+| `ui/theme/Theme.kt` | 棰滆壊瀛楀彿绛?|
+
+### 3.3 Domain锛堝厛鏀硅鍒欏啀钀藉簱锛?
+
+| 璺緞 | 鑱岃矗 |
+| --- | --- |
+| `domain/Dates.kt` | 閫昏緫浠婃棩銆佸綋鍓嶆椂娈点€佹棩鏈熸潯锛忔湀浠芥杈呭姪锛堝惈 `monthFromStripLeft`锛?|
+| `domain/Slot.kt` | 鏃╋紡鍗堬紡鏅氾紡澶滃瓨鍌ㄥ€间笌鏂囨 |
+| `domain/Rules.kt` | 瀹屾垚鏁存爲銆佸彇娑堝綋鍓嶃€佸垹闄ゆ爲銆佺Щ鍔ㄩ槻鐜€佹敮鍑烘牎楠屻€佸父鐢ㄥ悕绛?**璁″垝** |
+| `domain/Scoring.kt` | 鎸夋棩鏃舵 SUM锛廙AX 姹囨€?|
+| `domain/HistoryProjection.kt` | 鍘嗗彶鏍戯紡鏃ユ湡鎶曞奖涓庡悓鏃ユ椂娈垫帓搴?|
+| `domain/HistoryVisibility.kt` | 闅愯棌鎴愬憳鍖归厤 |
+| `domain/Records.kt` / `SourceSnapshots.kt` | 璁板綍涓庢潵婧愯矾寰勫揩鐓?|
+| `domain/OperationUndo.kt` | 鎾ら攢鐩稿叧缁撴瀯 |
+| `domain/WidgetSnapshot.kt` | 灏忛儴浠跺睍绀虹敤蹇収 |
+| `domain/BackupPolicy.kt` | 澶囦唤绛栫暐绾€昏緫 |
+
+### 3.4 Data
+
+| 璺緞 | 鑱岃矗 |
+| --- | --- |
+| `data/session/DataSession.kt` | **浼氳瘽闂ㄩ棭**锛涘叡浜?`DataSnapshot`锛沗write` vs `writeUi`锛涙寜 mode 鎹㈠簱 |
+| `data/repo/SishiRepository.kt` | **鍞竴涓氬姟鍐欏叆鍙?*锛涜皟 domain 璁″垝 + DAO 浜嬪姟锛涘啓鍚庡埛鏂板皬閮ㄤ欢 |
+| `data/db/Entities.kt` | 鑺傜偣銆佸畨鎺掋€佹敮鍑恒€佸畬鎴愪簨浠躲€佺瓥鐣ャ€佽缃瓑瀹炰綋 |
+| `data/db/Dao.kt` / `SishiDatabase.kt` | 鏌ヨ涓?schema锛忚縼绉?|
+| `data/SettingsStore.kt` | 璁剧疆瑙傚療涓庡吋瀹瑰叆鍙?|
+| `data/backup/*` | 缂栬В鐮併€佸浠芥湇鍔°€佽嚜鍔ㄥ浠姐€佹祴璇曟暟鎹敞鍏?|
+
+### 3.5 灏忛儴浠?
+
+| 璺緞 | 鑱岃矗 |
+| --- | --- |
+| `widget/TodayWidget.kt` | Glance UI |
+| `widget/TodayWidgetUpdater.kt` / `TodayWidgetScheduler.kt` | 鍒锋柊涓庤竟鐣岄椆閽?|
+| `widget/TodayWidgetReceiver.kt` / `AddFromWidgetCallback.kt` | 绯荤粺鍥炶皟涓庢坊鍔犲叆鍙?|
+
+---
+
+## 4. 鏁版嵁娴侊紙Session 鈫?Repository 鈫?UI锛?
+
+```
+                    鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+  姝ｅ父/娴嬭瘯 mode 鈹€鈹€鈻衡攤 DataSession  鈹傗梽鈹€鈹€ epoch 鏍￠獙锛堥槻涓叉ā/杩囨湡鍐欙級
+                    鈹? snapshot SF 鈹?
+                    鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹攢鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+                           鈹?repository(token)
+                           鈻?
+                    鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+                    鈹?SishiRepository鈹傗攢鈹€浜嬪姟鈹€鈹€鈻?Room DAO
+                    鈹?+ domain 璁″垝  鈹傗攢鈹€鎴愬姛鈹€鈹€鈻?revision鈫戙€亀idget 鍒锋柊銆佸彂甯?snapshot
+                    鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹攢鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+                           鈹?StateFlow / 鏄犲皠
+           鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹尖攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?
+           鈻?              鈻?              鈻?
+     TodayViewModel  ProjectsViewModel  HistoryViewModel 鈥?
+           鈻?              鈻?              鈻?
+        *Screen         *Screen          *Screen
+```
+
+瑕佺偣锛堝疄鐜扮害鏉燂紝鏀瑰啓鏃跺繀椤婚伒瀹堬級锛?
+
+1. **鏂板啓鍏ュ彛蹇呴』缁?Session 鏍￠獙**锛屼笉瑕佺洿鎺ユ嬁 DAO 鍐欎笟鍔¤〃銆? 
+2. **涓氬姟鍐?*璧?Session 姝ｅ紡鍐欒矾寰勶細缁存姢鍏冩暟鎹€佹姮 revision銆佸埛鏂板皬閮ㄤ欢銆佹洿鏂板叡浜?snapshot銆? 
+3. **浠?UI 鐘舵€?*锛堝吀鍨嬶細椤圭洰锛忓巻鍙叉姌鍙狅級璧?`writeUi`锛堟垨绛変环璺緞锛夛細**涓?*鎶?revision銆佷笉鍒峰皬閮ㄤ欢銆佷笉鎶婃姌鍙犲綋鎴愪笟鍔″彉鏇淬€? 
+4. ViewModel 浼樺厛 **collect 鍏变韩 snapshot** 鍐?`map`锛忚繃婊わ紝閬垮厤姣忛〉鍚勮嚜鍏ㄨ〃璁㈤槄瀵艰嚧閲嶅閲嶇畻锛坴0.3.5 璧蜂粖鏃ワ紡椤圭洰绛夊凡鎸夋鍑忚礋锛夈€? 
+5. 璺ㄩ〉鏃ユ湡銆丼nackbar锛氱敤 `AppShellViewModel`锛屼笉瑕佸湪鍥涗釜椤靛悇閫犱竴濂椼€屽綋鍓嶆棩銆嶃€? 
+6. 姝ｅ父搴?`sishi.db` 涓庢祴璇曞簱 `sishi_test.db` 闅旂锛涘垏鎹㈡ā寮忔崲 Session锛廟epository 缁戝畾銆?
+
+瀹炰綋鍏崇郴锛堟蹇碉紝缁嗚妭瑙?`Entities.kt`锛夛細
+
+- **Node**锛氶」鐩爲锛坧arentId銆乻ortIndex銆乧ollapsed銆乧ompletedAt鈥︼級  
+- **Arrangement**锛氭煇鏃ユ煇鏃舵鐨勪竴鏉″畨鎺掞紙鍙寕 nodeId锛涘惈 record銆乻core銆佸畬鎴愭椂鍒汇€佹潵婧愬揩鐓у瓧娈碉級  
+- **Spend**锛?*NameUse**锛?*NodeCompletion**锛?*SlotScorePolicy**锛忚缃笌灞曠ず鐢ㄨ〃  
+
+鍘嗗彶銆佷綑棰濄€佸皬閮ㄤ欢閮芥槸**娲剧敓瑙嗗浘**锛屼笉鏄浜屽涓氬姟鐪熺浉銆?
+
+---
+
+## 5. 鏀规煇鍔熻兘璇ョ湅鍝紙閫熸煡锛?
+
+| 浣犺鏀圭殑浜?| 鍏堣涓氬姟 | 鍐嶆敼浠ｇ爜锛堝父瑙佽惤鐐癸級 | 甯歌娴嬭瘯 |
+| --- | --- | --- | --- |
+| 閫昏緫鏃ワ紡澶滃綊灞烇紡鏃舵 | 瑙勫垯鏂囨。 搂2 | `domain/Dates.kt`銆乣Slot.kt`锛涜缃鍐欙紱`AppShellViewModel`锛涗粖鏃ワ紡灏忛儴浠舵秷璐瑰 | `DatesTest` |
+| 浠婃棩鏃ユ湡鏉★紡鍒楄〃璺熼殢锛忔湀浠芥 | 瑙勫垯鏂囨。 搂2.3 | `TodayScreen.kt`銆乣TodayViewModel.kt`銆乣Dates.monthFromStripLeft` | 鐩稿叧 `Dates*`锛忎粖鏃ユ祴璇?|
+| 瀹夋帓淇濆瓨锛忚褰曪紡鍒嗘暟 UI | 瑙勫垯鏂囨。 搂3 | `ui/sheet/ArrangementSheet` 鎴?`ScheduleSheet`锛沗TodayViewModel`锛沗Repository` 澧炴敼瀹夋帓 | 鏁版嵁锛忚鍒欐祴璇?|
+| 瀹屾垚锛忓彇娑堝畬鎴愯涔?| 瑙勫垯鏂囨。 搂5锛?*鍕垮绉板寲**锛?| `domain/Rules.kt` 鈫?`SishiRepository` 瀵瑰簲 API 鈫?浠婃棩锛忛」鐩紡鍘嗗彶鑿滃崟 | `RulesTest`銆佹暟鎹祴璇?|
+| 椤圭洰鏍戝睍绀猴紡鎶樺彔 | 瑙勫垯鏂囨。 搂4 | `ProjectsScreen`锛廯ProjectsViewModel`锛涙姌鍙犵敤 UI 鍐欒矾寰?| 椤圭洰鐩稿叧鍗曟祴 |
+| 鎷栨嫿钀界偣锛忕伆绾匡紡鍗囨牴 | 瑙勫垯鏂囨。 搂4.3 | `ProjectsScreen.kt`锛堟墜鍔夸笌棰勮锛夛紱`ProjectsViewModel.resolveDropTarget`锛廯quickMove*`锛沗Repository.reorderNode` | `V039*`锛廯V0310*` |
+| 绉垎浣欓锛忔敮鍑?| 瑙勫垯鏂囨。 搂6 | `Scoring.kt`銆乣Rules.validateSpend`锛沗Points*`锛沗Repository` 鏀嚭 API | `RulesTest` |
+| 鍘嗗彶鎺掑簭锛忓垎缁勶紡闅愯棌 | 瑙勫垯鏂囨。 搂7 | `HistoryProjection.kt`銆乣HistoryVisibility.kt`锛沗History*` | 鍘嗗彶锛忔姇褰辨祴璇?|
+| 澶囦唤锛忔仮澶嶏紡娴嬭瘯妯″紡 | 瑙勫垯鏂囨。 搂8 | `data/backup/*`銆乣DataControls`銆乣DataSession` mode | 澶囦唤锛忔暟鎹华鍣ㄦ祴璇?|
+| 灏忛儴浠?| 瑙勫垯鏂囨。 搂9 | `widget/*`銆乣WidgetSnapshot.kt`锛汻epository 鍐欏悗鍒锋柊 | `WidgetSnapshotTest` |
+
+**纭害鏉熸彁閱掞紙浜у搧璁捐锛屽疄鐜颁笉寰楁搮鑷敼锛夛細**  
+銆屽畬鎴愭暣鏍戯紡鍙栨秷鍙繕鍘熷綋鍓嶃€嶁€斺€旇瑙勫垯鏂囨。 搂5锛涙€ц兘浼樺寲锛堝 v0.3.5锛変篃涓嶈鍊熸満鏀规垚瀵圭О銆?
+
+---
+
+## 6. UI 浜や簰钀界偣锛堥」鐩嫋鎷戒负渚嬶級
+
+渚夸簬瀵圭収鏈€杩戠増鏈細
+
+1. **鎵嬪娍鍒嗗尯**锛氳宸︿晶 `combinedClickable`锛堢偣鍑伙紡闀挎寜鑿滃崟锛夛紱鍙充晶鎶撴墜 `detectDragGesturesAfterLongPress`锛堝彧鎷栨嫿锛夈€? 
+2. **鎷栨嫿瑙嗚**锛氳鎷栬 `alpha` 鍗婇€忔槑涓?**涓?* `translationY` 璺熸墜锛涘垪琛ㄤ笂鏂瑰彔鍔犺窡鎵嬬伆绾匡紱`resolveDropTarget(dragY, others)` 椹卞姩 BEFORE锛廇FTER 鎻掑叆鏉°€両NTO 楂樹寒銆丷oot 搴曟潯銆? 
+3. **鎻愪氦**锛氭澗鎵嬪悓涓€濂?`resolveDropTarget` 鈫?`quickMove`锛廯quickMoveToRoot` 鈫?`repository.reorderNode`銆?
+
+浠婃棩鏃ユ湡鏉★紡鏈堜唤妗嗭細鍒楄〃涓?strip 鐨勬粴鍔ㄧ姸鎬佸湪 `TodayScreen`锛廯TodayViewModel`锛涙湀浠芥枃妗堢敤宸︾紭鍙鏃ョ殑 `YearMonth`銆?
+
+---
+
+## 7. 鎸佷箙鍖栦笌鍏煎锛堝疄鐜颁晶鎽樿锛?
+
+- Schema 鐗堟湰涓庤縼绉伙細`data/db/SishiDatabase.kt`锛堟挵鍐欐椂 schema 5锛涗繚鐣欐棦鏈?Migration锛夈€? 
+- 澶辫触杩佺Щ搴斾繚鐣欏師搴撴枃浠跺苟鎶ラ敊锛岀姝€屾竻绌哄綋鍗囩骇銆嶃€? 
+- 澶囦唤鍗忚涓庢ā寮忛殧绂伙細瑙?`data/backup/*` 涓庡紑鍙戞寚鍗椼€岄厤缃笌鏁版嵁鍏煎銆嶃€? 
+- 鏃?DB 澶栭敭锛氭爲涓庡畨鎺掍竴鑷存€х敱 `Rules` + Repository 缁存姢锛堢Щ鍔ㄩ槻鐜€佸垹闄や繚鐣欐湁鍘嗗彶浠峰€肩殑瀹夋帓绛夛級銆?
+
+---
+
+## 8. 楠岃瘉鍛戒护锛圵indows锛?
+
+鍦ㄤ粨搴撴牴 `E:\sisi\`锛?
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+鏀硅鍒欎紭鍏堣ˉ锛忔敼 `app/src/test/java/app/sishi/domain/` 鎴栧搴?`ui/...` 鍗曟祴锛涗笉瑕佸彧鏀?UI 灏卞绉拌涔夊凡鍙樸€?
+
+---
+
+## 9. 缁存姢绾﹀畾
+
+- 鏂板鍖呮垨鎼縼鍏ュ彛锛氭洿鏂版湰鏂?搂3锛徛?銆? 
+- 琛屼负鍙樻洿锛氬厛鏇存柊銆婂姛鑳戒笌涓氬姟瑙勫垯銆嬶紝鍐嶆敼浠ｇ爜涓庢祴璇曪紝鍐嶅啓 `v0.x.y-寮€鍙戞棩蹇梎锛屾渶鍚庢敼 `docs/README.md` 绱㈠紩銆? 
+- 鏈枃淇濇寔銆屽彲鎵銆嶏細琛ㄦ牸 + 璺緞锛涚粏鑺傞櫡闃辨斁寮€鍙戞寚鍗楋紝闇€姹傛晠浜嬫斁 v0.3 鏂囨。銆?
+
+
+==== 寮€鍙戞寚鍗?md 5982 ====
+# 寮€鍙戞寚鍗?
+
+鏈枃鏄綋鍓嶉」鐩殑绠€娲佸鑸紱鐜鍜岃繍琛屾楠よ[椤圭洰 README](../README.md)锛岄渶姹傛紨杩涜[鏂囨。绱㈠紩](README.md)銆傛湰鏂囨弿杩伴潤鎬佹牳瀵瑰埌鐨勫疄鐜颁笌绾︽潫锛屼笉鏄畬鏁撮渶姹傛竻鍗曟垨楠屾敹鎶ュ憡銆備粎鍦ㄩ噸瑕佽竟鐣屾垨寮€鍙戞柟寮忓彉鍖栨椂缁存姢锛屼笉瑕佹眰姣忔鐗堟湰杩唬鏇存柊銆?
+
+## 浠庡摢閲屽紑濮?
+
+宸ョ▼鏄崟 `app` 妯″潡銆佸崟 Activity 鐨?Android 搴旂敤锛岄噰鐢ㄦ墜鍔ㄤ緷璧栨敞鍏ャ€?
+
+| 鍏ュ彛 / 鐩綍 | 鑱岃矗涓庝慨鏀硅惤鐐?|
+| --- | --- |
+| [SishiApp](../app/src/main/java/app/sishi/SishiApp.kt)銆乕AppContainer](../app/src/main/java/app/sishi/di/AppContainer.kt) | 搴旂敤鍚姩鏃跺缓绔嬫暟鎹簱涓?Repository 鐨勪緷璧栧叧绯伙紱涓嶆敞鍏ユ紨绀烘暟鎹?|
+| [MainActivity](../app/src/main/java/app/sishi/MainActivity.kt) | Compose 瀹夸富銆佸閮?Intent銆佸墠鍙?鏃堕棿浜嬩欢鍙婂皬閮ㄤ欢鍒锋柊璋冨害 |
+| [ui/shell](../app/src/main/java/app/sishi/ui/shell) | 浠婃棩銆佺Н鍒嗐€侀」鐩€佸巻鍙插洓涓〉闈㈢殑瀵艰埅锛屽叡浜€変腑鏃ユ湡銆佸褰掑睘鐘舵€併€佷竴娆℃€ц姹傚拰 Snackbar |
+| [ui](../app/src/main/java/app/sishi/ui) | 鍚勯〉闈?ViewModel 鏁寸悊 Flow 鍜屾搷浣滐紱Screen 灞曠ず鍙婁氦浜掞紱`sheet` 绠¤〃鍗曪紝`theme` 绠¤瑙夋牱寮?|
+| [domain](../app/src/main/java/app/sishi/domain) | 鏃ユ湡/鏃舵銆佺Н鍒嗗拰鏍戞搷浣滆鍒欍€佸皬閮ㄤ欢灞曠ず蹇収锛涜鍒欎富瑕佹槸鍙崟娴嬬殑绾嚱鏁帮紝浣嗙洿鎺ヤ娇鐢?Room 瀹炰綋绫诲瀷锛屽苟闈炵嫭绔嬫ā鍧?|
+| [data/db](../app/src/main/java/app/sishi/data/db)銆乕Repository](../app/src/main/java/app/sishi/data/repo/SishiRepository.kt) | Room 鎸佷箙鍖栥€佹煡璇€佷笟鍔″啓鍏ャ€侀儴鍒嗚法琛ㄤ簨鍔′笌鍐欏悗灏忛儴浠跺埛鏂?|
+| [SettingsStore](../app/src/main/java/app/sishi/data/SettingsStore.kt) | 褰撳墠妯″紡 Room 璁剧疆鐨勫吋瀹瑰叆鍙ｄ笌鍙瀵熺紦瀛橈紱璁惧璋冭瘯寮€鍏崇嫭绔嬩繚瀛?|
+| [widget](../app/src/main/java/app/sishi/widget) | Glance 娓叉煋銆佺偣鍑诲叆鍙ｃ€佽竟鐣岄椆閽熷拰鍒锋柊锛涢€氳繃鍚屼竴鏁版嵁搴撹鍙栧畨鎺?|
+
+甯歌淇敼璺緞锛氫笟鍔¤鍒欏厛鐪?`domain` 涓?Repository锛涜繘搴︿繚瀛樺厛鐪?`TodayViewModel` 鍜?`TodayScreen`锛涜法椤垫棩鏈熷厛鐪?`AppShellViewModel`锛涘皬閮ㄤ欢闂鍚屾椂鐪嬪揩鐓с€佽缃€佽皟搴︿笌 Manifest銆?
+
+## 鏁版嵁鎵€鏈夋潈涓庝竴鑷存€?
+
+- **Room 鏄笟鍔′簨瀹炴潵婧?*锛歔Entities.kt](../app/src/main/java/app/sishi/data/db/Entities.kt)瀹氫箟椤圭洰鏍戣妭鐐广€佹煇鏃ユ煇鏃舵鐨勫畨鎺掋€佺Н鍒嗘敮鍑恒€佸父鐢ㄥ悕绉般€傞」鐩叧绯诲睘浜庤妭鐐癸紝鏃ユ湡/鏃舵/鍒嗘暟灞炰簬瀹夋帓锛涘畨鎺掑彲涓嶆寕椤圭洰銆俙isProgress` 灞炰簬鍗曟潯瀹夋帓锛屼笉鏄」鐩叏灞€鐨勮繘搴︽爣璁般€傚巻鍙层€佷綑棰濆拰灏忛儴浠跺睍绀洪兘鏄淳鐢熻鍥撅紱瀹夋帓鎸佷箙鍖栧畬鏁存潵婧愬揩鐓э紝node_completion 淇濆瓨鍙嫭绔嬩繚鐣欑殑鑺傜偣瀹屾垚浜嬩欢锛屾棤鐙珛椤甸潰鏁版嵁搴撴垨浣欓琛ㄣ€?
+- **璁剧疆涓庝复鏃剁姸鎬佸垎寮€**锛氬瓧鍙枫€佸褰掑睘銆佽嚜鍔ㄥ浠藉亸濂藉瓨鍚勬ā寮?Room 璁剧疆琛紝鏃?SharedPreferences 浠呯敤浜庝竴娆℃€ц縼绉伙紱鐩綍鎺堟潈鍜屽紑鍙戣€呭紑鍏冲睘浜庤澶囨帶鍒剁姸鎬併€傚巻鍙叉寜椤圭洰鎶樺彔鎸佷箙鍖栦簬灞曠ず琛紱v0.3.2 鎸夋棩鏈熸姌鍙犱粎淇濈暀 HistoryViewModel 鍐呭瓨鐘舵€侊紝涓嶈鍙栨垨鍐欏叆鏃ф姌鍙犺〃璁板綍銆傚脊绐椼€佹挙閿€鍜屾寜鏃ユ湡鎶樺彔闅忔ā寮忓垏鎹紡鎭㈠鍚庣殑 ViewModelStore 閲嶅缓娓呴櫎銆?
+- **鍐欏叆璧颁細璇濋棬闂?*锛歔DataSession](../app/src/main/java/app/sishi/data/session/DataSession.kt) 涓茶鏍￠獙 `(mode, epoch)` 骞跺湪浜嬪姟涓啓鍏ワ紱Repository 缁戝畾鍒涘缓鏃剁殑浼氳瘽銆傛甯稿簱 `sishi.db`銆佹祴璇曞簱 `sishi_test.db` 鍒嗗紑銆傛柊鍐欏叆鍙ｅ繀椤荤粡浼氳瘽鏍￠獙锛屼笉鑳界洿鎺ョ粫杩囬棬闂╄皟鐢?DAO銆?
+- **浜嬪姟涓庡埛鏂?*锛歊epository 鎿嶄綔鍜岃繘搴﹀姝ュ啓鍏ヤ娇鐢ㄤ細璇濅簨鍔★紱浠呮暟鎹疄闄呭彉鍖栨墠澧炲姞 revision锛屾彁浜ゅ悗鍒锋柊灏忛儴浠躲€傚巻鍙插強灏忛儴浠堕€氳繃鍚屼竴浜嬪姟蹇収璇诲彇涓氬姟琛ㄥ拰璁剧疆銆傚凡寮€濮嬬殑鎻愪氦闃舵涓嶅洜椤甸潰閫€鍑鸿€岀暀涓嬫寔涔呭寲涓庝細璇濈紦瀛樹笉鍚屾鐘舵€併€?
+- 瀹炰綋娌℃湁澹版槑澶栭敭锛屾爲鍜屽畨鎺掑紩鐢ㄧ殑涓€鑷存€х敱涓氬姟浠ｇ爜缁存姢銆傜Щ鍔ㄨ妭鐐瑰繀椤婚槻鐜紱鍒犻櫎鏉ユ簮鑺傜偣淇濈暀浠婃棩銆佽繃鍘诲強浠绘剰鏃ユ湡鏈夋鏂囷紡宸插畬鎴愶紡宸茶瘎鍒嗗畨鎺掞紝浠呭彇娑堟湭鏉ユ棤璁板綍涓旀湭瀹屾垚鏈瘎鍒嗗畨鎺掞紱瀹屾垚浜嬩欢鍙婃潵婧愬揩鐓т笉闅忚妭鐐瑰垹闄ゃ€傚畬鎴愯妭鐐逛細澶勭悊瀛愭爲銆佸彇娑堟湭鏉ュ畨鎺掞紝淇濈暀杩囧幓瀹夋帓銆倂0.3 鍘嗗彶璁板綍琛屽彇娑堝畬鎴愪粎鎿嶄綔璇ュ畨鎺掞紝鏃ч」鐩爲鑺傜偣鑿滃崟浠嶄负鑺傜偣绾ц涔夈€傝鍒欎緷鎹 [Rules.kt](../app/src/main/java/app/sishi/domain/Rules.kt)銆?
+- 绉垎鎸夊畨鎺掑垎鏁版€诲拰鍑忔敮鍑鸿绠楋紝骞朵笉浠ュ畬鎴愮姸鎬佷綔涓鸿鍒嗗墠鎻愩€傝妭鐐规敼鍚嶄篃涓嶆槸鏃犳潯浠跺悓姝ュ叏閮ㄥ畨鎺掓爣棰橈細褰撳墠鏅€氭敼鍚嶄粎鍦ㄨ妭鐐规湭瀹屾垚鏃跺悓姝ユ湭瀹屾垚瀹夋帓锛屼慨鏀硅繘搴﹀彟琛屽悓姝ュ綋鍓嶅畨鎺掋€?
+
+## 鍏抽敭琛屼负涓庣敓鍛藉懆鏈熻竟鐣?
+
+**閫昏緫鏃ヤ笌鑷劧鏃ヤ笉鍚屻€?* [Dates.kt](../app/src/main/java/app/sishi/domain/Dates.kt)榛樿鎶婂噷鏅?0锝? 鐐瑰綊鍒板墠涓€澶╋紱璁剧疆鍙互鏀逛负褰撳ぉ銆傛棩鏈熸寜 ISO 鏃ユ湡瀛楃涓蹭繚瀛樺苟鍙備笌姣旇緝锛屾椂娈垫寜 [Slot.kt](../app/src/main/java/app/sishi/domain/Slot.kt)鐨勫瓨鍌ㄥ€间繚瀛樸€傛柊澧炴棩鏈熷叆鍙ｉ渶瑕佹槑纭紶鍏ュ褰掑睘璁剧疆锛屼笉鑳介殢鎰忕敤鑷劧鏃ヤ唬鏇裤€傝皟鏁村綊灞炵洰鍓嶆敼鍙樻棩鏈熻В閲婂拰瑙嗗浘锛屼笉閲嶅啓鏃㈡湁瀹夋帓鏃ユ湡銆?
+
+**淇濆瓨鍜屽畬鎴愭槸涓や釜鍔ㄤ綔銆?* 褰撳墠鏂板杩涘害浼氬缓绔嬪瓙鑺傜偣骞舵浛鎹㈣Е鍙戝畨鎺掔殑鍏宠仈锛涢潪鏄惧紡鍏抽棴鏃堕潪绌哄唴瀹逛繚瀛樹絾涓嶅畬鎴愶紝鏄惧紡鈥滃畬鎴愬苟淇濆瓨鈥濇墠鍐欏畬鎴愭棩鏈熴€備慨鏀硅繘搴﹀彧鏀瑰悕绉板苟淇濈暀瀹屾垚鐘舵€併€傜┖鍐呭鍏抽棴鍜屸€滃叧闂笖涓嶄繚瀛樷€濅笉淇濆瓨銆傝繖鏄綋鍓嶆簮鐮佷笌 v0.2.42 鐨勮涔夛紝涓嶈兘娌跨敤 v0.2.41 涓€滃叧闂嵆瀹屾垚鈥濈殑鏃ц鍒欍€傚彉鏇存椂鍚屾椂妫€鏌ヨ〃鍗曞洖璋冦€乂iewModel銆佸畨鎺掍笌鑺傜偣浠ュ強鎾ら攢璺緞锛岄伩鍏嶉噸澶嶆彁浜ゆ垨鍙洿鏂颁竴杈广€?
+
+**澶栭儴鍏ュ彛鍙兘澶嶇敤 Activity銆?* [Manifest](../app/src/main/AndroidManifest.xml)灏?MainActivity 璁句负 `singleTask`锛涘喎鍚姩鍜?`onNewIntent` 閮藉鐞嗘棩鏈?鏃舵娣遍摼鍙婂皬閮ㄤ欢娣诲姞璇锋眰銆傝姹傜敱浠婃棩椤甸潰娑堣垂锛涢渶瑕佸悓鏃堕獙璇?App 宸插湪鍏朵粬 Tab 鍜屽喎鍚姩鐨勬儏鍐碉紝涓嶈兘鍙獙璇侀娆″惎鍔ㄣ€侻ainActivity 娉ㄥ唽鐨勬椂闂存帴鏀跺櫒鍜岃繘绋嬬敓鍛藉懆鏈熻瀵熻€呭湪閿€姣佹椂瑙ｉ櫎銆?
+
+**灏忛儴浠舵湁鐙珛浜庨〉闈㈢殑鍒锋柊闇€姹傘€?* Glance 缁勫悎璁㈤槄瀹夋帓鍜岃缃紝Repository 鍐欏悗璋冪敤寮傛鍒锋柊锛沎Scheduler](../app/src/main/java/app/sishi/widget/TodayWidgetScheduler.kt)鎸?0銆?銆?2銆?8 鐐硅竟鐣屾帓涓嬩竴娆￠椆閽燂紝鏃堕棿/鏃跺尯鏀瑰彉鏃堕噸鎺掞紝鍥炲墠鍙拌ˉ鍒枫€傜簿纭椆閽熻鎷掔粷鏃堕€€鍖栦负闈炵簿纭皟搴︼紱鍒锋柊澶辫触璁板綍鏃ュ織锛屼笉鑳芥妸鍐欏簱鎴愬姛褰撲綔妗岄潰鍗虫椂鍒锋柊鎴愬姛銆傜浉鍏宠瘖鏂叆鍙ｄ负 [TodayWidgetUpdater](../app/src/main/java/app/sishi/widget/TodayWidgetUpdater.kt)銆?
+
+褰撳墠 Manifest 娌℃湁涓哄皬閮ㄤ欢澹版槑鐙珛 `android:process`銆傛簮鐮佹敞閲婁腑鐨勨€滅嫭绔嬭繘绋嬧€濃€滃叏绋嬪敮涓€鏁版嵁搴撯€濅笉鏋勬垚璺ㄨ繘绋嬩繚璇侊紱鏁版嵁搴撳崟渚嬩粎鍦ㄨ繘绋嬪唴鎴愮珛銆備互鍚庤嫢鎷嗗垎杩涚▼锛屽繀椤婚噸鏂拌璁℃暟鎹簱閫氱煡涓庤缃彲瑙佹€с€?
+
+## 閰嶇疆涓庢暟鎹吋瀹?
+
+- 鏋勫缓鍏ュ彛鍜?SDK 瑕佹眰瑙乕鏍?README](../README.md)锛屼緷璧栭泦涓湪[鐗堟湰鐩綍](../gradle/libs.versions.toml)锛屾ā鍧椾笌浠撳簱鍦?[settings.gradle.kts](../settings.gradle.kts)銆傛湰鏈?`local.properties` 涓嶅簲鎴愪负閫氱敤鐜瑕佹眰銆?
+- [SishiDatabase](../app/src/main/java/app/sishi/data/db/SishiDatabase.kt)涓?schema 5锛屼繚鐣?v2/v3/v4/v5 schema锛屾敞鍐?`MIGRATION_2_3`銆乣MIGRATION_3_4` 涓?`MIGRATION_4_5`锛屾棤鐮村潖鎬у洖閫€銆倂1 鐩存帴鍗囩骇鏈彁渚涘凡鏍搁獙杩佺Щ璺緞锛涘け璐ユ椂淇濈暀鍘熸枃浠讹紝鏄剧ず閿欒銆?
+- `slot_score_policy` 鎸夋棩鏈燂紡鏃舵棣栨璇勫垎閿佸畾 SUM锛廙AX锛屾棫璇勫垎杩佺Щ涓?SUM锛涙眹鎬诲拰娑堣垂鏍￠獙缁熶竴缁忚繃 `Scoring.kt`銆傚巻鍙查殣钘忋€佸洖鏀剁珯鍜屾寜椤圭洰鎶樺彔鍐欏叆鐙珛灞曠ず琛紝涓嶄慨鏀逛笟鍔℃暟鎹紱鎸夋棩鏈熸姌鍙犺嚜 v0.3.2 璧蜂粎瀛樺唴瀛樸€傚彇娑堝畬鎴愪繚鐣欏師涓氬姟浣滅敤鑼冨洿銆傚簲鐢ㄥ唴澶囦唤鍐欏叆 `1/5/2`锛堝寘鍚潵婧愬揩鐓у拰瀹屾垚浜嬩欢锛夛紝璇诲彇鍏煎 `1/3/1`銆乣1/4/2` 鍜?`1/5/2`銆?
+- 姝ｅ父搴撻娆″垵濮嬪寲鏃惰縼鍏ユ棫瀛楀彿锛忓褰掑睘骞惰褰?`settingsInitialized`锛屼互鍚庝笉閲嶅瑕嗙洊銆傛祴璇曞簱浣跨敤鐙珛榛樿璁剧疆锛涙仮澶嶄笟鍔¤〃涓庤缃负鍗曚竴浜嬪姟銆?
+- 绯荤粺澶囦唤 XML 浠呭寘鍚甯稿簱鐩稿叧鏂囦欢鍜屾棫璁剧疆鍏煎鏂囦欢锛屼笉鍖呭惈娴嬭瘯搴撱€佽澶囨帶鍒舵巿鏉冨強瀹夊叏澶囦唤銆傚簲鐢ㄥ唴 `.sishi-backup` 鏄嫭绔嬮€昏緫澶囦唤鍗忚锛屽惈妯″紡銆佺増鏈拰 SHA-256 鏍￠獙锛涘畨鍏ㄥ浠藉湪绉佹湁鐩綍锛屽嵏杞戒細鍒犻櫎锛屽彲浠庤缃鍑恒€?
+
+## 寮€鍙戦獙璇佸叆鍙?
+
+鍦ㄦ牴鐩綍杩愯锛沇indows PowerShell 濡備笅锛屽叾浠栧钩鍙版寜鏍?README 鏇挎崲 Wrapper 鍏ュ彛锛?
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:lintDebug
+```
+
+浠诲姟渚濇嵁涓?`app` 鐨?Android application / Kotlin 鎻掍欢鍜?JUnit 娴嬭瘯渚濊禆銆傜紪璇戜笌鍗曟祴鍛戒护涔熷嚭鐜板湪鐜版湁鐗堟湰楠屾敹璁板綍涓紱鏋勫缓鍜?lint 鏄厤缃搴旂殑楠岃瘉鍏ュ彛锛屾湰娆℃湭杩愯杩欎簺浠诲姟銆?
+
+| 宸叉湁娴嬭瘯 | 瑕嗙洊杈圭晫 |
+| --- | --- |
+| [DatesTest](../app/src/test/java/app/sishi/domain/DatesTest.kt) | 榛樿閫昏緫鏃ャ€佹椂娈点€佹棩鏈熺獥鍙ｃ€佹湀浠藉垏鎹㈠拰鏍煎紡鍖栵紱鏈鐩栧褰掑睘璁剧疆鐨勫畬鏁翠氦浜?|
+| [RulesTest](../app/src/test/java/app/sishi/domain/RulesTest.kt) | 瀹屾垚/鍙栨秷銆佸垹闄ゆ爲銆佺Н鍒嗘牎楠屼笌甯哥敤鍚嶇О绛夎鍒欙紱涓嶉獙璇佸疄闄呮暟鎹簱浜嬪姟 |
+| [WidgetSnapshotTest](../app/src/test/java/app/sishi/domain/WidgetSnapshotTest.kt) | 浠诲姟椤哄簭銆佸垎鏁般€佸畬鎴愭爣璁般€佸綋鍓嶆椂娈靛拰娆℃棩棰勮锛涗笉楠岃瘉妗岄潰甯冨眬涓庣郴缁熻皟搴?|
+
+宸叉湁 [V03DataTest](../app/src/androidTest/java/app/sishi/data/V03DataTest.kt) 鍜?[V031DataTest](../app/src/androidTest/java/app/sishi/data/V031DataTest.kt)锛屾湰娆″湪妯℃嫙鍣ㄨ繍琛岄€氳繃锛涙暟鎹眰缁撴灉涓嶇瓑鍚屼簬瀹屾暣 UI 楠屾敹銆傝澶囩浠嶉渶缁х画楠岃瘉鐪熷疄鏃у簱鍗囩骇銆佸褰掑睘銆佸叧闂繚瀛樸€佹枃浠堕€夋嫨銆佽嚜鍔ㄥ浠藉拰鑷冲皯涓ょ灏忛儴浠跺昂瀵搞€?
+
+**鏈€鏂伴獙璇佺姸鎬?*锛歷0.3.3 缂栬瘧銆?12 椤?JVM 鍗曟祴銆?9 椤规ā鎷熷櫒娴嬭瘯鍙婅皟璇曪紡娴嬭瘯 APK 鏋勫缓閫氳繃锛沴int 鍓╀綑 1 椤规棦鏈夊皬閮ㄤ欢閰嶇疆璇诲彇閿欒锛岀湡瀹炴棫搴撲笌鏁撮〉浜哄伐楠屾敹杈圭晫瑙?[v0.3.3 鏂囨。](v0.3/v0.3.3-闇€姹傛弿杩?md)銆?
+
+**鍘嗗彶楠岃瘉鐘舵€?*锛歷0.3.2 缂栬瘧銆?6 椤?JVM 鍗曟祴銆?6 椤规ā鎷熷櫒璁惧娴嬭瘯鍙婅皟璇曪紡娴嬭瘯 APK 鏋勫缓閫氳繃锛沴int 鏈?3 涓棦鏈夐樆鏂」锛屽畬鏁存暣椤典汉宸ラ獙鏀惰寖鍥磋 [v0.3.2 瀹炴柦涓庨獙鏀禲(v0.3/v0.3.2-闇€姹傛弿杩?md)銆?
+
+## 宸茬煡闄烽槺涓庡緟鏍稿疄椤?
+
+- v0.3 宸蹭娇 MainActivity 鐨勫垎閽熸鏌ュ拰娴嬭瘯鏍蜂緥娉ㄥ叆璇诲彇褰撳墠妯″紡澶滃綊灞烇紱鍏朵粬鏃ユ湡鍏ュ彛浠嶉渶缁撳悎璁惧绔崍澶滐紡6 鐐硅竟鐣岄獙鏀讹紝涓嶈兘鐢辨棩鏈熺函鍑芥暟娴嬭瘯鎺ㄦ柇鎵€鏈夐〉闈㈣涓恒€?
+- 鏃堕棿娴侀€濅笉浼氳嚜鍔ㄨЕ鍙戞櫘閫?StateFlow 鐨勯噸鏂拌绠楋紱灏忛儴浠跺埛鏂颁篃涓嶇瓑鍚屼簬椤甸潰閫変腑鏃ユ湡鍒锋柊銆傝法鏃ョ暀鍦ㄥ墠鍙扮殑琛屼负闇€鍗曠嫭楠岃瘉銆?
+- 椤圭洰鏃ユ湡鏉″凡鏈夎嚜宸辩殑婊氬姩绐楀彛锛宍DatesTest` 瀵?`weekWindow` 鐨勬祴璇曚笉绛変簬褰撳墠椤甸潰婊氬姩浜や簰宸茶鐩栥€傜被浼煎湴锛岃鍒欏眰浠嶆敮鎸佷复鏃跺畨鎺掑畬鎴愶紝浣嗕粖鏃ヨ彍鍗曢殣钘忎簡鍏跺畬鎴愬叆鍙ｃ€?
+- v0.3 杩涘害淇濆瓨鍜屾挙閿€宸插寘瑁圭粺涓€浜嬪姟锛涙晠闅滃洖婊氱殑璁惧楠屾敹浠嶅緟鎵ц銆備笉瑕佸湪鏂板澶嶅悎鎿嶄綔涓粫杩囦細璇濅簨鍔°€?
+- v0.2.42 瑕佹眰鈥滀换鍔℃爣棰樻渶閱掔洰鈥濓紝褰撳墠瀛楀彿鍩哄噯浠嶆槸椤舵爮澶т簬浠诲姟鏍囬锛涙槸鍚︽弧瓒宠瑙夌洰鏍囧緟璁惧楠屾敹锛屼笉鑳戒粎鍑柦宸ヨ褰曞绉板叏閮ㄥ畬鎴愩€?
+- 鏃ф敞閲婂彲鑳戒粛寮曠敤 Web 浠ｇ爜銆佹棫鏃舵鍒锋柊绛栫暐鎴栨棫璁剧疆鏁伴噺锛涙湰宸ョ▼鏈寘鍚彲鏍稿鐨?Web 婧愮爜銆備互鍙墽琛岄€昏緫銆丮anifest 鍜岄厤缃负褰撳墠瀹炵幇渚濇嵁锛屼繚鐣欏巻鍙叉枃妗ｇ殑闇€姹傝澧冦€?
+
+

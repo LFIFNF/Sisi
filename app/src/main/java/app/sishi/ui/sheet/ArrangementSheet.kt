@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,12 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.sishi.data.db.ArrangementEntity
-import app.sishi.data.db.NameUseEntity
+import app.sishi.data.db.RecurrenceEntity
 import app.sishi.data.db.NodeEntity
 import app.sishi.domain.Slot
 import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.label
-import app.sishi.domain.topNameUses
+import app.sishi.domain.summaryLabel
+import app.sishi.domain.toConfig
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
@@ -56,7 +59,7 @@ import java.time.LocalDate
  * 添加 / 编辑安排 Sheet。
  * - 编辑态：禁止「从项目里选」，用被点中那条填表（禁止沿用上一次表单）。
  * - 挂项目的安排：标题跟节点（只读）；临时安排可编辑标题。
- * - 常用词：横排自动换行；「常用」右侧 + 手动添加当前标题（不再自动记常用词）。
+ * - 重复性任务提醒：来自已设重复的任务／活动；点选填入名称；× 删除该提醒。
  * - 关闭即保存：下滑 / 点外部关闭 = 保存当前表单；底部「关闭且不保存」才放弃。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -65,11 +68,10 @@ fun ArrangementSheet(
     initial: ArrangementEntity?,       // null = 新增
     initialDate: LocalDate,            // 新增 = 点击的日期；编辑 = 该安排的日期
     nodes: List<NodeEntity>,           // 进行中的节点（从项目里选）
-    nameUses: List<NameUseEntity>,     // 常用（仅新临时展示）
+    recurrences: List<RecurrenceEntity>, // 重复性任务提醒（仅新增临时）
     defaultSlot: Slot,
     onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) -> Unit,
-    onRememberName: (String) -> Unit,
-    onForgetName: (String) -> Unit,
+    onDeleteRecurrence: (String) -> Unit,
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
 ) {
@@ -100,9 +102,16 @@ fun ArrangementSheet(
         if (!canSave) { onDismiss(); return }
         saving = true
         scope.launch {
-            try { onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record); onDismiss() }
-            catch (e: Exception) { saveError = e.message ?: "保存失败，请重试" }
-            finally { saving = false }
+            try {
+                withContext(NonCancellable) {
+                    onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record)
+                }
+                onDismiss()
+            } catch (e: Exception) {
+                saveError = e.message ?: "保存失败，请重试"
+            } finally {
+                saving = false
+            }
         }
     }
 
@@ -183,56 +192,42 @@ fun ArrangementSheet(
 
             Spacer8()
 
-            if (!titleLocked) {
-                // 常用输入历史：横排自动换行；「常用」右侧 + 手动添加当前标题（仅新增临时）
-                if (!isEdit) {
-                    val top = topNameUses(nameUses)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            if (!titleLocked && !isEdit) {
+                // 重复性任务提醒：新的在前（updatedAt DESC 已由数据层排序）
+                Text(
+                    text = "重复性任务提醒",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                )
+                if (recurrences.isEmpty()) {
+                    Text(
+                        text = "可在「项目 → 重复」设置；点选填入名称，不会自动排进日程",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Faint,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                } else {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                     ) {
-                        Text(
-                            text = "常用",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = { onRememberName(trimmed) },
-                            enabled = trimmed.isNotEmpty()
-                        ) {
-                            Icon(
-                                Icons.Outlined.Add,
-                                contentDescription = "添加常用词",
-                                tint = Accent
-                            )
-                        }
-                    }
-                    if (top.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            top.forEach { n ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { title = n.name }) { Text(n.name) }
-                                    TextButton(onClick = { onForgetName(n.name) }) {
-                                        Text(
-                                            text = "×",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Faint
-                                        )
-                                    }
+                        recurrences.forEach { r ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { title = r.title; nodeId = r.nodeId }) {
+                                    Text("${r.title}（${r.toConfig().summaryLabel()}）")
+                                }
+                                TextButton(onClick = { onDeleteRecurrence(r.id) }) {
+                                    Text("×", style = MaterialTheme.typography.labelSmall, color = Faint)
                                 }
                             }
                         }
                     }
                 }
-            
             }
 
             Spacer8()
 
-            // 从项目里选：仅新增（紧跟在「常用」下方）
+            // 从项目里选：仅新增（紧跟在重复提醒下方）
             if (!isEdit) {
                 Text(
                     text = "选择项目",

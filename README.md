@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.3.10`、`versionCode` 为 `55`，尚未发布。
-- **最新：v0.3.10** — 拖拽时原项半透明留位、跟手灰线、列表按灰线实时预览落点。详见 [v0.3.10 开发日志](docs/v0.3/v0.3.10-开发日志.md)；更早版本变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.0`、`versionCode` 为 `56`，尚未发布。
+- **最新：v0.4.0** — 重复性任务提醒与项目「主题｜重复」；安排关闭必存；编辑可设重复。详见 [v0.4.0 开发日志](docs/v0.4/v0.4.0-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

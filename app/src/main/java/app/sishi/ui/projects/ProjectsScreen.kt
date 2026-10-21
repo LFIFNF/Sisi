@@ -44,6 +44,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -71,7 +74,10 @@ import app.sishi.di.AppContainer
 import app.sishi.ui.shell.AppShellViewModel
 import app.sishi.ui.sheet.ActionMenuSheet
 import app.sishi.ui.sheet.MenuAction
-import app.sishi.ui.sheet.ScheduleSheet
+import app.sishi.ui.sheet.NodeEditSheet
+import app.sishi.ui.sheet.StandaloneRecurrenceSheet
+import app.sishi.domain.summaryLabel
+import app.sishi.domain.toConfig
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
@@ -99,6 +105,7 @@ private fun flattenVisible(nodes: List<NodeEntity>): List<Pair<NodeEntity, Int>>
 fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val vm: ProjectsViewModel = viewModel { ProjectsViewModel(container.repository, shellVm) }
     val nodes by vm.nodes.collectAsState()
+    val recurrences by vm.recurrences.collectAsState()
     val selectedDate by shellVm.selectedDate.collectAsState()
     val haptic = LocalHapticFeedback.current
 
@@ -119,20 +126,43 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { vm.onMenuAddTopic() }) {
-                Icon(Icons.Outlined.Add, contentDescription = "添加主题", tint = Accent)
+            IconButton(onClick = {
+                if (vm.segment == 0) vm.onMenuAddTopic() else vm.openAddRecurrence()
+            }) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = if (vm.segment == 0) "添加主题" else "添加重复性活动",
+                    tint = Accent
+                )
             }
         }
 
-        // 说明
-        Text(
-            text = "点按一行：折叠/展开同级；长按左侧：子级、编辑、删除。右侧抓手长按拖动：原项半透明留位，灰线跟手；列表按灰线预览落点（上约1/6插入前、中约4/6收为子级、下约1/6插入后；松到列表末尾空白升为顶层主题）。无箭头表示没有子级。",
-            style = MaterialTheme.typography.labelSmall,
-            color = Faint,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            listOf("主题", "重复").forEachIndexed { i, text ->
+                SegmentedButton(
+                    selected = vm.segment == i,
+                    onClick = { vm.segment = i },
+                    shape = SegmentedButtonDefaults.itemShape(i, 2)
+                ) { Text(text) }
+            }
+        }
 
-        Spacer(Modifier.height(8.dp))
+        if (vm.segment == 0) {
+            Text(
+                text = "左侧箭头折叠；点中间编辑（排进日程／同级／子级／重复）。抓手长按拖动：灰线跟手，末尾空白升顶层。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        } else {
+            Text(
+                text = "重复任务会出现在「今日 → 添加安排」的提醒里，点选填入名称；不会自动写入日程。",
+                style = MaterialTheme.typography.labelSmall,
+                color = Faint,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+
 
         // 树（只展示未完成节点）
         val visible = remember(nodes) { flattenVisible(nodes) }
@@ -142,6 +172,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             rowY.keys.filter { it !in ids }.forEach { rowY.remove(it) }
         }
 
+        if (vm.segment == 0) {
         val dropOthers = rowY.entries
             .filter { it.key != draggingId }
             .map { ProjectsViewModel.RowBounds(it.key, it.value.top, it.value.bottom) }
@@ -171,7 +202,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         depth = depth,
                         hasChildren = hasChildren,
                         onToggle = { vm.toggleCollapsed(it) },
-                        onPick = { vm.onMenuSchedule(it) },
+                        onPick = { vm.onMenuEditNode(it) },
                         onLongClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             vm.openMenu(it)
@@ -241,16 +272,55 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 }
             }
         }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                if (recurrences.isEmpty()) {
+                    item {
+                        Text(
+                            text = "暂无重复。点右上角 + 添加重复性活动，或在主题里「设置重复」。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Faint,
+                            modifier = Modifier.padding(24.dp)
+                        )
+                    }
+                }
+                items(recurrences.size, key = { recurrences[it].id }) { index ->
+                    val r = recurrences[index]
+                    val linked = r.nodeId?.let { id -> nodes.firstOrNull { it.id == id }?.name }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .background(Paper, RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(r.title, style = MaterialTheme.typography.bodyLarge, color = Fg)
+                            Text(
+                                r.toConfig().summaryLabel() + (if (linked != null) " · 来自主题「$linked」" else " · 独立活动"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Faint
+                            )
+                        }
+                        TextButton(onClick = { vm.deleteRecurrence(r.id) }) {
+                            Text("×", color = Faint)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // 长按动作菜单
     vm.menuTarget?.let { node ->
         ActionMenuSheet(
             actions = listOf(
-                MenuAction("添加同级") { vm.onMenuAddSibling(node) },
-                MenuAction("添加子级") { vm.onMenuAddChild(node) },
                 MenuAction("标记完成") { vm.markComplete(node.id) },
-                MenuAction("编辑") { vm.onMenuEdit(node) },
+                MenuAction("改名") { vm.onMenuEdit(node) },
                 MenuAction("删除", danger = true) { vm.onMenuDelete(node) }
             ),
             anchorBounds = rowY[node.id] ?: IntRect.Zero,
@@ -261,18 +331,27 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     // Sheet：排进日程 / 添加 / 改名 / 移动
     when (val s = vm.sheet) {
         ProjectsViewModel.Sheet.Hidden -> Unit
-        is ProjectsViewModel.Sheet.Schedule -> ScheduleSheet(
+        is ProjectsViewModel.Sheet.Edit -> NodeEditSheet(
+            nodeId = s.node.id,
             nodeName = s.node.name,
             defaultDate = selectedDate,
+            existing = vm.recurrenceFor(s.node.id),
             onSchedule = { title, date, slot -> vm.scheduleNode(s.node, title, date, slot) },
-            onComplete = { vm.markComplete(s.node.id) },
-            onDismiss = { title ->
-                if (title.isNotBlank() && title != s.node.name) {
-                    vm.renameNode(s.node, title)
-                } else {
-                    vm.dismissSheet()
-                }
-            }
+            onAddSibling = {
+                vm.dismissSheet()
+                vm.onMenuAddSibling(s.node)
+            },
+            onAddChild = {
+                vm.dismissSheet()
+                vm.onMenuAddChild(s.node)
+            },
+            onSaveRecurrence = { entity -> vm.saveNodeRecurrence(s.node.id, entity) },
+            onClearRecurrence = { vm.clearNodeRecurrence(s.node.id) },
+            onDismiss = { vm.dismissSheet() }
+        )
+        is ProjectsViewModel.Sheet.AddRecurrence -> StandaloneRecurrenceSheet(
+            onSave = { title, config -> vm.saveStandaloneRecurrence(title, config) },
+            onDismiss = { vm.dismissSheet() }
         )
         is ProjectsViewModel.Sheet.AddNode -> NameInputSheet(
             title = s.title,
@@ -354,9 +433,7 @@ private fun ProjectNodeRowFlat(
                 modifier = Modifier
                     .weight(1f)
                     .combinedClickable(
-                        onClick = {
-                            if (hasChildren) onToggle(node) else onPick(node)
-                        },
+                        onClick = { onPick(node) },
                         onLongClick = { onLongClick(node) }
                     ),
                 verticalAlignment = Alignment.CenterVertically

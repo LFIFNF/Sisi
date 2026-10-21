@@ -34,6 +34,7 @@ interface SishiDao {
     @Query("DELETE FROM node") suspend fun clearNodes()
     @Query("DELETE FROM spend") suspend fun clearSpends()
     @Query("DELETE FROM name_use") suspend fun clearNames()
+    @Query("DELETE FROM recurrence") suspend fun clearRecurrences()
 
     @Query("SELECT * FROM node_completion ORDER BY date, id") suspend fun completions(): List<NodeCompletionEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveCompletions(rows: List<NodeCompletionEntity>)
@@ -133,4 +134,27 @@ interface SishiDao {
             "(SELECT name FROM name_use ORDER BY count DESC, lastUsedAt DESC LIMIT 40)"
     )
     suspend fun trimNameUse()
+
+
+    @Query("SELECT * FROM recurrence ORDER BY updatedAt DESC")
+    suspend fun allRecurrences(): List<RecurrenceEntity>
+
+    @Query("SELECT * FROM recurrence ORDER BY updatedAt DESC")
+    fun observeRecurrences(): Flow<List<RecurrenceEntity>>
+
+    @Query("SELECT * FROM recurrence WHERE id = :id")
+    suspend fun recurrence(id: String): RecurrenceEntity?
+
+    @Query("SELECT * FROM recurrence WHERE nodeId = :nodeId LIMIT 1")
+    suspend fun recurrenceForNode(nodeId: String): RecurrenceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRecurrence(r: RecurrenceEntity)
+
+    @Query("DELETE FROM recurrence WHERE id = :id")
+    suspend fun deleteRecurrence(id: String)
+
+    @Query("DELETE FROM recurrence WHERE nodeId = :nodeId")
+    suspend fun deleteRecurrenceForNode(nodeId: String)
+
 }

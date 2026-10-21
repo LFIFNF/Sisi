@@ -23,7 +23,8 @@ data class DataSnapshot(val nodes: List<NodeEntity>, val arrangements: List<Arra
     val suppressions: List<HistorySuppression> = emptyList(),
     val members: List<HistorySuppressionMember> = emptyList(),
     val expansions: List<HistoryExpansion> = emptyList(),
-    val completions: List<NodeCompletionEntity> = emptyList())
+    val completions: List<NodeCompletionEntity> = emptyList(),
+    val recurrences: List<RecurrenceEntity> = emptyList())
 
 /** Compare business content; ignore node.collapsed and revision (UI-only / meta). */
 fun DataSnapshot.businessKey(): DataSnapshot = copy(
@@ -136,7 +137,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
     private suspend fun snapshotUnlocked(mode: String): DataSnapshot {
         val d = database(mode).sishiDao()
         return DataSnapshot(d.allNodes(), d.allArrangements(), d.allSpends(), d.allNameUses(), d.settings()!!, d.meta()!!.revision,
-            d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions(), d.completions())
+            d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions(), d.completions(), d.allRecurrences())
     }
     private suspend fun maintainMetadata(mode: String) {
         val d = database(mode).sishiDao()
@@ -199,7 +200,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         database(token.mode).withTransaction {
             clear(dao)
             dao.insertNodes(data.nodes); dao.insertArrangements(data.arrangements)
-            dao.insertSpends(data.spends); data.names.forEach { dao.upsertNameUse(it) }
+            dao.insertSpends(data.spends); data.names.forEach { dao.upsertNameUse(it) }; data.recurrences.forEach { dao.upsertRecurrence(it) }
             dao.saveSettings(data.settings); dao.changed()
             dao.insertPolicies(data.policies)
             dao.saveSuppressions(data.suppressions); dao.insertMembers(data.members); dao.saveExpansions(data.expansions)
@@ -217,7 +218,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         clear(database(token.mode).sishiDao())
     }
     private suspend fun clear(d: SishiDao) {
-        d.clearCompletions(); d.clearArrangements(); d.clearNodes(); d.clearSpends(); d.clearNames()
+        d.clearCompletions(); d.clearArrangements(); d.clearNodes(); d.clearSpends(); d.clearNames(); d.clearRecurrences()
         d.clearPolicies(); d.clearMembers(); d.clearSuppressions(); d.clearExpansions()
     }
 }

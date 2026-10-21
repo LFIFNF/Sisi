@@ -521,13 +521,12 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 initial = null,
                 initialDate = s.date,
                 nodes = state.nodes.filter { it.completedAt == null },
-                nameUses = state.nameUses,
+                recurrences = state.recurrences,
                 defaultSlot = s.defaultSlot ?: currentSlot(),
                 onSave = { date, title, slot, score, nodeId, record ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record)
                 },
-                onRememberName = { vm.rememberName(it) },
-                onForgetName = { vm.forgetName(it) },
+                onDeleteRecurrence = { vm.deleteRecurrenceReminder(it) },
                 onDismiss = { vm.dismissSheet() }
             )
         }
@@ -537,13 +536,12 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 initialDate = runCatching { LocalDate.parse(s.arrangement.date) }
                     .getOrDefault(state.today),
                 nodes = emptyList(), // 编辑态禁止「从项目里选」
-                nameUses = emptyList(),
+                recurrences = emptyList(),
                 defaultSlot = currentSlot(),
                 onSave = { date, title, slot, score, nodeId, record ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record)
                 },
-                onRememberName = {},
-                onForgetName = {},
+                onDeleteRecurrence = {},
                 onDelete = { vm.deleteArrangementFromEdit(s.arrangement) },
                 onDismiss = { vm.dismissSheet() }
             )

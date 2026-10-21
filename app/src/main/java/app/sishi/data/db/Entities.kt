@@ -89,3 +89,19 @@ data class NodeCompletionEntity(
     val createdAt: String,
     val sourcePath: String
 )
+
+/** 重复性任务／活动提醒（不自动写入日程）。 */
+@Entity(tableName = "recurrence")
+data class RecurrenceEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val nodeId: String?,
+    val kind: String,
+    @ColumnInfo(defaultValue = "1") val intervalCount: Int = 1,
+    @ColumnInfo(defaultValue = "'DAY'") val intervalUnit: String = "DAY",
+    @ColumnInfo(defaultValue = "''") val weekdays: String = "",
+    @ColumnInfo(defaultValue = "''") val monthDays: String = "",
+    @ColumnInfo(defaultValue = "''") val months: String = "",
+    val createdAt: String,
+    val updatedAt: String
+)

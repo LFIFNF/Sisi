@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sishi.data.db.ArrangementEntity
 import app.sishi.data.db.NameUseEntity
+import app.sishi.data.db.RecurrenceEntity
 import app.sishi.data.db.NodeEntity
 import app.sishi.data.repo.SishiRepository
 import app.sishi.domain.Slot
@@ -33,6 +34,7 @@ class TodayViewModel(
         val arrangements: List<ArrangementEntity> = emptyList(),
         val nodes: List<NodeEntity> = emptyList(),
         val nameUses: List<NameUseEntity> = emptyList(),
+        val recurrences: List<RecurrenceEntity> = emptyList(),
         val policies: List<app.sishi.data.db.SlotScorePolicy> = emptyList(),
         val arrangementsBySlot: Map<Pair<String, String>, List<ArrangementEntity>> = emptyMap(),
         val currentSlot: Slot = app.sishi.domain.currentSlot()
@@ -87,6 +89,7 @@ class TodayViewModel(
             arrangements = arrangements,
             nodes = snapshot.nodes,
             nameUses = snapshot.names,
+                recurrences = snapshot.recurrences,
             policies = snapshot.policies,
             arrangementsBySlot = arrangements.groupBy { it.date to it.slot }
                 .mapValues { (_, rows) -> rows.sortedBy { it.createdAt } },
@@ -306,13 +309,7 @@ class TodayViewModel(
         }
     }
 
-    fun forgetName(name: String) {
-        viewModelScope.launch { repository.forgetName(name) }
-    }
-
-    /** 表单里点「+」：把当前标题存为常用词。 */
-    fun rememberName(name: String) {
-        if (name.isBlank()) return
-        viewModelScope.launch { repository.rememberName(name) }
+    fun deleteRecurrenceReminder(id: String) {
+        viewModelScope.launch { repository.deleteRecurrence(id) }
     }
 }

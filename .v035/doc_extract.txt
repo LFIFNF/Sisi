@@ -1,0 +1,325 @@
+===CODING===
+# 开发指南
+
+本文是当前项目的简洁导航；环境和运行步骤见[项目 README](../README.md)，需求演进见[文档索引](README.md)。本文描述静态核对到的实现与约束，不是完整需求清单或验收报告。仅在重要边界或开发方式变化时维护，不要求每次版本迭代更新。
+
+## 从哪里开始
+
+工程是单 `app` 模块、单 Activity 的 Android 应用，采用手动依赖注入。
+
+| 入口 / 目录 | 职责与修改落点 |
+| --- | --- |
+| [SishiApp](../app/src/main/java/app/sishi/SishiApp.kt)、[AppContainer](../app/src/main/java/app/sishi/di/AppContainer.kt) | 应用启动时建立数据库与 Repository 的依赖关系；不注入演示数据 |
+| [MainActivity](../app/src/main/java/app/sishi/MainActivity.kt) | Compose 宿主、外部 Intent、前台/时间事件及小部件刷新调度 |
+| [ui/shell](../app/src/main/java/app/sishi/ui/shell) | 今日、积分、项目、历史四个页面的导航，共享选中日期、夜归属状态、一次性请求和 Snackbar |
+| [ui](../app/src/main/java/app/sishi/ui) | 各页面 ViewModel 整理 Flow 和操作；Screen 展示及交互；`sheet` 管表单，`theme` 管视觉样式 |
+| [domain](../app/src/main/java/app/sishi/domain) | 日期/时段、积分和树操作规则、小部件展示快照；规则主要是可单测的纯函数，但直接使用 Room 实体类型，并非独立模块 |
+| [data/db](../app/src/main/java/app/sishi/data/db)、[Repository](../app/src/main/java/app/sishi/data/repo/SishiRepository.kt) | Room 持久化、查询、业务写入、部分跨表事务与写后小部件刷新 |
+| [SettingsStore](../app/src/main/java/app/sishi/data/SettingsStore.kt) | 当前模式 Room 设置的兼容入口与可观察缓存；设备调试开关独立保存 |
+| [widget](../app/src/main/java/app/sishi/widget) | Glance 渲染、点击入口、边界闹钟和刷新；通过同一数据库读取安排 |
+
+常见修改路径：业务规则先看 `domain` 与 Repository；进度保存先看 `TodayViewModel` 和 `TodayScreen`；跨页日期先看 `AppShellViewModel`；小部件问题同时看快照、设置、调度与 Manifest。
+
+## 数据所有权与一致性
+
+- **Room 是业务事实来源**：[Entities.kt](../app/src/main/java/app/sishi/data/db/Entities.kt)定义项目树节点、某日某时段的安排、积分支出、常用名称。项目关系属于节点，日期/时段/分数属于安排；安排可不挂项目。`isProgress` 属于单条安排，不是项目全局的进度标记。历史、余额和小部件展示都是派生视图；安排持久化完整来源快照，node_completion 保存可独立保留的节点完成事件，无独立页面数据库或余额表。
+- **设置与临时状态分开**：字号、夜归属、自动备份偏好存各模式 Room 设置表，旧 SharedPreferences 仅用于一次性迁移；目录授权和开发者开关属于设备控制状态。历史按项目折叠持久化于展示表；v0.3.2 按日期折叠仅保留 HistoryViewModel 内存状态，不读取或写入旧折叠表记录。弹窗、撤销和按日期折叠随模式切换／恢复后的 ViewModelStore 重建清除。
+- **写入走会话门闩**：[DataSession](../app/src/main/java/app/sishi/data/session/DataSession.kt) 串行校验 `(mode, epoch)` 并在事务中写入；Repository 绑定创建时的会话。正常库 `sishi.db`、测试库 `sishi_test.db` 分开。新写入口必须经会话校验，不能直接绕过门闩调用 DAO。
+- **事务与刷新**：Repository 操作和进度多步写入使用会话事务；仅数据实际变化才增加 revision，提交后刷新小部件。历史及小部件通过同一事务快照读取业务表和设置。已开始的提交阶段不因页面退出而留下持久化与会话缓存不同步状态。
+- 实体没有声明外键，树和安排引用的一致性由业务代码维护。移动节点必须防环；删除来源节点保留今日、过去及任意日期有正文／已完成／已评分安排，仅取消未来无记录且未完成未评分安排；完成事件及来源快照不随节点删除。完成节点会处理子树、取消未来安排，保留过去安排。v0.3 历史记录行取消完成仅操作该安排，旧项目树节点菜单仍为节点级语义。规则依据见 [Rules.kt](../app/src/main/java/app/sishi/domain/Rules.kt)。
+- 积分按安排分数总和减支出计算，并不以完成状态作为计分前提。节点改名也不是无条件同步全部安排标题：当前普通改名仅在节点未完成时同步未完成安排，修改进度另行同步当前安排。
+
+## 关键行为与生命周期边界
+
+**逻辑日与自然日不同。** [Dates.kt](../app/src/main/java/app/sishi/domain/Dates.kt)默认把凌晨 0～5 点归到前一天；设置可以改为当天。日期按 ISO 日期字符串保存并参与比较，时段按 [Slot.kt](../app/src/main/java/app/sishi/domain/Slot.kt)的存储值保存。新增日期入口需要明确传入夜归属设置，不能随意用自然日代替。调整归属目前改变日期解释和视图，不重写既有安排日期。
+
+**保存和完成是两个动作。** 当前新增进度会建立子节点并替换触发安排的关联；非显式关闭时非空内容保存但不完成，显式“完成并保存”才写完成日期。修改进度只改名称并保留完成状态。空内容关闭和“关闭且不保存”不保存。这是当前源码与 v0.2.42 的语义，不能沿用 v0.2.41 中“关闭即完成”的旧规则。变更时同时检查表单回调、ViewModel、安排与节点以及撤销路径，避免重复提交或只更新一边。
+
+**外部入口可能复用 Activity。** [Manifest](../app/src/main/AndroidManifest.xml)将 MainActivity 设为 `singleTask`；冷启动和 `onNewIntent` 都处理日期/时段深链及小部件添加请求。请求由今日页面消费；需要同时验证 App 已在其他 Tab 和冷启动的情况，不能只验证首次启动。MainActivity 注册的时间接收器和进程生命周期观察者在销毁时解除。
+
+**小部件有独立于页面的刷新需求。** Glance 组合订阅安排和设置，Repository 写后调用异步刷新；[Scheduler](../app/src/main/java/app/sishi/widget/TodayWidgetScheduler.kt)按 0、6、12、18 点边界排下一次闹钟，时间/时区改变时重排，回前台补刷。精确闹钟被拒绝时退化为非精确调度；刷新失败记录日志，不能把写库成功当作桌面即时刷新成功。相关诊断入口为 [TodayWidgetUpdater](../app/src/main/java/app/sishi/widget/TodayWidgetUpdater.kt)。
+
+当前 Manifest 没有为小部件声明独立 `android:process`。源码注释中的“独立进程”“全程唯一数据库”不构成跨进程保证；数据库单例仅在进程内成立。以后若拆分进程，必须重新设计数据库通知与设置可见性。
+
+## 配置与数据兼容
+
+- 构建入口和 SDK 要求见[根 README](../README.md)，依赖集中在[版本目录](../gradle/libs.versions.toml)，模块与仓库在 [settings.gradle.kts](../settings.gradle.kts)。本机 `local.properties` 不应成为通用环境要求。
+- [SishiDatabase](../app/src/main/java/app/sishi/data/db/SishiDatabase.kt)为 schema 5，保留 v2/v3/v4/v5 schema，注册 `MIGRATION_2_3`、`MIGRATION_3_4` 与 `MIGRATION_4_5`，无破坏性回退。v1 直接升级未提供已核验迁移路径；失败时保留原文件，显示错误。
+- `slot_score_policy` 按日期／时段首次评分锁定 SUM／MAX，旧评分迁移为 SUM；汇总和消费校验统一经过 `Scoring.kt`。历史隐藏、回收站和按项目折叠写入独立展示表，不修改业务数据；按日期折叠自 v0.3.2 起仅存内存。取消完成保留原业务作用范围。应用内备份写入 `1/5/2`（包含来源快照和完成事件），读取兼容 `1/3/1`、`1/4/2` 和 `1/5/2`。
+- 正常库首次初始化时迁入旧字号／夜归属并记录 `settingsInitialized`，以后不重复覆盖。测试库使用独立默认设置；恢复业务表与设置为单一事务。
+- 系统备份 XML 仅包含正常库相关文件和旧设置兼容文件，不包含测试库、设备控制授权及安全备份。应用内 `.sishi-backup` 是独立逻辑备份协议，含模式、版本和 SHA-256 校验；安全备份在私有目录，卸载会删除，可从设置导出。
+
+## 开发验证入口
+
+在根目录运行；Windows PowerShell 如下，其他平台按根 README 替换 Wrapper 入口：
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:lintDebug
+```
+
+任务依据为 `app` 的 Android application / Kotlin 插件和 JUnit 测试依赖。编译与单测命令也出现在现有版本验收记录中；构建和 lint 是配置对应的验证入口，本次未运行这些任务。
+
+| 已有测试 | 覆盖边界 |
+| --- | --- |
+| [DatesTest](../app/src/test/java/app/sishi/domain/DatesTest.kt) | 默认逻辑日、时段、日期窗口、月份切换和格式化；未覆盖夜归属设置的完整交互 |
+| [RulesTest](../app/src/test/java/app/sishi/domain/RulesTest.kt) | 完成/取消、删除树、积分校验与常用名称等规则；不验证实际数据库事务 |
+| [WidgetSnapshotTest](../app/src/test/java/app/sishi/domain/WidgetSnapshotTest.kt) | 任务顺序、分数、完成标记、当前时段和次日预览；不验证桌面布局与系统调度 |
+
+已有 [V03DataTest](../app/src/androidTest/java/app/sishi/data/V03DataTest.kt) 和 [V031DataTest](../app/src/androidTest/java/app/sishi/data/V031DataTest.kt)，本次在模拟器运行通过；数据层结果不等同于完整 UI 验收。设备端仍需继续验证真实旧库升级、夜归属、关闭保存、文件选择、自动备份和至少两种小部件尺寸。
+
+**最新验证状态**：v0.3.3 编译、112 项 JVM 单测、29 项模拟器测试及调试／测试 APK 构建通过；lint 剩余 1 项既有小部件配置读取错误，真实旧库与整页人工验收边界见 [v0.3.3 文档](v0.3/v0.3.3-需求描述.md)。
+
+**历史验证状态**：v0.3.2 编译、96 项 JVM 单测、16 项模拟器设备测试及调试／测试 APK 构建通过；lint 有 3 个既有阻断项，完整整页人工验收范围见 [v0.3.2 实施与验收](v0.3/v0.3.2-需求描述.md)。
+
+## 已知陷阱与待核实项
+
+- v0.3 已使 MainActivity 的分钟检查和测试样例注入读取当前模式夜归属；其他日期入口仍需结合设备端午夜／6 点边界验收，不能由日期纯函数测试推断所有页面行为。
+- 时间流逝不会自动触发普通 StateFlow 的重新计算；小部件刷新也不等同于页面选中日期刷新。跨日留在前台的行为需单独验证。
+- 项目日期条已有自己的滚动窗口，`DatesTest` 对 `weekWindow` 的测试不等于当前页面滚动交互已覆盖。类似地，规则层仍支持临时安排完成，但今日菜单隐藏了其完成入口。
+- v0.3 进度保存和撤销已包裹统一事务；故障回滚的设备验收仍待执行。不要在新增复合操作中绕过会话事务。
+- v0.2.42 要求“任务标题最醒目”，当前字号基准仍是顶栏大于任务标题；是否满足视觉目标待设备验收，不能仅凭施工记录宣称全部完成。
+- 旧注释可能仍引用 Web 代码、旧时段刷新策略或旧设置数量；本工程未包含可核对的 Web 源码。以可执行逻辑、Manifest 和配置为当前实现依据，保留历史文档的需求语境。
+
+
+===v0.3.10-开发日志.md===
+﻿# v0.3.10 开发日志
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.10` / `versionCode 55`  
+前置：`d8df859`（v0.3.9）
+
+## 动机
+
+拖拽时整行跟手移动，看不清原位与落点；需要「原项留位 + 跟手指示 + 实时落点预览」。
+
+## 改动
+
+- 长按抓手后：原行**不跟手**，仅半透明留位（约 0.45 alpha）。
+- 出现**跟手灰线**（窗口 Y → 列表局部坐标）。
+- 列表按灰线 Y **实时预览落点**（与松手同一套规则）：
+  - 上约 1/6 → BEFORE（Accent 插入条）
+  - 中约 4/6 → INTO（行高亮）
+  - 下约 1/6 → AFTER（Accent 插入条）
+  - 低于其它行底边 → Root（列表底 Accent 预览条 + `quickMoveToRoot`）
+- 抽出 `ProjectsViewModel.resolveDropTarget` / `DropTarget` / `RowBounds` 供预览与提交共用。
+- 单测：`V0310ProjectDropPreviewTest`（5 项）。
+
+## 验证
+
+- JVM：**124** 项，**0** 失败  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.10-debug.apk`
+
+
+===v0.3.9-开发日志.md===
+﻿# v0.3.9 开发日志
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.9` / `versionCode 54`  
+前置：`eb6ad1d`（v0.3.8）
+
+## 动机
+
+1. 长按抓手会同时触发行长按菜单，干扰拖拽。  
+2. 拖到列表底部空白无法升为顶层主题。
+
+## 改动
+
+- 项目行：`combinedClickable`（点击/长按菜单）只包抓手左侧区域；抓手单独 `detectDragGesturesAfterLongPress`。  
+- 开始拖拽时关闭已打开的动作菜单。  
+- 松手 Y 低于其它行底边（余量 12px）或没有其它行 → `quickMoveToRoot`（`reorderNode(id, null, null)`）。  
+- 单测：`V039ProjectDropTest`（`dropTargetIsRootGap`）。
+
+## 验证
+
+- JVM：**119** 项，**0** 失败  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.9-debug.apk`
+
+
+===v0.3.8-开发日志.md===
+﻿# v0.3.8 开发日志
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.8` / `versionCode 53`  
+前置：`99c600e`（v0.3.7）
+
+## 动机
+
+月份框的滞后/触碰判定偏复杂且难对齐手感；改为直接跟随日期条上紧挨月份框右侧那一天的年月。
+
+## 改动
+
+- 删除 `nextDisplayMonth` 滞后规则。
+- 新增 `monthFromStripLeft`：`YearMonth.from(左缘可见日)`。
+- 今日页：`displayMonth` 随日期条 `firstVisibleItem` 对应日期更新（含年、月）。
+- 点击选日/选月仍会立刻设为选中日的年月（原有 `LaunchedEffect(selectedDate)`）。
+
+## 未改
+
+- 完成/取消不对称等其它行为。
+
+## 验证
+
+- JVM：见构建报告（含 `monthFromStripLeft` 单测）  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.8-debug.apk`
+
+
+===v0.3.7-开发日志.md===
+﻿# v0.3.7 开发日志
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.7` / `versionCode 52`  
+前置：`0794da3`（v0.3.6）
+
+## 动机
+
+1. 日期条向右滑时月份框不切回上一月（1 号已离开左边仍卡住）。  
+2. 任务列表仍有约 30 天窗口上限，无法跟日期条一样滑到任意远日期。  
+3. 日期条 ↔ 任务列表双向跟随有瞬闪、不同步、回弹。
+
+## 改动
+
+### 月份框
+
+- `nextDisplayMonth` 改为**纯位置判定**（不再依赖方向采样）：  
+  - 左缘早于当前展示月 1 号 → 切到左缘所在月（向右滑、1 号完全到右边）；  
+  - 左缘进入更晚月但未贴上该月 1 号 → 保持旧月；  
+  - 该月 1 号完全贴左边 → 切到该月。
+
+### 任务列表
+
+- 去掉约 35 天硬裁剪；与日期条同级可扩展（步进 14 天，上限约 730 天）。
+
+### 双向跟随
+
+- 停下后短延迟再对齐，跳过程序滚动与分页。  
+- 两边都用 `animateScrollToItem`，避免 `scrollToItem` 瞬闪。  
+- 按**可见日期**对齐，而不是易失效的 item 下标。  
+- 选中日变化时条与列表一次带动画对齐。
+
+## 未改
+
+- 完成整树 / 取消只还原当前节点。
+
+## 验证
+
+- `compileDebugKotlin` / `testDebugUnitTest`：**118** 项，**0** 失败  
+- `assembleDebug` 通过  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.7-debug.apk`
+
+## 建议真机
+
+1. 从月中向右滑过 1 号：月份应在 1 号完全离开左边后切回。  
+2. 任务列表继续上/下滑跨很多天应能扩展。  
+3. 拖日期条或列表停下后，对端应平滑跟上、少闪。
+
+
+===v0.3.6-开发日志.md===
+﻿# v0.3.6 开发日志
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.6` / `versionCode 51`  
+前置：`30999da`（v0.3.5）
+
+## 动机
+
+1. 历史「按项目」同日内时段应与「按日期」一致：夜→晚→午→早。  
+2. 今日日期条约 ±14 天不够用，需可滑到其它月份；月份标题按「1 号」位置滞后切换，避免提早跳月。  
+3. 继续减轻今日页滚动/数据订阅带来的多余重组。
+
+## 改动
+
+### 历史
+
+- `HistoryProjection` 的安排排序：`date` 倒序后，`slot.ordinal` 改为 **倒序**（夜→早）。  
+- 项目树叶子行再按同一规则排序，避免与完成事件混排时乱序。
+
+### 今日日期条
+
+- 去掉固定 ±14 天窗口，改为可向两端扩展的条带（步进 45 天，上限约 730 天）。  
+- 月份框使用独立 `displayMonth`：  
+  - 向更晚滑：该月 **1 号完全贴左边** 才切到该月；  
+  - 向更早滑：当前展示月 **1 号已离开左边** 才切回；  
+  - 点击日期 / 选月仍立即跟随选中日。  
+- 规则抽到 `nextDisplayMonth`（可单测）。
+
+### 今日性能
+
+- 列表边缘分页的 `snapshotFlow` 不再绑定整份 `state`，减少数据刷新时的无谓触发。  
+- 任务列表复用 `remember` 的 `nodes` 引用。
+
+## 未改
+
+- 「完成整树 / 取消只还原当前节点」产品语义不变。
+
+## 验证
+
+- `compileDebugKotlin` 通过  
+- `testDebugUnitTest`：**118** 项，**0** 失败（含 `V036RulesTest`×3）  
+- `assembleDebug` 通过  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.6-debug.apk`
+
+## 建议真机
+
+1. 历史按项目：同一完成日下应为夜→晚→午→早。  
+2. 日期条左右滑跨月；月份框仅在 1 号到位/离开后切换。  
+3. 点选某日、月份选择器：月份框应立即对上。
+
+
+===v0.3.5-开发日志.md===
+﻿# v0.3.5 开发日志（性能与隐形问题）
+
+日期：2026-10-15（Asia/Shanghai）  
+版本：`versionName 0.3.5` / `versionCode 50`  
+前置提交：`fb3815b`（补交 v0.3.3）、`4463409`（v0.3.4）
+
+## 动机
+
+代码通查后，优先处理「写库后多订阅者全库快照」「折叠触发全局刷新」「项目拖拽 rowY 幽灵落点」等高优项，并顺带消化中/低优性能与可维护性问题。  
+**刻意不改**「完成整树 / 取消只还原当前节点」的产品设计。
+
+## 主要改动
+
+### 数据层
+
+- `DataSession`：增加共享 `StateFlow<DataSnapshot?>`（`data`），业务写入后只发布一次；UI 侧 `historyData` 改为 `session.data.filterNotNull()`，避免每个 ViewModel 各自 `observeMeta → snapshot()`。
+- `businessKey()`：比较时忽略 `node.collapsed` 与 `revision`；仅折叠变化不 bump revision、不刷小部件。
+- `writeUi()`：折叠等 UI 写走快路径（无 `maintainMetadata` / 无全局快照发布）。
+- `nodes` Flow：去掉 map 内调用 `snapshotNodes()` 的写库副作用；环修复改到写路径 `maintainMetadata`。
+- `DataOpException`：业务失败不再伪装成 `CancellationException`（模式切换取消仍用 `CancellationException`）。
+
+### 项目页
+
+- 可见节点展平后进 `LazyColumn`（子节点可虚拟化）。
+- 拖拽 `rowY`：仅保留当前可见行 id，折叠后清理幽灵目标。
+- 移除未再使用的「移动」Sheet / 相关 ViewModel API。
+- 箭头图标改 AutoMirrored。
+
+### 今日 / 添加窗 / 历史
+
+- 今日：按 `date+slot` 预分组；去掉未使用的 `dayScore` 传参；分钟对齐时钟刷新逻辑今日 / 当前时段。
+- 添加窗：项目树 `groupBy`；本地折叠覆盖；不再为计分文案另订 `historyData`。
+- 历史：由 1 秒 tick 改为分钟对齐 + `distinctUntilChanged`。
+- Snackbar 注释与约 2 秒自动关闭一致。
+
+## 风险与未改项
+
+- 完成 / 取消不对称：**保持原产品语义**（单测也锁住「取消只针对一个节点」）。
+- `DataSession` 初始化仍为 `runBlocking(Dispatchers.IO)`（保证启动失败可感知）；未改为全异步，以免破坏 `AppContainer` 同步构造契约。
+- 折叠走 `writeUi` 后，共享快照里的 `collapsed` 可能短暂落后；项目页靠 `observeNodes`，添加窗靠本地覆盖，一般无感。
+- 设备仪器测试本次未重跑（JVM 全绿）；真机请重点点：折叠是否还拖慢其它 Tab、拖拽折叠后落点、跨 6:00 / 整点时段高亮。
+
+## 验证
+
+- `./gradlew :app:compileDebugKotlin` 通过  
+- `./gradlew :app:testDebugUnitTest`：**115** 项，**0** 失败（含新增 `V035PerfRulesTest` 3 项）  
+- `./gradlew :app:assembleDebug` 通过  
+- APK：`E:\sisi\app\build\outputs\apk\debug\sishi-0.3.5-debug.apk`（并保留 `app-debug.apk`）
+
+## 建议真机抽查
+
+1. 项目页反复折叠：今日 / 积分 / 历史不应明显整页抖动。  
+2. 折叠子树后拖拽：不应落到已折叠不可见节点。  
+3. 添加安排弹窗折叠：即时反馈，重启后仍持久化。  
+4. App 挂起跨过 6:00 或整点：回来后逻辑今日 / 当前时段高亮应在约一分钟内更新（或写库后立即更新）。

@@ -76,6 +76,7 @@ class SishiRepository(
     val arrangements: Flow<List<ArrangementEntity>> = dao.observeArrangements()
     val spends: Flow<List<SpendEntity>> = dao.observeSpends()
     val nameUses: Flow<List<NameUseEntity>> = dao.observeNameUses()
+    val recurrences: Flow<List<app.sishi.data.db.RecurrenceEntity>> = dao.observeRecurrences()
     val historyData = session.data.filterNotNull()
     suspend fun editArrangement(a: ArrangementEntity, baseline: ArrangementEntity? = null): Unit = guard {
         val current = dao.arrangementById(a.id) ?: error("安排已删除，请重新打开")
@@ -364,7 +365,10 @@ class SishiRepository(
                 nodes = nodes.filter { it.id in plan.nodeIdsToDelete },
                 arrangements = arrangements.filter { it.id in plan.arrangementIdsToDelete }
             )
-            if (plan.nodeIdsToDelete.isNotEmpty()) dao.deleteNodes(plan.nodeIdsToDelete)
+            if (plan.nodeIdsToDelete.isNotEmpty()) {
+                plan.nodeIdsToDelete.forEach { dao.deleteRecurrenceForNode(it) }
+                dao.deleteNodes(plan.nodeIdsToDelete)
+            }
             if (plan.reparent.isNotEmpty()) {
                 val existing = dao.allNodes().associateBy { it.id }
                 dao.updateNodes(
@@ -464,4 +468,22 @@ class SishiRepository(
     private fun refreshWidget(reason: String) {
         // The outer session transaction refreshes once, only after a successful commit.
     }
+
+
+    // ---------- 重复提醒 ----------
+
+    suspend fun snapshotRecurrences() = guard { dao.allRecurrences() }
+
+    suspend fun saveRecurrence(entity: app.sishi.data.db.RecurrenceEntity): Unit = guard {
+        dao.upsertRecurrence(entity)
+    }
+
+    suspend fun deleteRecurrence(id: String): Unit = guard {
+        dao.deleteRecurrence(id)
+    }
+
+    suspend fun deleteRecurrenceForNode(nodeId: String): Unit = guard {
+        dao.deleteRecurrenceForNode(nodeId)
+    }
 }
+

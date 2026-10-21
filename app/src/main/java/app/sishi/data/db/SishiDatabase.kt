@@ -12,10 +12,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NodeEntity::class,
         ArrangementEntity::class,
         SpendEntity::class,
-        NameUseEntity::class, ModeSettings::class, DatasetMeta::class,
+        NameUseEntity::class, RecurrenceEntity::class, ModeSettings::class, DatasetMeta::class,
         SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -23,6 +23,27 @@ abstract class SishiDatabase : RoomDatabase() {
     abstract fun sishiDao(): SishiDao
 
     companion object {
+        
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS recurrence (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        nodeId TEXT,
+                        kind TEXT NOT NULL,
+                        intervalCount INTEGER NOT NULL DEFAULT 1,
+                        intervalUnit TEXT NOT NULL DEFAULT 'DAY',
+                        weekdays TEXT NOT NULL DEFAULT '',
+                        monthDays TEXT NOT NULL DEFAULT '',
+                        months TEXT NOT NULL DEFAULT '',
+                        createdAt TEXT NOT NULL,
+                        updatedAt TEXT NOT NULL
+                    )"""
+                )
+            }
+        }
+
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE arrangement ADD COLUMN sourcePath TEXT NOT NULL DEFAULT ''")
@@ -66,7 +87,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
         }
     }
 }
