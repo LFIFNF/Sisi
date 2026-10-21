@@ -522,9 +522,10 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 initialDate = s.date,
                 nodes = state.nodes.filter { it.completedAt == null },
                 recurrences = state.recurrences,
+                consumedRecurrenceIds = state.arrangements.mapNotNull { it.sourceRecurrenceId }.toSet(),
                 defaultSlot = s.defaultSlot ?: currentSlot(),
-                onSave = { date, title, slot, score, nodeId, record ->
-                    vm.saveArrangement(date, title, slot, score, nodeId, record)
+                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
+                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)
                 },
                                 onDismiss = { vm.dismissSheet() }
             )
@@ -537,8 +538,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 nodes = emptyList(), // 编辑态禁止「从项目里选」
                 recurrences = emptyList(),
                 defaultSlot = currentSlot(),
-                onSave = { date, title, slot, score, nodeId, record ->
-                    vm.saveArrangement(date, title, slot, score, nodeId, record)
+                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
+                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)
                 },
                                 onDelete = { vm.deleteArrangementFromEdit(s.arrangement) },
                 onDismiss = { vm.dismissSheet() }

@@ -49,6 +49,7 @@ import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.label
 import app.sishi.domain.summaryLabel
 import app.sishi.domain.toConfig
+import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
@@ -69,8 +70,9 @@ fun ArrangementSheet(
     initialDate: LocalDate,            // 新增 = 点击的日期；编辑 = 该安排的日期
     nodes: List<NodeEntity>,           // 进行中的节点（从项目里选）
     recurrences: List<RecurrenceEntity>, // 重复性任务提醒（仅新增临时）
+    consumedRecurrenceIds: Set<String> = emptySet(), // 已有安排占用的重复 id
     defaultSlot: Slot,
-    onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) -> Unit,
+    onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?) -> Unit,
     
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
@@ -98,6 +100,7 @@ fun ArrangementSheet(
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var dismissedReminderIds by remember { mutableStateOf(setOf<String>()) }
+    var selectedRecurrenceId by remember { mutableStateOf<String?>(null) }
     fun saveAndClose() {
         if (saving) return
         if (!canSave) { onDismiss(); return }
@@ -105,7 +108,7 @@ fun ArrangementSheet(
         scope.launch {
             try {
                 withContext(NonCancellable) {
-                    onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record)
+                    onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record, selectedRecurrenceId)
                 }
                 onDismiss()
             } catch (e: Exception) {
@@ -194,7 +197,7 @@ fun ArrangementSheet(
             Spacer8()
 
             if (!titleLocked && !isEdit) {
-                val visibleReminders = recurrences.filter { it.id !in dismissedReminderIds }
+                val visibleReminders = visibleRecurrenceReminders(recurrences, dismissedReminderIds, consumedRecurrenceIds)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -227,7 +230,7 @@ fun ArrangementSheet(
                     ) {
                         visibleReminders.forEach { r ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { title = r.title; nodeId = r.nodeId }) {
+                                TextButton(onClick = { title = r.title; nodeId = r.nodeId; selectedRecurrenceId = r.id }) {
                                     Text("${r.title}（${r.toConfig().summaryLabel()}）")
                                 }
                                 TextButton(onClick = {
@@ -254,6 +257,7 @@ fun ArrangementSheet(
                     onPick = { node ->
                         nodeId = node.id
                         title = node.name
+                        selectedRecurrenceId = null
                     },
                     onToggleCollapsed = { node ->
                         // node.collapsed already the desired value (ProjectTreeList local override)

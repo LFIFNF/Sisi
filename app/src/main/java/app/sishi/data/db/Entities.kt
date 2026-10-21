@@ -29,7 +29,8 @@ data class ArrangementEntity(
     val createdAt: String,               // ISO-8601
     val isProgress: Int = 0,              // 0=普通/原始任务，1=已由「添加进度」生成或替换
     @ColumnInfo(defaultValue = "''") val record: String = "",
-    @ColumnInfo(defaultValue = "''") val sourcePath: String = "" // JSON: stable IDs and names, root to leaf
+    @ColumnInfo(defaultValue = "''") val sourcePath: String = "",
+    val sourceRecurrenceId: String? = null
 )
 
 

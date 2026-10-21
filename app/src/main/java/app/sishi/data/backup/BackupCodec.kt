@@ -24,7 +24,8 @@ object BackupCodec {
             "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex) }),
         "arrangements" to array(s.arrangements.map { obj("id" to it.id, "date" to it.date, "slot" to it.slot, "title" to it.title,
             "nodeId" to it.nodeId, "score" to it.score, "completedAt" to it.completedAt, "createdAt" to it.createdAt,
-            "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath) }),
+            "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath,
+            "sourceRecurrenceId" to it.sourceRecurrenceId) }),
         "completions" to array(s.completions.map { obj("id" to it.id, "nodeId" to it.nodeId, "name" to it.name, "date" to it.date,
             "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sourcePath" to it.sourcePath) }),
         "spends" to array(s.spends.map { obj("id" to it.id, "date" to it.date, "amount" to it.amount, "note" to it.note, "createdAt" to it.createdAt) }),
@@ -46,7 +47,7 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 6, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 7, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
@@ -81,7 +82,7 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))
@@ -116,7 +117,7 @@ object BackupCodec {
         val base = DataSnapshot(
             p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex")) },
             p.list("arrangements").map { ArrangementEntity(it.text("id"), it.text("date"), it.text("slot"), it.text("title"), it.nullText("nodeId"),
-                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "") },
+                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "", if (it.has("sourceRecurrenceId") && it.get("sourceRecurrenceId") != org.json.JSONObject.NULL) it.nullText("sourceRecurrenceId") else null) },
             p.list("spends").map { SpendEntity(it.text("id"), it.text("date"), it.int("amount"), it.text("note"), it.text("createdAt")) },
             p.list("nameUses").map { NameUseEntity(it.text("name"), it.int("count"), it.text("lastUsedAt")) },
             ModeSettings(widgetFontPercent = settings.int("widgetFontPercent"), widgetBaseSp = settings.int("widgetBaseSp"),

@@ -140,7 +140,7 @@ class TodayViewModel(
     }
 
     /** 添加 / 编辑保存（编辑时日期 = 当前选中日，与 Web 一致）。成功弹「保存成功」+ 撤销。 */
-    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) {
+    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String? = null) {
         val now = LocalDateTime.now().toString()
         val captured = sheetState
         when (val s = captured) {
@@ -154,7 +154,8 @@ class TodayViewModel(
                     score = null,
                     record = "",
                     completedAt = null,
-                    createdAt = now
+                    createdAt = now,
+                    sourceRecurrenceId = sourceRecurrenceId
                 )
                 repository.addArrangement(entity)
                 shellVm.emitSnackbar("保存成功") {

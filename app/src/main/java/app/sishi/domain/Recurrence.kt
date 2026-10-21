@@ -69,3 +69,12 @@ fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = Recurrence
     monthDays = parseIntCsv(monthDays),
     months = parseIntCsv(months)
 )
+
+
+/** 添加安排提醒：排除本窗已隐藏，以及仍有对应安排占用的重复。 */
+fun visibleRecurrenceReminders(
+    all: List<app.sishi.data.db.RecurrenceEntity>,
+    dismissedIds: Set<String>,
+    consumedByArrangementIds: Set<String>
+): List<app.sishi.data.db.RecurrenceEntity> =
+    all.filter { it.id !in dismissedIds && it.id !in consumedByArrangementIds }
