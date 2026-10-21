@@ -59,7 +59,7 @@ import java.time.LocalDate
  * 添加 / 编辑安排 Sheet。
  * - 编辑态：禁止「从项目里选」，用被点中那条填表（禁止沿用上一次表单）。
  * - 挂项目的安排：标题跟节点（只读）；临时安排可编辑标题。
- * - 重复性任务提醒：来自已设重复的任务／活动；点选填入名称；× 删除该提醒。
+ * - 重复性任务提醒：来自已设重复的任务／活动；点选填入名称；× 仅隐藏本窗口建议（不影响重复页）；隐藏后可「撤回」。
  * - 关闭即保存：下滑 / 点外部关闭 = 保存当前表单；底部「关闭且不保存」才放弃。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -71,7 +71,7 @@ fun ArrangementSheet(
     recurrences: List<RecurrenceEntity>, // 重复性任务提醒（仅新增临时）
     defaultSlot: Slot,
     onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String) -> Unit,
-    onDeleteRecurrence: (String) -> Unit,
+    
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
 ) {
@@ -97,6 +97,7 @@ fun ArrangementSheet(
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
+    var dismissedReminderIds by remember { mutableStateOf(setOf<String>()) }
     fun saveAndClose() {
         if (saving) return
         if (!canSave) { onDismiss(); return }
@@ -193,15 +194,28 @@ fun ArrangementSheet(
             Spacer8()
 
             if (!titleLocked && !isEdit) {
-                // 重复性任务提醒：新的在前（updatedAt DESC 已由数据层排序）
-                Text(
-                    text = "重复性任务提醒",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                )
-                if (recurrences.isEmpty()) {
+                val visibleReminders = recurrences.filter { it.id !in dismissedReminderIds }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "可在「项目 → 重复」设置；点选填入名称，不会自动排进日程",
+                        text = "重复性任务提醒",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (dismissedReminderIds.isNotEmpty()) {
+                        TextButton(onClick = { dismissedReminderIds = emptySet() }) {
+                            Text("撤回")
+                        }
+                    }
+                }
+                if (visibleReminders.isEmpty()) {
+                    Text(
+                        text = if (recurrences.isEmpty())
+                            "可在「项目 → 重复」设置；点选填入名称，不会进入今日主列表"
+                        else
+                            "已隐藏本窗建议，可点「撤回」恢复",
                         style = MaterialTheme.typography.labelSmall,
                         color = Faint,
                         modifier = Modifier.padding(top = 4.dp)
@@ -211,12 +225,14 @@ fun ArrangementSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                     ) {
-                        recurrences.forEach { r ->
+                        visibleReminders.forEach { r ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { title = r.title; nodeId = r.nodeId }) {
                                     Text("${r.title}（${r.toConfig().summaryLabel()}）")
                                 }
-                                TextButton(onClick = { onDeleteRecurrence(r.id) }) {
+                                TextButton(onClick = {
+                                    dismissedReminderIds = dismissedReminderIds + r.id
+                                }) {
                                     Text("×", style = MaterialTheme.typography.labelSmall, color = Faint)
                                 }
                             }

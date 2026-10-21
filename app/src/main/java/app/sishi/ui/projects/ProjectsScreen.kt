@@ -114,6 +114,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     var draggingId by remember { mutableStateOf<String?>(null) }
     var dragY by remember { mutableStateOf(0f) }
     var listTopInWindow by remember { mutableStateOf(0f) }
+    var recurrenceMenu by remember { mutableStateOf<app.sishi.data.db.RecurrenceEntity?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏：项目标题 + 添加主题
@@ -295,6 +296,13 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .background(Paper, RoundedCornerShape(12.dp))
+                            .combinedClickable(
+                                onClick = { vm.openEditRecurrence(r) },
+                                onLongClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    recurrenceMenu = r
+                                }
+                            )
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -306,9 +314,6 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                                 color = Faint
                             )
                         }
-                        TextButton(onClick = { vm.deleteRecurrence(r.id) }) {
-                            Text("×", color = Faint)
-                        }
                     }
                 }
             }
@@ -316,6 +321,20 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     }
 
     // 长按动作菜单
+    recurrenceMenu?.let { r ->
+        ActionMenuSheet(
+            actions = listOf(
+                MenuAction("编辑") { recurrenceMenu = null; vm.openEditRecurrence(r) },
+                MenuAction("删除", danger = true) {
+                    recurrenceMenu = null
+                    vm.deleteRecurrence(r.id)
+                }
+            ),
+            anchorBounds = IntRect.Zero,
+            onDismiss = { recurrenceMenu = null }
+        )
+    }
+
     vm.menuTarget?.let { node ->
         ActionMenuSheet(
             actions = listOf(
@@ -350,7 +369,16 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             onDismiss = { vm.dismissSheet() }
         )
         is ProjectsViewModel.Sheet.AddRecurrence -> StandaloneRecurrenceSheet(
-            onSave = { title, config -> vm.saveStandaloneRecurrence(title, config) },
+            onSave = { title, config, existingId ->
+                vm.saveStandaloneRecurrence(title, config, existingId)
+            },
+            onDismiss = { vm.dismissSheet() }
+        )
+        is ProjectsViewModel.Sheet.EditRecurrence -> StandaloneRecurrenceSheet(
+            existing = s.entity,
+            onSave = { title, config, existingId ->
+                vm.saveStandaloneRecurrence(title, config, existingId, s.entity.nodeId)
+            },
             onDismiss = { vm.dismissSheet() }
         )
         is ProjectsViewModel.Sheet.AddNode -> NameInputSheet(

@@ -36,6 +36,7 @@ class ProjectsViewModel(
         data object Hidden : Sheet
         data class Edit(val node: NodeEntity) : Sheet
         data object AddRecurrence : Sheet
+        data class EditRecurrence(val entity: RecurrenceEntity) : Sheet
         data class AddNode(val parentId: String?, val title: String, val insertFirst: Boolean = false) : Sheet
         data class Rename(val node: NodeEntity) : Sheet
     }
@@ -141,6 +142,9 @@ class ProjectsViewModel(
     fun openAddRecurrence() {
         sheet = Sheet.AddRecurrence
     }
+    fun openEditRecurrence(entity: RecurrenceEntity) {
+        sheet = Sheet.EditRecurrence(entity)
+    }
     fun recurrenceFor(nodeId: String): RecurrenceEntity? =
         recurrences.value.firstOrNull { it.nodeId == nodeId }
     fun saveNodeRecurrence(nodeId: String, entity: RecurrenceEntity) {
@@ -154,24 +158,30 @@ class ProjectsViewModel(
     fun deleteRecurrence(id: String) {
         viewModelScope.launch { repository.deleteRecurrence(id) }
     }
-    suspend fun saveStandaloneRecurrence(title: String, config: app.sishi.domain.RecurrenceConfig) {
-            val now = java.time.Instant.now().toString()
-            repository.saveRecurrence(
-                RecurrenceEntity(
-                    id = app.sishi.domain.uid("r_"),
-                    title = title,
-                    nodeId = null,
-                    kind = config.kind.name,
-                    intervalCount = app.sishi.domain.clampIntervalCount(config.intervalCount),
-                    intervalUnit = config.intervalUnit.storage,
-                    weekdays = app.sishi.domain.formatIntCsv(config.weekdays),
-                    monthDays = app.sishi.domain.formatIntCsv(config.monthDays),
-                    months = app.sishi.domain.formatIntCsv(config.months),
-                    createdAt = now,
-                    updatedAt = now
-                )
+    suspend fun saveStandaloneRecurrence(
+        title: String,
+        config: app.sishi.domain.RecurrenceConfig,
+        existingId: String? = null,
+        nodeId: String? = null
+    ) {
+        val now = java.time.Instant.now().toString()
+        val prev = existingId?.let { id -> recurrences.value.firstOrNull { it.id == id } }
+        repository.saveRecurrence(
+            RecurrenceEntity(
+                id = existingId ?: uid("r_"),
+                title = title,
+                nodeId = nodeId ?: prev?.nodeId,
+                kind = config.kind.name,
+                intervalCount = app.sishi.domain.clampIntervalCount(config.intervalCount),
+                intervalUnit = config.intervalUnit.storage,
+                weekdays = app.sishi.domain.formatIntCsv(config.weekdays),
+                monthDays = app.sishi.domain.formatIntCsv(config.monthDays),
+                months = app.sishi.domain.formatIntCsv(config.months),
+                createdAt = prev?.createdAt ?: now,
+                updatedAt = now
             )
-            sheet = Sheet.Hidden
+        )
+        sheet = Sheet.Hidden
     }
     fun dismissSheet() {
         sheet = Sheet.Hidden

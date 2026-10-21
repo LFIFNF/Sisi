@@ -46,13 +46,11 @@ fun NodeEditSheet(
     var date by remember { mutableStateOf(defaultDate) }
     var slot by remember { mutableStateOf(currentSlot()) }
     var scheduleExpanded by remember { mutableStateOf(false) }
-    var scheduleTouched by remember { mutableStateOf(false) }
     var recurrenceExpanded by remember { mutableStateOf(existing != null) }
     var config by remember {
         mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
     }
     var recurrenceEnabled by remember { mutableStateOf(existing != null) }
-    var recurrenceTouched by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -66,10 +64,10 @@ fun NodeEditSheet(
             try {
                 withContext(NonCancellable) {
                     val trimmed = title.trim().ifBlank { nodeName }
-                    if (forceSchedule || scheduleTouched || scheduleExpanded) {
+                    if (forceSchedule || scheduleExpanded) {
                         onSchedule(trimmed, date, slot)
                     }
-                    if (recurrenceTouched || recurrenceExpanded) {
+                    if (recurrenceExpanded) {
                         if (recurrenceEnabled && config.isValid()) {
                             val now = Instant.now().toString()
                             onSaveRecurrence(
@@ -101,7 +99,7 @@ fun NodeEditSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { persistAndClose(forceSchedule = scheduleTouched || scheduleExpanded) }) {
+    ModalBottomSheet(onDismissRequest = { persistAndClose(forceSchedule = false) }) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -126,10 +124,7 @@ fun NodeEditSheet(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        scheduleExpanded = !scheduleExpanded
-                        if (scheduleExpanded) scheduleTouched = true
-                    },
+                    .clickable { scheduleExpanded = !scheduleExpanded },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -146,7 +141,7 @@ fun NodeEditSheet(
                     (-2..2).map { date.plusDays(it.toLong()) }.forEach { d ->
                         FilterChip(
                             selected = date == d,
-                            onClick = { date = d; scheduleTouched = true },
+                            onClick = { date = d },
                             label = { Text(dayLabelSelected(d)) }
                         )
                     }
@@ -156,7 +151,7 @@ fun NodeEditSheet(
                     Slot.entries.asReversed().forEach { s ->
                         FilterChip(
                             selected = slot == s,
-                            onClick = { slot = s; scheduleTouched = true },
+                            onClick = { slot = s },
                             label = { Text(s.label) }
                         )
                     }
@@ -166,12 +161,6 @@ fun NodeEditSheet(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     enabled = !saving
                 ) { Text("确定") }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onAddSibling, modifier = Modifier.weight(1f)) { Text("添加同级") }
-                OutlinedButton(onClick = onAddChild, modifier = Modifier.weight(1f)) { Text("添加子级") }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -193,17 +182,20 @@ fun NodeEditSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     Switch(
                         checked = recurrenceEnabled,
-                        onCheckedChange = {
-                            recurrenceEnabled = it
-                            recurrenceTouched = true
-                        }
+                        onCheckedChange = { recurrenceEnabled = it }
                     )
                     Text(if (recurrenceEnabled) "已开启重复" else "未设置重复", modifier = Modifier.padding(start = 8.dp))
                 }
+
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onAddSibling, modifier = Modifier.weight(1f)) { Text("添加同级") }
+                OutlinedButton(onClick = onAddChild, modifier = Modifier.weight(1f)) { Text("添加子级") }
+            }
                 if (recurrenceEnabled) {
                     RecurrenceEditor(
                         config = config,
-                        onChange = { config = it; recurrenceTouched = true }
+                        onChange = { config = it }
                     )
                     Text(config.summaryLabel(), color = Accent, modifier = Modifier.padding(top = 8.dp))
                 }
@@ -331,11 +323,14 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
 @Composable
 fun StandaloneRecurrenceSheet(
     initialTitle: String = "",
-    onSave: suspend (title: String, config: RecurrenceConfig) -> Unit,
+    existing: RecurrenceEntity? = null,
+    onSave: suspend (title: String, config: RecurrenceConfig, existingId: String?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var title by remember { mutableStateOf(initialTitle) }
-    var config by remember { mutableStateOf(RecurrenceConfig(RecurrenceKind.INTERVAL)) }
+    var title by remember { mutableStateOf(existing?.title ?: initialTitle) }
+    var config by remember {
+        mutableStateOf(existing?.toConfig() ?: RecurrenceConfig(RecurrenceKind.INTERVAL))
+    }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -348,7 +343,7 @@ fun StandaloneRecurrenceSheet(
         saving = true
         scope.launch {
             try {
-                withContext(NonCancellable) { onSave(t, config) }
+                withContext(NonCancellable) { onSave(t, config, existing?.id) }
                 onDismiss()
             } catch (e: Exception) {
                 error = e.message ?: "保存失败"
@@ -359,7 +354,7 @@ fun StandaloneRecurrenceSheet(
     }
     ModalBottomSheet(onDismissRequest = { save() }) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
-            Text("添加重复性活动", style = MaterialTheme.typography.titleLarge)
+            Text(if (existing == null) "添加重复性活动" else "编辑重复", style = MaterialTheme.typography.titleLarge)
             error?.let { Text(it) }
             OutlinedTextField(
                 value = title,

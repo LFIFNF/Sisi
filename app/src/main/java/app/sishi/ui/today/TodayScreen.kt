@@ -526,8 +526,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 onSave = { date, title, slot, score, nodeId, record ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record)
                 },
-                onDeleteRecurrence = { vm.deleteRecurrenceReminder(it) },
-                onDismiss = { vm.dismissSheet() }
+                                onDismiss = { vm.dismissSheet() }
             )
         }
         is TodayViewModel.SheetState.Edit -> {
@@ -541,8 +540,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 onSave = { date, title, slot, score, nodeId, record ->
                     vm.saveArrangement(date, title, slot, score, nodeId, record)
                 },
-                onDeleteRecurrence = {},
-                onDelete = { vm.deleteArrangementFromEdit(s.arrangement) },
+                                onDelete = { vm.deleteArrangementFromEdit(s.arrangement) },
                 onDismiss = { vm.dismissSheet() }
             )
         }
