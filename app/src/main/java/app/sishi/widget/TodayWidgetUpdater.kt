@@ -1,5 +1,6 @@
 package app.sishi.widget
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import app.sishi.data.log.AppLog
 import androidx.glance.appwidget.updateAll
@@ -21,16 +22,36 @@ object TodayWidgetUpdater {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun refresh(context: Context, reason: String = "数据变更") {
-        val appContext = context.applicationContext
+        scope.launch {
+            refreshNow(context.applicationContext, reason)
+        }
+    }
+
+    /** 广播触发的刷新持有 PendingResult，直到 Glance 更新完成，避免接收器提前结束。 */
+    fun refreshFromBroadcast(
+        context: Context,
+        reason: String,
+        pendingResult: BroadcastReceiver.PendingResult
+    ) {
         scope.launch {
             try {
-                TodayWidget().updateAll(appContext)
-                AppLog.d(TAG, "刷新成功 reason=$reason")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AppLog.e(TAG, "刷新失败 reason=$reason", e)
-                (appContext as? app.sishi.SishiApp)?.let { app ->
+                refreshNow(context.applicationContext, reason, notifyFailure = false)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    private suspend fun refreshNow(context: Context, reason: String, notifyFailure: Boolean = true) {
+        try {
+            TodayWidget().updateAll(context)
+            AppLog.d(TAG, "刷新成功 reason=$reason")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.e(TAG, "刷新失败 reason=$reason", e)
+            if (notifyFailure) {
+                (context as? app.sishi.SishiApp)?.let { app ->
                     if (app.startupError == null) app.container.session.error.value = "数据已保存，小部件刷新失败。请重新打开应用重试。"
                 }
             }
