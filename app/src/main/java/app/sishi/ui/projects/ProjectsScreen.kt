@@ -343,7 +343,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             val reminderStatus = when {
                                 r.isPaused -> "已暂停提醒"
                                 nextReminder != null && today.isBefore(nextReminder) ->
-                                    "${if (hasArrangement) "已安排" else "已删除"}，下次将在${nextReminder.monthValue}月${nextReminder.dayOfMonth}日添加提醒"
+                                    "${if (hasArrangement) "已安排" else "提醒已被删除"}，下次将在${nextReminder.monthValue}月${nextReminder.dayOfMonth}日添加提醒"
                                 hasArrangement && nextReminder == null -> "已安排"
                                 else -> "已添加提醒"
                             }

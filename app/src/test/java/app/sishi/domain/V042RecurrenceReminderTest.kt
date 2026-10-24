@@ -68,6 +68,32 @@ class V042RecurrenceReminderTest {
     }
 
     @Test
+    fun removedArrangementRollsAnchorBackSoReminderStaysVisible() {
+        val interval = RecurrenceEntity(
+            id = "i", title = "i", nodeId = null, kind = "INTERVAL",
+            intervalCount = 3, intervalUnit = "DAY", weekdays = "", monthDays = "", months = "",
+            createdAt = "a", updatedAt = "a", lastReminderAnchorDate = "2026-10-22"
+        )
+        // 已安排：保留并带已安排标识
+        assertEquals(listOf("i"), visibleRecurrenceReminders(listOf(interval), emptySet(), setOf("i"), today).map { it.id })
+        // 移除安排前若不回退锚点，提醒会被隐藏（v0.4.15 的 BUG）
+        assertTrue(visibleRecurrenceReminders(listOf(interval), emptySet(), emptySet(), today).isEmpty())
+
+        val rolledBack = anchorAfterArrangementRemoved("2026-10-22", "2026-10-22", emptyList())
+        assertNull(rolledBack)
+        val restored = interval.copy(lastReminderAnchorDate = rolledBack)
+        assertEquals(listOf("i"), visibleRecurrenceReminders(listOf(restored), emptySet(), emptySet(), today).map { it.id })
+        assertFalse(restored.isScheduledForCurrentCycle(emptySet(), today))
+    }
+
+    @Test
+    fun anchorRollbackUsesLatestRemainingArrangementOnly() {
+        assertEquals("2026-10-20", anchorAfterArrangementRemoved("2026-10-22", "2026-10-22", listOf("2026-10-18", "2026-10-20")))
+        // 锚点不是被移除安排写入的（如提醒被删除产生）时保持不变
+        assertEquals("2026-10-23", anchorAfterArrangementRemoved("2026-10-23", "2026-10-22", emptyList()))
+    }
+
+    @Test
     fun calculatesNextWeeklyMonthlyAndYearlyDates() {
         assertEquals(
             LocalDate.of(2026, 10, 26),

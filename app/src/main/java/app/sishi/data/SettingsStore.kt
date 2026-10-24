@@ -26,7 +26,7 @@ object SettingsStore {
                 s.updateSettings(token, change)
                 val after = change(before)
                 if (after.widgetFontPercent != before.widgetFontPercent || after.widgetBaseSp != before.widgetBaseSp) {
-                    android.util.Log.i("TodayWidgetFont", "字号设置变更 mode=${token.mode} percent ${before.widgetFontPercent}->${after.widgetFontPercent} baseSp ${before.widgetBaseSp}->${after.widgetBaseSp}")
+                    app.sishi.data.log.AppLog.i("TodayWidgetFont", "字号设置变更 mode=${token.mode} percent ${before.widgetFontPercent}->${after.widgetFontPercent} baseSp ${before.widgetBaseSp}->${after.widgetBaseSp}")
                 }
                 app.sishi.widget.TodayWidgetUpdater.refresh(context, "设置变化")
                 app.sishi.data.backup.AutoBackup.schedule(context)

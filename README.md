@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.15`、`versionCode` 为 `71`，尚未发布。
-- **当前：v0.4.15** — 重复提醒支持已安排状态、暂停／恢复和下次提醒日期。详见 [v0.4.15 开发日志](docs/v0.4/v0.4.15-开发日志.md) 和[需求描述](docs/v0.4/v0.4.15-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.16`、`versionCode` 为 `72`，尚未发布。
+- **当前：v0.4.16** — 新图标、移除安排后重复提醒保留、状态文案优化、开发者入口日志查看／导出。详见 [v0.4.16 需求描述](docs/v0.4/v0.4.16-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

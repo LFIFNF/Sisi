@@ -148,8 +148,21 @@ class SishiRepository(
     
     }
 
-    suspend fun deleteArrangement(id: String): Unit = guard { 
-        dao.deleteArrangements(listOf(id))
+    suspend fun deleteArrangement(id: String): Unit = guard {
+        db.withTransaction {
+            val removed = dao.arrangementById(id)
+            dao.deleteArrangements(listOf(id))
+            val recurrenceId = removed?.sourceRecurrenceId
+            val recurrence = recurrenceId?.let { dao.recurrence(it) }
+            // 仅当锚点正是被移除安排写入的日期时才回退，避免覆盖「提醒已被删除」产生的锚点
+            if (removed != null && recurrence != null) {
+                val remaining = dao.allArrangements()
+                    .filter { it.sourceRecurrenceId == recurrence.id }
+                    .map { it.date }
+                val anchor = app.sishi.domain.anchorAfterArrangementRemoved(recurrence.lastReminderAnchorDate, removed.date, remaining)
+                if (anchor != recurrence.lastReminderAnchorDate) dao.upsertRecurrence(recurrence.copy(lastReminderAnchorDate = anchor))
+            }
+        }
         refreshWidget("删除安排")
     
     }

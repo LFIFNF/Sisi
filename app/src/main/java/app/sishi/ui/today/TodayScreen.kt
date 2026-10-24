@@ -927,6 +927,7 @@ private fun DeveloperSettingsDialog(onBack: () -> Unit, onCloseEntry: () -> Unit
                     save(SettingsStore.DEFAULT_BASE_SP)
                     input = SettingsStore.DEFAULT_BASE_SP.toString()
                 }) { Text("恢复默认") }
+                app.sishi.ui.settings.LogControls()
                 app.sishi.ui.settings.DataControls(developer = true)
                 TextButton(onClick = onCloseEntry) { Text("关闭开发者入口") }
             }

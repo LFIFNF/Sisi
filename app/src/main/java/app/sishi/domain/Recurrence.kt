@@ -109,6 +109,14 @@ fun app.sishi.data.db.RecurrenceEntity.nextReminderDate(): LocalDate? {
     return nextRecurrenceDate(toConfig(), anchor)
 }
 
+/**
+ * 移除一条由重复提醒产生的安排后，提醒锚点应变为多少。
+ * 仅当锚点正是被移除安排写入的日期时回退（回退为剩余安排的最晚日期，没有则无锚点）；
+ * 其他锚点（如「提醒已被删除」产生的）保持不变。
+ */
+fun anchorAfterArrangementRemoved(currentAnchor: String?, removedDate: String, remainingDates: List<String>): String? =
+    if (currentAnchor == removedDate) remainingDates.maxOrNull() else currentAnchor
+
 fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
     consumedByArrangementIds: Set<String>,
     today: LocalDate

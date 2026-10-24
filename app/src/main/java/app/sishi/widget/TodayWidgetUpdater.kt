@@ -1,7 +1,7 @@
 package app.sishi.widget
 
 import android.content.Context
-import android.util.Log
+import app.sishi.data.log.AppLog
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -25,11 +25,11 @@ object TodayWidgetUpdater {
         scope.launch {
             try {
                 TodayWidget().updateAll(appContext)
-                Log.d(TAG, "刷新成功 reason=$reason")
+                AppLog.d(TAG, "刷新成功 reason=$reason")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "刷新失败 reason=$reason", e)
+                AppLog.e(TAG, "刷新失败 reason=$reason", e)
                 (appContext as? app.sishi.SishiApp)?.let { app ->
                     if (app.startupError == null) app.container.session.error.value = "数据已保存，小部件刷新失败。请重新打开应用重试。"
                 }
