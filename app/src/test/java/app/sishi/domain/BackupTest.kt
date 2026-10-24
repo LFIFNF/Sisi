@@ -37,12 +37,13 @@ class BackupTest {
         val base=fixture()
         val nodeId=base.nodes.first().id
         val rule=RecurrenceEntity("r1","复习",nodeId,"WEEKLY",1,"DAY","1,3","","",
-            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z")
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", isPaused = true)
         val data=base.copy(recurrences=listOf(rule))
         BackupCodec.encode(file,data,"test","manual","0.4.6",62)
         val backup=BackupCodec.decode(file)
         assertEquals(data.recurrences,backup.data.recurrences)
         assertEquals(1,backup.manifest.getInt("recurrences"))
+        assertEquals(9,backup.manifest.getInt("schemaVersion"))
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))

@@ -87,7 +87,9 @@ fun NodeEditSheet(
                                 monthDays = formatIntCsv(config.monthDays),
                                 months = formatIntCsv(config.months),
                                 createdAt = existingCreated ?: now,
-                                updatedAt = now
+                                updatedAt = now,
+                                lastReminderAnchorDate = existing?.lastReminderAnchorDate,
+                                isPaused = existing?.isPaused ?: false
                             )
                         )
                     }
@@ -263,7 +265,6 @@ fun StandaloneRecurrenceSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .imeNestedScroll()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .padding(20.dp)
@@ -336,6 +337,11 @@ fun RecurrenceEditor(config: RecurrenceConfig, onChange: (RecurrenceConfig) -> U
                     onValueChange = { raw ->
                         // 输入过程不纠正；仅保留数字，失焦后再 clamp 到 1..99
                         intervalText = raw.filter { it.isDigit() }.take(2)
+                        // 点「确定」不会让输入框失焦，所以有效数值需即时写回
+                        val n = intervalText.toIntOrNull()
+                        if (n != null && n >= 1 && n != config.intervalCount) {
+                            onChange(config.copy(intervalCount = clampIntervalCount(n)))
+                        }
                     },
                     modifier = Modifier
                         .width(88.dp)

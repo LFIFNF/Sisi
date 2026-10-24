@@ -109,6 +109,7 @@ data class RecurrenceEntity(
     @ColumnInfo(defaultValue = "''") val months: String = "",
     val createdAt: String,
     val updatedAt: String,
-    /** 间隔类提醒锚点日（ISO）；排进安排或 × 后写入，满一个间隔后才再出现 */
-    @ColumnInfo(defaultValue = "NULL") val lastReminderAnchorDate: String? = null
+    /** 重复提醒周期锚点日（ISO）；安排后用于计算下一次提醒日期 */
+    @ColumnInfo(defaultValue = "NULL") val lastReminderAnchorDate: String? = null,
+    @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false
 )

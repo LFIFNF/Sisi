@@ -138,6 +138,19 @@ private fun TodayWidgetContent(
     val titleSp = SettingsStore.fontSp(26, fontLevel, baseSp)
     val scoreSp = SettingsStore.fontSp(24, fontLevel, baseSp)
 
+    // 排查「桌面字体偶发突然变大」：记录每次绘制使用的字号参数，出现时对照 logcat tag=TodayWidgetFont
+    android.util.Log.d(
+        "TodayWidgetFont",
+        "draw mode=${token.mode} epoch=${token.epoch} percent=$fontLevel baseSp=$baseSp " +
+            "systemFontScale=$fontScale titleSp=$titleSp headerSp=$headerSp slotSp=$slotSp"
+    )
+    if (titleSp > 40f || fontScale > 1.3f) {
+        android.util.Log.w(
+            "TodayWidgetFont",
+            "字号异常偏大 titleSp=$titleSp percent=$fontLevel baseSp=$baseSp systemFontScale=$fontScale"
+        )
+    }
+
     val bg = ImageProvider(app.sishi.R.drawable.widget_bg)
     val root = GlanceModifier
         .fillMaxSize()

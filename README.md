@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.14`、`versionCode` 为 `70`，尚未发布。
-- **当前：v0.4.14** — 应用图标按预览纠正竖笔粗细与边距。详见 [v0.4.14 开发日志](docs/v0.4/v0.4.14-开发日志.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.15`、`versionCode` 为 `71`，尚未发布。
+- **当前：v0.4.15** — 重复提醒支持已安排状态、暂停／恢复和下次提醒日期。详见 [v0.4.15 开发日志](docs/v0.4/v0.4.15-开发日志.md) 和[需求描述](docs/v0.4/v0.4.15-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建
@@ -35,7 +35,7 @@ macOS / Linux 使用对应的 `./gradlew` 入口，例如：
 
 若脚本没有执行权限，可用 `sh ./gradlew` 运行相同任务。工程未配置 release 签名，不将 release 构建描述为可直接发布的安装包。
 
-当前 Room schema 为 9，提供 v2→v3→v4→v5→v6→v7→v8→v9 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动化设备测试需连接设备或模拟器，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
+当前 Room schema 为 10，提供 v2→v3→v4→v5→v6→v7→v8→v9→v10 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动化设备测试需连接设备或模拟器，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
 
 ## 开发与文档入口
 

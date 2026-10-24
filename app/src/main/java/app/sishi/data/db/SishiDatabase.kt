@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NameUseEntity::class, RecurrenceEntity::class, ModeSettings::class, DatasetMeta::class,
         SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -30,6 +30,27 @@ abstract class SishiDatabase : RoomDatabase() {
         val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE recurrence ADD COLUMN lastReminderAnchorDate TEXT DEFAULT NULL")
+            }
+        }
+
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE recurrence ADD COLUMN isPaused INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    """
+                    UPDATE recurrence
+                    SET lastReminderAnchorDate = (
+                        SELECT MAX(arrangement.date)
+                        FROM arrangement
+                        WHERE arrangement.sourceRecurrenceId = recurrence.id
+                    )
+                    WHERE lastReminderAnchorDate IS NULL
+                      AND EXISTS (
+                        SELECT 1 FROM arrangement
+                        WHERE arrangement.sourceRecurrenceId = recurrence.id
+                      )
+                    """.trimIndent()
+                )
             }
         }
 
@@ -129,7 +150,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build()
         }
     }
 }

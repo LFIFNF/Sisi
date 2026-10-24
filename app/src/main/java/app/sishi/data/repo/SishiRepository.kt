@@ -502,30 +502,37 @@ class SishiRepository(
                     id = existing.id,
                     createdAt = existing.createdAt.ifBlank { entity.createdAt },
                     // 编辑规则时保留间隔提醒锚点
-                    lastReminderAnchorDate = existing.lastReminderAnchorDate
+                    lastReminderAnchorDate = existing.lastReminderAnchorDate,
+                    isPaused = existing.isPaused
                 )
             } else entity
             dao.deleteRecurrenceForNode(nid)
             dao.upsertRecurrence(toSave)
         } else {
             val existing = dao.recurrence(entity.id)
-            val toSave = if (existing != null && entity.lastReminderAnchorDate == null) {
-                entity.copy(lastReminderAnchorDate = existing.lastReminderAnchorDate)
+            val toSave = if (existing != null) {
+                entity.copy(
+                    lastReminderAnchorDate = entity.lastReminderAnchorDate ?: existing.lastReminderAnchorDate,
+                    isPaused = existing.isPaused
+                )
             } else entity
             dao.upsertRecurrence(toSave)
         }
     }
 
-    /** 间隔类：写入提醒锚点日；非间隔忽略。 */
+    /** 保存安排时记录当前周期锚点，使该重复项到下一次重复日期前显示为已安排。 */
     suspend fun anchorIntervalReminder(id: String, anchorDate: java.time.LocalDate): Unit = guard {
         val existing = dao.recurrence(id) ?: return@guard
-        if (existing.kind != app.sishi.domain.RecurrenceKind.INTERVAL.name) return@guard
         dao.upsertRecurrence(
             existing.copy(
-                lastReminderAnchorDate = anchorDate.toString(),
-                updatedAt = java.time.Instant.now().toString()
+                lastReminderAnchorDate = anchorDate.toString()
             )
         )
+    }
+
+    suspend fun setRecurrencePaused(id: String, paused: Boolean): Unit = guard {
+        val existing = dao.recurrence(id) ?: error("重复规则已不存在")
+        dao.upsertRecurrence(existing.copy(isPaused = paused))
     }
 
     suspend fun deleteRecurrence(id: String): Unit = guard {

@@ -53,6 +53,7 @@ import app.sishi.domain.toConfig
 import app.sishi.domain.RecurrenceKind
 import app.sishi.domain.isArrangementNameLockedBySelection
 import app.sishi.domain.visibleRecurrenceReminders
+import app.sishi.domain.isScheduledForCurrentCycle
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
@@ -238,9 +239,12 @@ fun ArrangementSheet(
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                     ) {
                         visibleReminders.forEach { r ->
+                            val alreadyScheduled = r.isScheduledForCurrentCycle(
+                                consumedRecurrenceIds, logicalToday
+                            )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { title = r.title; nodeId = r.nodeId; selectedRecurrenceId = r.id }) {
-                                    Text(r.title)
+                                    Text(r.title + if (alreadyScheduled) "（已安排）" else "")
                                 }
                                 TextButton(onClick = {
                                     if (r.toConfig().kind == RecurrenceKind.INTERVAL) {

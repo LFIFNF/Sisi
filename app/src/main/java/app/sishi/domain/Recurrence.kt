@@ -81,6 +81,43 @@ fun addInterval(from: LocalDate, count: Int, unit: IntervalUnit): LocalDate = wh
     IntervalUnit.YEAR -> from.plusYears(count.toLong())
 }
 
+fun nextRecurrenceDate(config: RecurrenceConfig, after: LocalDate): LocalDate? = when (config.kind) {
+    RecurrenceKind.INTERVAL -> addInterval(after, config.intervalCount, config.intervalUnit)
+    RecurrenceKind.WEEKLY -> (1L..7L)
+        .map(after::plusDays)
+        .firstOrNull { it.dayOfWeek.value in config.weekdays }
+    RecurrenceKind.MONTHLY -> (0L..24L).asSequence()
+        .map { after.plusMonths(it).withDayOfMonth(1) }
+        .flatMap { month ->
+            config.monthDays.sorted().asSequence()
+                .filter { it <= month.lengthOfMonth() }
+                .map { month.withDayOfMonth(it) }
+        }
+        .firstOrNull { it.isAfter(after) }
+    RecurrenceKind.YEARLY -> (0L..2L).asSequence()
+        .flatMap { yearOffset ->
+            config.months.sorted().asSequence().mapNotNull { month ->
+                val yearMonth = after.plusYears(yearOffset).withMonth(month)
+                yearMonth.withDayOfMonth(minOf(after.dayOfMonth, yearMonth.lengthOfMonth()))
+            }
+        }
+        .firstOrNull { it.isAfter(after) }
+}
+
+fun app.sishi.data.db.RecurrenceEntity.nextReminderDate(): LocalDate? {
+    val anchor = lastReminderAnchorDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+    return nextRecurrenceDate(toConfig(), anchor)
+}
+
+fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
+    consumedByArrangementIds: Set<String>,
+    today: LocalDate
+): Boolean {
+    if (id !in consumedByArrangementIds) return false
+    val next = nextReminderDate() ?: return true
+    return today.isBefore(next)
+}
+
 fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = RecurrenceConfig(
     kind = RecurrenceKind.entries.firstOrNull { it.name == kind } ?: RecurrenceKind.INTERVAL,
     intervalCount = clampIntervalCount(intervalCount),
@@ -92,8 +129,9 @@ fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = Recurrence
 
 /**
  * 添加安排提醒：
- * - 排除本窗已隐藏、以及仍有安排占用的重复；
- * - 间隔类：有锚点则仅当 today >= 锚点+间隔 才显示；无锚点立刻显示；
+ * - 排除本窗已隐藏和暂停提醒的重复；
+ * - 已安排项保留在列表末尾，直到下一个重复周期到期；
+ * - 有锚点的重复仅在到期后显示；无锚点的新规则可立刻显示；
  * - 每个重复任务最多一条（nodeId / id 去重，保留较新）；
  * - 列表顺序：旧 → 新（updatedAt 升序，新建议在后）。
  */
@@ -104,18 +142,19 @@ fun visibleRecurrenceReminders(
     today: LocalDate
 ): List<app.sishi.data.db.RecurrenceEntity> {
     val filtered = all.filter { r ->
-        if (r.id in dismissedIds || r.id in consumedByArrangementIds) return@filter false
-        val cfg = r.toConfig()
-        if (cfg.kind != RecurrenceKind.INTERVAL) return@filter true
-        val anchorRaw = r.lastReminderAnchorDate ?: return@filter true
-        val anchor = runCatching { LocalDate.parse(anchorRaw) }.getOrNull() ?: return@filter true
-        val next = addInterval(anchor, cfg.intervalCount, cfg.intervalUnit)
-        !today.isBefore(next) // today >= next
+        if (r.isPaused || r.id in dismissedIds) return@filter false
+        val next = r.nextReminderDate()
+        val scheduled = r.isScheduledForCurrentCycle(consumedByArrangementIds, today)
+        scheduled || next == null || !today.isBefore(next)
     }
     val best = linkedMapOf<String, app.sishi.data.db.RecurrenceEntity>()
     for (r in filtered.sortedByDescending { it.updatedAt }) {
         val key = r.nodeId ?: r.id
         if (key !in best) best[key] = r
     }
-    return best.values.sortedBy { it.updatedAt }
+    return best.values.sortedWith(
+        compareBy<app.sishi.data.db.RecurrenceEntity> {
+            it.isScheduledForCurrentCycle(consumedByArrangementIds, today)
+        }.thenBy { it.updatedAt }
+    )
 }

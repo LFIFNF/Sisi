@@ -32,6 +32,8 @@ class ProjectsViewModel(
     var segment by mutableStateOf(0)
     val recurrences: StateFlow<List<RecurrenceEntity>> = repository.recurrences
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val arrangements: StateFlow<List<ArrangementEntity>> = repository.arrangements
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     sealed interface Sheet {
         data object Hidden : Sheet
         data class Edit(val node: NodeEntity) : Sheet
@@ -156,6 +158,18 @@ class ProjectsViewModel(
     fun deleteRecurrence(id: String) {
         viewModelScope.launch { repository.deleteRecurrence(id) }
     }
+    fun setRecurrencePaused(id: String, paused: Boolean) {
+        viewModelScope.launch {
+            try {
+                repository.setRecurrencePaused(id, paused)
+                shellVm.emitSnackbar(if (paused) "已暂停提醒" else "已恢复提醒")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                shellVm.emitSnackbar(e.message ?: "操作失败，请重试")
+            }
+        }
+    }
     suspend fun saveStandaloneRecurrence(
         title: String,
         config: app.sishi.domain.RecurrenceConfig,
@@ -176,7 +190,9 @@ class ProjectsViewModel(
                 monthDays = app.sishi.domain.formatIntCsv(config.monthDays),
                 months = app.sishi.domain.formatIntCsv(config.months),
                 createdAt = prev?.createdAt ?: now,
-                updatedAt = now
+                updatedAt = now,
+                lastReminderAnchorDate = prev?.lastReminderAnchorDate,
+                isPaused = prev?.isPaused ?: false
             )
         )
         sheet = Sheet.Hidden

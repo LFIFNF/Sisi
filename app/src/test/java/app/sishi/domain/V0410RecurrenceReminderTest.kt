@@ -60,7 +60,7 @@ class V0410RecurrenceReminderTest {
         val w = RecurrenceEntity(
             id = "w", title = "w", nodeId = null, kind = "WEEKLY",
             intervalCount = 1, intervalUnit = "DAY", weekdays = "1",
-            monthDays = "", months = "", lastReminderAnchorDate = "2026-10-22",
+            monthDays = "", months = "", lastReminderAnchorDate = null,
             createdAt = "t", updatedAt = "t"
         )
         // 固定类忽略锚点；未 dismiss 则显示

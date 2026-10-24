@@ -20,9 +20,14 @@ object SettingsStore {
     private fun update(context: Context, change: (ModeSettings) -> ModeSettings) {
         val s = session(context)
         val token = s.state.value
+        val before = s.settings.value
         s.scope.launch {
             try {
                 s.updateSettings(token, change)
+                val after = change(before)
+                if (after.widgetFontPercent != before.widgetFontPercent || after.widgetBaseSp != before.widgetBaseSp) {
+                    android.util.Log.i("TodayWidgetFont", "字号设置变更 mode=${token.mode} percent ${before.widgetFontPercent}->${after.widgetFontPercent} baseSp ${before.widgetBaseSp}->${after.widgetBaseSp}")
+                }
                 app.sishi.widget.TodayWidgetUpdater.refresh(context, "设置变化")
                 app.sishi.data.backup.AutoBackup.schedule(context)
             } catch (e: CancellationException) { throw e }

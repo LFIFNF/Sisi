@@ -77,6 +77,8 @@ import app.sishi.ui.sheet.MenuAction
 import app.sishi.ui.sheet.NodeEditSheet
 import app.sishi.ui.sheet.StandaloneRecurrenceSheet
 import app.sishi.domain.summaryLabel
+import app.sishi.domain.logicalToday
+import app.sishi.domain.nextReminderDate
 import app.sishi.domain.toConfig
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
@@ -106,7 +108,10 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val vm: ProjectsViewModel = viewModel { ProjectsViewModel(container.repository, shellVm) }
     val nodes by vm.nodes.collectAsState()
     val recurrences by vm.recurrences.collectAsState()
+    val arrangements by vm.arrangements.collectAsState()
     val selectedDate by shellVm.selectedDate.collectAsState()
+    val nightBelongsToPrevious by shellVm.nightBelongsToPrevious.collectAsState()
+    val today = logicalToday(nightBelongsToPrevious = nightBelongsToPrevious)
     val haptic = LocalHapticFeedback.current
 
     // 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y
@@ -333,6 +338,20 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Faint
                             )
+                            val nextReminder = r.nextReminderDate()
+                            val hasArrangement = arrangements.any { it.sourceRecurrenceId == r.id }
+                            val reminderStatus = when {
+                                r.isPaused -> "已暂停提醒"
+                                nextReminder != null && today.isBefore(nextReminder) ->
+                                    "${if (hasArrangement) "已安排" else "已删除"}，下次将在${nextReminder.monthValue}月${nextReminder.dayOfMonth}日添加提醒"
+                                hasArrangement && nextReminder == null -> "已安排"
+                                else -> "已添加提醒"
+                            }
+                            Text(
+                                reminderStatus,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Faint
+                            )
                         }
                     }
                 }
@@ -345,6 +364,10 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
         ActionMenuSheet(
             actions = listOf(
                 MenuAction("编辑") { recurrenceMenu = null; vm.openEditRecurrence(r) },
+                MenuAction(if (r.isPaused) "恢复提醒" else "暂停重复") {
+                    recurrenceMenu = null
+                    vm.setRecurrencePaused(r.id, !r.isPaused)
+                },
                 MenuAction("删除", danger = true) {
                     recurrenceMenu = null
                     vm.deleteRecurrence(r.id)
@@ -640,4 +663,3 @@ internal fun NameInputSheet(
         }
     }
 }
-
