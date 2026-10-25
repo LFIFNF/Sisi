@@ -75,6 +75,7 @@ fun ArrangementSheet(
     nodes: List<NodeEntity>,           // 进行中的节点（从项目里选）
     recurrences: List<RecurrenceEntity>, // 重复性任务提醒（仅新增临时）
     consumedRecurrenceIds: Set<String> = emptySet(), // 已有安排占用的重复 id
+    blockedRecurrenceNodeIds: Set<String> = emptySet(), // 所属项目未在进行中的节点 id
     logicalToday: LocalDate,
     defaultSlot: Slot,
     onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?) -> Unit,
@@ -206,7 +207,7 @@ fun ArrangementSheet(
 
             if (!isEdit) {
                 val visibleReminders = visibleRecurrenceReminders(
-                    recurrences, dismissedReminderIds, consumedRecurrenceIds, logicalToday
+                    recurrences, dismissedReminderIds, consumedRecurrenceIds, logicalToday, blockedRecurrenceNodeIds
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

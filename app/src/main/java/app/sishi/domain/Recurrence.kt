@@ -135,9 +135,20 @@ fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = Recurrence
     months = parseIntCsv(months)
 ).withKindDefaults()
 
+/** 编辑重复：标题与（只看当前方式相关的）规则参数都没变 → 无需保存。 */
+fun isRecurrenceUnchanged(existing: app.sishi.data.db.RecurrenceEntity, title: String, config: RecurrenceConfig): Boolean {
+    fun RecurrenceConfig.effective() = when (kind) {
+        RecurrenceKind.INTERVAL -> RecurrenceConfig(kind, clampIntervalCount(intervalCount), intervalUnit)
+        RecurrenceKind.WEEKLY -> RecurrenceConfig(kind, weekdays = weekdays)
+        RecurrenceKind.MONTHLY -> RecurrenceConfig(kind, monthDays = monthDays)
+        RecurrenceKind.YEARLY -> RecurrenceConfig(kind, months = months)
+    }
+    return title.trim() == existing.title.trim() && config.effective() == existing.toConfig().effective()
+}
+
 /**
  * 添加安排提醒：
- * - 排除本窗已隐藏和暂停提醒的重复；
+ * - 排除本窗已隐藏、暂停提醒的重复，以及所属项目未在进行中的重复；
  * - 已安排项保留在列表末尾，直到下一个重复周期到期；
  * - 有锚点的重复仅在到期后显示；无锚点的新规则可立刻显示；
  * - 每个重复任务最多一条（nodeId / id 去重，保留较新）；
@@ -147,10 +158,11 @@ fun visibleRecurrenceReminders(
     all: List<app.sishi.data.db.RecurrenceEntity>,
     dismissedIds: Set<String>,
     consumedByArrangementIds: Set<String>,
-    today: LocalDate
+    today: LocalDate,
+    blockedNodeIds: Set<String> = emptySet()
 ): List<app.sishi.data.db.RecurrenceEntity> {
     val filtered = all.filter { r ->
-        if (r.isPaused || r.id in dismissedIds) return@filter false
+        if (r.isPaused || r.id in dismissedIds || (r.nodeId != null && r.nodeId in blockedNodeIds)) return@filter false
         val next = r.nextReminderDate()
         val scheduled = r.isScheduledForCurrentCycle(consumedByArrangementIds, today)
         scheduled || next == null || !today.isBefore(next)

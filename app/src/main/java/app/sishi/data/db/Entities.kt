@@ -14,7 +14,9 @@ data class NodeEntity(
     val collapsed: Int,                  // 0/1，仅 UI
     val completedAt: String?,            // 逻辑日 YYYY-MM-DD，未完成 null
     val createdAt: String,               // ISO-8601
-    val sortIndex: Int                   // 同级顺序
+    val sortIndex: Int,                  // 同级顺序
+    /** 项目状态（ProjectStatus 名称）；仅顶层主题有意义，子级随主题。 */
+    @ColumnInfo(defaultValue = "'ACTIVE'") val status: String = "ACTIVE"
 )
 
 /** 某日某时段的安排。 */

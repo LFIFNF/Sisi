@@ -77,6 +77,15 @@ import app.sishi.ui.sheet.MenuAction
 import app.sishi.ui.sheet.NodeEditSheet
 import app.sishi.ui.sheet.StandaloneRecurrenceSheet
 import app.sishi.domain.summaryLabel
+import app.sishi.domain.allowsRecurrence
+import app.sishi.domain.effectiveStatus
+import app.sishi.domain.isTrailingGroup
+import app.sishi.domain.manualTargets
+import app.sishi.domain.menuLabelFrom
+import app.sishi.domain.nodeIdsBlockingRecurrence
+import app.sishi.domain.projectStatus
+import app.sishi.domain.topicDisplayOrder
+import androidx.compose.material3.HorizontalDivider
 import app.sishi.domain.logicalToday
 import app.sishi.domain.nextReminderDate
 import app.sishi.domain.toConfig
@@ -94,7 +103,9 @@ private fun flattenVisible(nodes: List<NodeEntity>): List<Pair<NodeEntity, Int>>
     val byParent = nodes.groupBy { it.parentId }
     val out = mutableListOf<Pair<NodeEntity, Int>>()
     fun walk(parentId: String?, depth: Int) {
-        byParent[parentId].orEmpty().sortedBy { it.sortIndex }.forEach { n ->
+        val children = byParent[parentId].orEmpty()
+        val ordered = if (parentId == null) topicDisplayOrder(children) else children.sortedBy { it.sortIndex }
+        ordered.forEach { n ->
             out += n to depth
             if (n.collapsed == 0) walk(n.id, depth + 1)
         }
@@ -109,6 +120,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val nodes by vm.nodes.collectAsState()
     val recurrences by vm.recurrences.collectAsState()
     val arrangements by vm.arrangements.collectAsState()
+    val blockedNodeIds = remember(nodes) { nodeIdsBlockingRecurrence(nodes) }
     val selectedDate by shellVm.selectedDate.collectAsState()
     val nightBelongsToPrevious by shellVm.nightBelongsToPrevious.collectAsState()
     val today = logicalToday(nightBelongsToPrevious = nightBelongsToPrevious)
@@ -210,6 +222,17 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 ) { index ->
                     val (node, depth) = visible[index]
                     val hasChildren = nodes.any { it.parentId == node.id }
+                    // 第一个「未开始／暂停／阶段性结束」主题上方画分隔线，与正在进行的主题隔开
+                    val startsTrailingGroup = depth == 0 && node.projectStatus().isTrailingGroup() &&
+                        visible.take(index).none { it.second == 0 && it.first.projectStatus().isTrailingGroup() } &&
+                        index > 0
+                    Column {
+                    if (startsTrailingGroup) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            color = Faint.copy(alpha = 0.4f)
+                        )
+                    }
                     ProjectNodeRowFlat(
                         node = node,
                         depth = depth,
@@ -248,6 +271,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             }
                         }
                     )
+                    }
                 }
                 if (nodes.isEmpty()) {
                     item {
@@ -340,8 +364,10 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             )
                             val nextReminder = r.nextReminderDate()
                             val hasArrangement = arrangements.any { it.sourceRecurrenceId == r.id }
+                            val blockedByProject = r.nodeId != null && r.nodeId in blockedNodeIds
                             val reminderStatus = when {
                                 r.isPaused -> "已暂停提醒"
+                                blockedByProject -> "已暂停提醒（项目未在进行）"
                                 nextReminder != null && today.isBefore(nextReminder) ->
                                     "${if (hasArrangement) "已安排" else "提醒已被删除"}，下次将在${nextReminder.monthValue}月${nextReminder.dayOfMonth}日添加提醒"
                                 hasArrangement && nextReminder == null -> "已安排"
@@ -366,7 +392,11 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 MenuAction("编辑") { recurrenceMenu = null; vm.openEditRecurrence(r) },
                 MenuAction(if (r.isPaused) "恢复提醒" else "暂停重复") {
                     recurrenceMenu = null
-                    vm.setRecurrencePaused(r.id, !r.isPaused)
+                    if (r.isPaused && r.nodeId != null && r.nodeId in blockedNodeIds) {
+                        shellVm.emitSnackbar("所属项目未在进行中，请先在主题里开始或恢复项目")
+                    } else {
+                        vm.setRecurrencePaused(r.id, !r.isPaused)
+                    }
                 },
                 MenuAction("删除", danger = true) {
                     recurrenceMenu = null
@@ -379,9 +409,15 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     }
 
     vm.menuTarget?.let { node ->
+        // 状态选项只对顶层主题出现，子级菜单不显示
+        val statusActions = if (node.parentId == null) {
+            val current = node.projectStatus()
+            current.manualTargets().map { target ->
+                MenuAction(target.menuLabelFrom(current)) { vm.setTopicStatus(node, target) }
+            }
+        } else emptyList()
         ActionMenuSheet(
-            actions = listOf(
-                MenuAction("标记完成") { vm.markComplete(node.id) },
+            actions = listOf(MenuAction("标记完成") { vm.markComplete(node.id) }) + statusActions + listOf(
                 MenuAction("改名") { vm.onMenuEdit(node) },
                 MenuAction("删除", danger = true) { vm.onMenuDelete(node) }
             ),
@@ -398,6 +434,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             nodeName = s.node.name,
             defaultDate = selectedDate,
             existing = vm.recurrenceFor(s.node.id),
+            recurrenceAllowed = effectiveStatus(nodes, s.node.id)?.allowsRecurrence() != false,
             onSchedule = { title, date, slot -> vm.scheduleNode(s.node, title, date, slot) },
             onAddSibling = {
                 vm.dismissSheet()
@@ -527,7 +564,8 @@ private fun ProjectNodeRowFlat(
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = node.name,
+                    text = if (node.parentId == null && node.projectStatus() != app.sishi.domain.ProjectStatus.ACTIVE)
+                        "${node.name}（${node.projectStatus().label}）" else node.name,
                     style = MaterialTheme.typography.bodyLarge,
                     color = Fg,
                     modifier = Modifier.weight(1f)

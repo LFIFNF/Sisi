@@ -37,6 +37,7 @@ fun NodeEditSheet(
     nodeName: String,
     defaultDate: LocalDate,
     existing: RecurrenceEntity?,
+    recurrenceAllowed: Boolean = true,
     onSchedule: suspend (title: String, date: LocalDate, slot: Slot) -> Unit,
     onAddSibling: () -> Unit,
     onAddChild: () -> Unit,
@@ -141,9 +142,10 @@ fun NodeEditSheet(
                     ) { Text("排进日程") }
                     Button(
                         onClick = { recurrenceExpanded = true; scheduleExpanded = false },
+                        enabled = recurrenceAllowed || existing != null,
                         colors = beigeColors,
                         modifier = Modifier.weight(1f)
-                    ) { Text("设置重复") }
+                    ) { Text(if (recurrenceAllowed || existing != null) "设置重复" else "设置重复（项目未在进行）") }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -246,6 +248,10 @@ fun StandaloneRecurrenceSheet(
         val t = title.trim()
         if (t.isEmpty() || !config.isValid() || saving) {
             if (t.isEmpty()) onDismiss()
+            return
+        }
+        if (existing != null && isRecurrenceUnchanged(existing, t, config)) {
+            onDismiss()
             return
         }
         saving = true

@@ -141,6 +141,22 @@ class ProjectsViewModel(
     fun dismissDelete() {
         deleteTarget = null
     }
+
+    /** 状态选项只对顶层主题开放；子级菜单不显示。 */
+    fun setTopicStatus(node: NodeEntity, status: app.sishi.domain.ProjectStatus) {
+        menuTarget = null
+        viewModelScope.launch {
+            try {
+                if (repository.setTopicStatus(node.id, status)) {
+                    shellVm.emitSnackbar("已设为「${status.label}」")
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                shellVm.emitSnackbar(e.message ?: "操作失败，请重试")
+            }
+        }
+    }
     fun openAddRecurrence() {
         sheet = Sheet.AddRecurrence
     }
@@ -243,7 +259,8 @@ class ProjectsViewModel(
             collapsed = 1,
             completedAt = null,
             createdAt = LocalDateTime.now().toString(),
-            sortIndex = if (insertFirst) 0 else siblings
+            sortIndex = if (insertFirst) 0 else siblings,
+            status = if (parentId == null) app.sishi.domain.ProjectStatus.NOT_STARTED.name else app.sishi.domain.ProjectStatus.ACTIVE.name
         )
     }
     /** 编辑名称必须改原节点（用快照 id），绝不能变成新增。未改名就关闭不弹提示。 */
@@ -314,6 +331,7 @@ class ProjectsViewModel(
             createdAt = LocalDateTime.now().toString()
         )
         repository.addArrangement(entity)
+        repository.activateTopicForArrangement(node.id)
         shellVm.emitSnackbar("已排进日程") {
             viewModelScope.launch { repository.deleteArrangement(entity.id) }
         }

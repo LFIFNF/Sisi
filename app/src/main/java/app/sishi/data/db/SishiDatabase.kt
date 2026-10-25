@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NameUseEntity::class, RecurrenceEntity::class, ModeSettings::class, DatasetMeta::class,
         SlotScorePolicy::class, HistorySuppression::class, HistorySuppressionMember::class, HistoryExpansion::class, NodeCompletionEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class SishiDatabase : RoomDatabase() {
@@ -30,6 +30,24 @@ abstract class SishiDatabase : RoomDatabase() {
         val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE recurrence ADD COLUMN lastReminderAnchorDate TEXT DEFAULT NULL")
+            }
+        }
+
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE node ADD COLUMN status TEXT NOT NULL DEFAULT 'ACTIVE'")
+                val nodes = mutableListOf<NodeEntity>()
+                db.query("SELECT id,parentId,name,collapsed,completedAt,createdAt,sortIndex FROM node").use { c ->
+                    while (c.moveToNext()) nodes += NodeEntity(c.getString(0), if (c.isNull(1)) null else c.getString(1), c.getString(2), c.getInt(3),
+                        if (c.isNull(4)) null else c.getString(4), c.getString(5), c.getInt(6))
+                }
+                val openNodeIds = mutableListOf<String>()
+                db.query("SELECT nodeId FROM arrangement WHERE nodeId IS NOT NULL AND completedAt IS NULL").use { c ->
+                    while (c.moveToNext()) openNodeIds += c.getString(0)
+                }
+                app.sishi.domain.withInitialTopicStatuses(nodes, openNodeIds)
+                    .filter { it.status == app.sishi.domain.ProjectStatus.NOT_STARTED.name }
+                    .forEach { db.execSQL("UPDATE node SET status = 'NOT_STARTED' WHERE id = ?", arrayOf(it.id)) }
             }
         }
 
@@ -150,7 +168,7 @@ abstract class SishiDatabase : RoomDatabase() {
             require(mode == "normal" || mode == "test")
             Room.databaseBuilder(context.applicationContext, SishiDatabase::class.java,
                 if (mode == "normal") "sishi.db" else "sishi_test.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build()
         }
     }
 }

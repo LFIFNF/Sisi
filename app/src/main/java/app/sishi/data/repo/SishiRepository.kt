@@ -510,6 +510,9 @@ class SishiRepository(
         val nid = entity.nodeId
         if (nid != null) {
             val existing = dao.recurrenceForNode(nid)
+            if (existing == null) {
+                check(app.sishi.domain.effectiveStatus(dao.allNodes(), nid)?.allowsRecurrence() != false) { "项目未在进行中，无法设置重复" }
+            }
             val toSave = if (existing != null) {
                 entity.copy(
                     id = existing.id,
@@ -545,7 +548,31 @@ class SishiRepository(
 
     suspend fun setRecurrencePaused(id: String, paused: Boolean): Unit = guard {
         val existing = dao.recurrence(id) ?: error("重复规则已不存在")
+        if (!paused) {
+            val nodes = dao.allNodes()
+            existing.nodeId?.let { nid ->
+                check(app.sishi.domain.effectiveStatus(nodes, nid)?.allowsRecurrence() != false) { "项目未在进行中，请先恢复项目" }
+            }
+        }
         dao.upsertRecurrence(existing.copy(isPaused = paused))
+    }
+
+    /** 仅顶层、未完成的主题可切换状态。 */
+    suspend fun setTopicStatus(nodeId: String, status: app.sishi.domain.ProjectStatus): Boolean = guard {
+        val node = dao.nodeById(nodeId) ?: return@guard false
+        if (node.parentId != null || node.completedAt != null) return@guard false
+        if (node.status == status.name) return@guard false
+        dao.updateNode(node.copy(status = status.name))
+        true
+    }
+
+    /** 被安排后：该节点所属主题若为「未开始」则转为「正在进行」。 */
+    suspend fun activateTopicForArrangement(nodeId: String): Unit = guard {
+        val nodes = dao.allNodes()
+        val root = app.sishi.domain.rootOf(nodes, nodeId) ?: return@guard
+        if (root.completedAt != null) return@guard
+        val next = root.projectStatus().afterArrangement()
+        if (next != root.projectStatus()) dao.updateNode(root.copy(status = next.name))
     }
 
     suspend fun deleteRecurrence(id: String): Unit = guard {

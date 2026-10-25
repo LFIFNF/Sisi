@@ -21,7 +21,7 @@ object BackupCodec {
     private fun array(values: List<JSONObject>) = JSONArray().apply { values.forEach { put(it) } }
     fun payload(s: DataSnapshot): JSONObject = obj(
         "nodes" to array(s.nodes.map { obj("id" to it.id, "parentId" to it.parentId, "name" to it.name, "collapsed" to it.collapsed,
-            "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex) }),
+            "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex, "status" to it.status) }),
         "arrangements" to array(s.arrangements.map { obj("id" to it.id, "date" to it.date, "slot" to it.slot, "title" to it.title,
             "nodeId" to it.nodeId, "score" to it.score, "completedAt" to it.completedAt, "createdAt" to it.createdAt,
             "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath,
@@ -120,7 +120,8 @@ object BackupCodec {
     fun parse(p: JSONObject, revision: Long = 0, legacy: Boolean = false): DataSnapshot {
         val settings = p.getJSONObject("modeSettings")
         val base = DataSnapshot(
-            p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex")) },
+            p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex"),
+                if (it.has("status")) it.text("status") else "ACTIVE") },
             p.list("arrangements").map { ArrangementEntity(it.text("id"), it.text("date"), it.text("slot"), it.text("title"), it.nullText("nodeId"),
                 if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "", if (it.has("sourceRecurrenceId") && it.get("sourceRecurrenceId") != org.json.JSONObject.NULL) it.nullText("sourceRecurrenceId") else null) },
             p.list("spends").map { SpendEntity(it.text("id"), it.text("date"), it.int("amount"), it.text("note"), it.text("createdAt")) },
@@ -131,7 +132,10 @@ object BackupCodec {
                 singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled")), revision)
         val enrichedBase = base.copy(completions = if (p.has("completions")) p.list("completions").map {
             NodeCompletionEntity(it.text("id"), it.text("nodeId"), it.text("name"), it.text("date"), it.nullText("completedAt"), it.text("createdAt"), it.text("sourcePath"))
-        } else emptyList())
+        } else emptyList()).let { s ->
+            // 旧备份没有项目状态：与升级迁移一致，按未完成安排推断
+            if (p.list("nodes").any { !it.has("status") }) s.copy(nodes = app.sishi.domain.withInitialTopicStatuses(s.nodes, s.arrangements)) else s
+        }
         if (legacy) return enrichedBase
         return enrichedBase.copy(
             policies = p.list("policies").map { SlotScorePolicy(it.text("date"), it.text("slot"), it.text("rule")) },
@@ -161,6 +165,7 @@ object BackupCodec {
         val checked = mutableSetOf<String>()
         s.nodes.forEach { n ->
             require(n.name.isNotBlank() && n.collapsed in 0..1 && n.sortIndex >= 0)
+            require(app.sishi.domain.ProjectStatus.isValid(n.status)) { "项目状态无效" }
             n.completedAt?.let(::date); timestamp(n.createdAt)
             val visited = mutableSetOf<String>(); var p: String? = n.id
             while (p != null && p !in checked) { require(p in nodes && visited.add(p)) { "项目父级缺失或存在循环" }; p = nodes.getValue(p).parentId }

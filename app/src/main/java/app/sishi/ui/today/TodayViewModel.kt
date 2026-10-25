@@ -158,6 +158,7 @@ class TodayViewModel(
                     sourceRecurrenceId = sourceRecurrenceId
                 )
                 repository.addArrangement(entity)
+                if (nodeId != null) repository.activateTopicForArrangement(nodeId)
                 if (sourceRecurrenceId != null) {
                     repository.anchorIntervalReminder(sourceRecurrenceId, date)
                 }
