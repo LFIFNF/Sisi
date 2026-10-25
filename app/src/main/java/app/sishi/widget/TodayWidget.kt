@@ -91,6 +91,12 @@ class TodayWidget : GlanceAppWidget() {
             }
         )
         val fontScale = context.resources.configuration.fontScale
+        val optionsInfo = runCatching {
+            val appWidgetId = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+            val o = android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+            "id=$appWidgetId min=${o.getInt("appWidgetMinWidth")}x${o.getInt("appWidgetMinHeight")} " +
+                "max=${o.getInt("appWidgetMaxWidth")}x${o.getInt("appWidgetMaxHeight")}"
+        }.getOrDefault("unknown")
         provideContent {
             val token by session.state.collectAsState()
             key(token.epoch) {
@@ -118,7 +124,7 @@ class TodayWidget : GlanceAppWidget() {
                         arrangements = arrangements,
                         now = now
                     )
-                    TodayWidgetContent(snapshot, fontLevel, baseSp, token, fontScale)
+                    TodayWidgetContent(snapshot, fontLevel, baseSp, token, fontScale, optionsInfo)
                 }
             }
         }
@@ -131,8 +137,11 @@ private fun TodayWidgetContent(
     fontLevel: Int,
     baseSp: Int,
     token: app.sishi.data.session.Session,
-    fontScale: Float
+    fontScale: Float,
+    optionsInfo: String
 ) {
+    val widgetSize = androidx.glance.LocalSize.current
+    val densityDpi = androidx.glance.LocalContext.current.resources.displayMetrics.densityDpi
     val headerSp = SettingsStore.fontSp(28, fontLevel, baseSp)
     val slotSp = SettingsStore.fontSp(24, fontLevel, baseSp)
     val titleSp = SettingsStore.fontSp(26, fontLevel, baseSp)
@@ -142,7 +151,9 @@ private fun TodayWidgetContent(
     app.sishi.data.log.AppLog.d(
         "TodayWidgetFont",
         "draw mode=${token.mode} epoch=${token.epoch} percent=$fontLevel baseSp=$baseSp " +
-            "systemFontScale=$fontScale titleSp=$titleSp headerSp=$headerSp slotSp=$slotSp"
+            "systemFontScale=$fontScale titleSp=$titleSp headerSp=$headerSp slotSp=$slotSp " +
+            "size=${widgetSize.width.value.toInt()}x${widgetSize.height.value.toInt()}dp " +
+            "densityDpi=$densityDpi options=$optionsInfo"
     )
     if (titleSp > 40f || fontScale > 1.3f) {
         app.sishi.data.log.AppLog.w(
@@ -232,7 +243,7 @@ private fun TodayWidgetContent(
             // 每段含间距和分隔线仅占外层一项，外层最多 7 项，低于 Glance 的 10 项上限。
             Column(modifier = GlanceModifier.fillMaxWidth()) {
                 if (cell.current) Spacer(modifier = GlanceModifier.height(HighlightGroupGap))
-                SlotBlock(cell, slotSp, titleSp, scoreSp, fontScale)
+                SlotBlock(cell, slotSp, titleSp, scoreSp)
                 if (cell.current) Spacer(modifier = GlanceModifier.height(HighlightGroupGap))
                 if (index < snapshot.cells.lastIndex) divider()
             }
@@ -268,8 +279,7 @@ private fun TodayWidgetContent(
                     cell = cell,
                     slotSp = slotSp,
                     titleSp = titleSp,
-                    scoreSp = scoreSp,
-                    fontScale = fontScale
+                    scoreSp = scoreSp
                 )
                 if (index < snapshot.nextCells.lastIndex) {
                     divider()
@@ -284,10 +294,10 @@ private fun SlotBlock(
     cell: SlotCell,
     slotSp: Float,
     titleSp: Float,
-    scoreSp: Float,
-    fontScale: Float
+    scoreSp: Float
 ) {
-    val slotLabelWidth = (slotSp * fontScale).dp
+    // 标签宽度按 dp 固定换算，不再乘系统字体缩放（避免 sp/dp 混用）
+    val slotLabelWidth = slotSp.dp
         .coerceAtLeast(SlotLabelWidth)
     // 当前时段：整块铺「深灰底」背景（圆角），高度由右侧内容自然决定
     // （一行任务=一行高，多条任务=覆盖全部；非当前时段不设背景，不占额外空间）

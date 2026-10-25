@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 Glance；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.17`、`versionCode` 为 `73`，尚未发布。
-- **当前：v0.4.17** — 熄屏与解锁时刷新桌面小部件。详见 [v0.4.17 需求描述](docs/v0.4/v0.4.17-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.18`、`versionCode` 为 `74`，尚未发布。
+- **当前：v0.4.18** — 桌面小部件字体偶发变大：诊断日志增强与 sp/dp 修正。详见 [v0.4.18 需求描述](docs/v0.4/v0.4.18-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建
