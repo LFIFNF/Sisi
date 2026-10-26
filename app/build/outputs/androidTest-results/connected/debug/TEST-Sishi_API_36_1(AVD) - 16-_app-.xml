@@ -1,41 +1,10 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="app.sishi.data.V031DataTest" tests="33" failures="0" errors="0" skipped="0" time="23.528" timestamp="2026-10-21T20:21:02" hostname="localhost">
+<testsuite name="app.sishi.widget.TodayWidgetRemoteViewsTest" tests="2" failures="0" errors="0" skipped="0" time="0.98" timestamp="2026-10-26T16:18:45" hostname="localhost">
   <properties>
     <property name="device" value="Sishi_API_36_1(AVD) - 16" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="hidingPurgingAndRestoringOnlyChangeDisplayData" classname="app.sishi.data.V031DataTest" time="0.198" />
-  <testcase name="restoredMetadataAndPolicyRollBackTogether" classname="app.sishi.data.V031DataTest" time="0.133" />
-  <testcase name="scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic" classname="app.sishi.data.V031DataTest" time="0.105" />
-  <testcase name="firstScorePolicySurvivesSwitchesClearingAndMoves" classname="app.sishi.data.V031DataTest" time="0.182" />
-  <testcase name="migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum" classname="app.sishi.data.V031DataTest" time="0.164" />
-  <testcase name="capturedNewMemberSurvivesRenameAndSourceDeletion" classname="app.sishi.data.V031DataTest" time="0.157" />
-  <testcase name="dateFoldingIsMemoryOnlyAndIgnoresLegacyPersistedChoices" classname="app.sishi.data.V031DataTest" time="0.08" />
-  <testcase name="cancelCompleteRetainsNodeAndSingleArrangementScopes" classname="app.sishi.data.V031DataTest" time="0.239" />
-  <testcase name="migratesTwoThroughFourWithoutDroppingRecords" classname="app.sishi.data.V031DataTest" time="0.103" />
-  <testcase name="invalidRecurrenceBackupIsRejectedBeforeReplacingCurrentData" classname="app.sishi.data.V033DataTest" time="0.106" />
-  <testcase name="addUndoIsPerSubmissionAndRefusesLaterDependents" classname="app.sishi.data.V033DataTest" time="0.21" />
-  <testcase name="deletionPreservesRecordAndStandaloneCompletionAndUndoDoesNotDuplicate" classname="app.sishi.data.V033DataTest" time="0.188" />
-  <testcase name="cancelledDeletedEventStaysCancelledWhenDeletionIsUndone" classname="app.sishi.data.V033DataTest" time="0.158" />
-  <testcase name="collapsedUpdateCannotOverwriteNodeAndStaleEditorsAreRejected" classname="app.sishi.data.V033DataTest" time="0.164" />
-  <testcase name="migrationTwoThroughFivePreservesMissingSourceAndLegacyScore" classname="app.sishi.data.V033DataTest" time="0.081" />
-  <testcase name="deletingNodeUndoRestoresItsRecurrenceAtomically" classname="app.sishi.data.V033DataTest" time="0.104" />
-  <testcase name="completionUndoRejectsLaterScoreEditAtomically" classname="app.sishi.data.V033DataTest" time="0.159" />
-  <testcase name="completionUndoRestoresOriginalDatesAndCancelledFutureArrangement" classname="app.sishi.data.V033DataTest" time="0.209" />
-  <testcase name="migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix" classname="app.sishi.data.V033DataTest" time="0.108" />
-  <testcase name="deletedCompletionCanBeCancelledAndOldSessionCannotUndo" classname="app.sishi.data.V033DataTest" time="0.135" />
-  <testcase name="oldSixSurvivesEditingAndPathsFreezeThroughRenameAndMove" classname="app.sishi.data.V033DataTest" time="0.157" />
-  <testcase name="deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore" classname="app.sishi.data.V033DataTest" time="0.132" />
-  <testcase name="migratesVersionTwoWithoutDroppingData" classname="app.sishi.data.V03DataTest" time="0.108" />
-  <testcase name="restoreFailureRollsBackDataAndSettingsTogether" classname="app.sishi.data.V03DataTest" time="0.054" />
-  <testcase name="switchRequiresBackupAndOldSessionCannotWrite" classname="app.sishi.data.V03DataTest" time="0.135" />
-  <testcase name="mutationRollsBackAndNoOpDoesNotIncreaseRevision" classname="app.sishi.data.V03DataTest" time="0.055" />
-  <testcase name="exportFieldsRequireSelectionAndSubmitOnlyChosenFields" classname="app.sishi.ui.history.V032HistoryUiTest" time="3.724" />
-  <testcase name="largeFontLimitsProjectSummaryToTwoLinesAndKeepsCompletedEntryMenu" classname="app.sishi.ui.history.V032HistoryUiTest" time="1.778" />
-  <testcase name="projectRecordAndTimeAreOneVisibleNonExpandableItem" classname="app.sishi.ui.history.V032HistoryUiTest" time="1.573" />
-  <testcase name="dateYearMonthAndDayFoldWithSlotBesideTitleAndSummaryAligned" classname="app.sishi.ui.history.V032HistoryUiTest" time="2.562" />
-  <testcase name="editingLegacySixOffersOnlyFiveChoicesAndPreservesSixOnSave" classname="app.sishi.ui.projects.V033ProjectUiTest" time="3.367" />
-  <testcase name="continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput" classname="app.sishi.ui.projects.V033ProjectUiTest" time="2.944" />
-  <testcase name="failedContinueKeepsInputAndAllowsRetry" classname="app.sishi.ui.projects.V033ProjectUiTest" time="2.484" />
+  <testcase name="providerIdentityAndMetadataRemainStable" classname="app.sishi.widget.TodayWidgetRemoteViewsTest" time="0.011" />
+  <testcase name="rendersDynamicTasksWithDipSizesAndClickActions" classname="app.sishi.widget.TodayWidgetRemoteViewsTest" time="0.007" />
 </testsuite>

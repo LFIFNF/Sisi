@@ -148,10 +148,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="55"
             column="20"
-            startOffset="1323"
+            startOffset="1324"
             endLine="55"
             endColumn="59"
-            endOffset="1362"/>
+            endOffset="1363"/>
     </incident>
 
     <incident
@@ -168,10 +168,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="56"
             column="31"
-            startOffset="1394"
+            startOffset="1395"
             endLine="56"
             endColumn="65"
-            endOffset="1428"/>
+            endOffset="1429"/>
     </incident>
 
     <incident
@@ -395,46 +395,6 @@
     </incident>
 
     <incident
-        id="GradleDependency"
-        severity="warning"
-        message="A newer version of androidx.glance:glance-appwidget than 1.1.1 is available: 1.2.0">
-        <fix-replace
-            description="Change to 1.2.0"
-            family="Update versions"
-            oldString="1.1.1"
-            replacement="1.2.0"
-            priority="0"/>
-        <location
-            file="../gradle/libs.versions.toml"
-            line="12"
-            column="10"
-            startOffset="227"
-            endLine="12"
-            endColumn="17"
-            endOffset="234"/>
-    </incident>
-
-    <incident
-        id="GradleDependency"
-        severity="warning"
-        message="A newer version of androidx.glance:glance-material3 than 1.1.1 is available: 1.2.0">
-        <fix-replace
-            description="Change to 1.2.0"
-            family="Update versions"
-            oldString="1.1.1"
-            replacement="1.2.0"
-            priority="0"/>
-        <location
-            file="../gradle/libs.versions.toml"
-            line="12"
-            column="10"
-            startOffset="227"
-            endLine="12"
-            endColumn="17"
-            endOffset="234"/>
-    </incident>
-
-    <incident
         id="NewerVersionAvailable"
         severity="warning"
         message="A newer version of org.json:json than 20240303 is available: 20260814">
@@ -448,10 +408,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="57"
             column="24"
-            startOffset="1453"
+            startOffset="1454"
             endLine="57"
             endColumn="48"
-            endOffset="1477"/>
+            endOffset="1478"/>
     </incident>
 
     <incident
@@ -535,27 +495,6 @@
     </incident>
 
     <incident
-        id="ComposableNaming"
-        severity="warning"
-        message="Composable functions that return Unit should start with an uppercase letter">
-        <fix-replace
-            description="Change to Divider"
-            robot="true"
-            independent="true"
-            oldString="divider"
-            replacement="Divider"
-            priority="0"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/widget/TodayWidget.kt"
-            line="388"
-            column="13"
-            startOffset="14270"
-            endLine="388"
-            endColumn="20"
-            endOffset="14277"/>
-    </incident>
-
-    <incident
         id="ObsoleteSdkInt"
         severity="warning"
         message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.">
@@ -599,17 +538,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-                startOffset="5146"
-                endOffset="5160"/>
+                startOffset="6015"
+                endOffset="6029"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-            line="115"
+            line="132"
             column="29"
-            startOffset="5146"
-            endLine="115"
+            startOffset="6015"
+            endLine="132"
             endColumn="43"
-            endOffset="5160"/>
+            endOffset="6029"/>
     </incident>
 
     <incident
@@ -623,17 +562,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-                startOffset="5205"
-                endOffset="5219"/>
+                startOffset="6074"
+                endOffset="6088"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/projects/ProjectsScreen.kt"
-            line="116"
+            line="133"
             column="39"
-            startOffset="5205"
-            endLine="116"
+            startOffset="6074"
+            endLine="133"
             endColumn="53"
-            endOffset="5219"/>
+            endOffset="6088"/>
     </incident>
 
     <incident
@@ -671,17 +610,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="6534"
-                endOffset="6548"/>
+                startOffset="6638"
+                endOffset="6652"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="151"
+            line="153"
             column="33"
-            startOffset="6534"
-            endLine="151"
+            startOffset="6638"
+            endLine="153"
             endColumn="47"
-            endOffset="6548"/>
+            endOffset="6652"/>
     </incident>
 
     <incident
@@ -695,17 +634,41 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="28382"
-                endOffset="28396"/>
+                startOffset="6832"
+                endOffset="6846"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="697"
+            line="155"
+            column="42"
+            startOffset="6832"
+            endLine="155"
+            endColumn="56"
+            endOffset="6846"/>
+    </incident>
+
+    <incident
+        id="AutoboxingStateCreation"
+        severity="informational"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`">
+        <fix-replace
+            description="Replace with mutableIntStateOf"
+            replacement="androidx.compose.runtime.mutableIntStateOf"
+            shortenNames="true"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
+                startOffset="29262"
+                endOffset="29276"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
+            line="714"
             column="28"
-            startOffset="28382"
-            endLine="697"
+            startOffset="29262"
+            endLine="714"
             endColumn="42"
-            endOffset="28396"/>
+            endOffset="29276"/>
     </incident>
 
     <incident
@@ -719,175 +682,31 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-                startOffset="31763"
-                endOffset="31777"/>
+                startOffset="32643"
+                endOffset="32657"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/ui/today/TodayScreen.kt"
-            line="770"
+            line="787"
             column="35"
-            startOffset="31763"
-            endLine="770"
+            startOffset="32643"
+            endLine="787"
             endColumn="49"
-            endOffset="31777"/>
+            endOffset="32657"/>
     </incident>
 
     <incident
-        id="IconLauncherShape"
+        id="Overdraw"
         severity="warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
+        message="Possible overdraw: Root element paints background `@color/line` with a theme that also paints a background (inferred theme is `@style/Theme.Sishi`)">
         <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-hdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-mdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xhdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxhdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxxhdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icon used as round icon did not have a circular shape">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-hdpi/ic_launcher_round.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icon used as round icon did not have a circular shape">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-mdpi/ic_launcher_round.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icon used as round icon did not have a circular shape">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xhdpi/ic_launcher_round.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icon used as round icon did not have a circular shape">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxhdpi/ic_launcher_round.png"/>
-    </incident>
-
-    <incident
-        id="IconLauncherShape"
-        severity="warning"
-        message="Launcher icon used as round icon did not have a circular shape">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxxhdpi/ic_launcher_round.png"/>
-    </incident>
-
-    <incident
-        id="MonochromeLauncherIcon"
-        severity="warning"
-        message="The application adaptive icon is missing a monochrome tag">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26/ic_launcher.xml"
-            line="2"
-            column="1"
-            startOffset="39"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_divider.xml"
+            line="5"
+            column="5"
+            startOffset="188"
             endLine="5"
-            endColumn="17"
-            endOffset="269"/>
-    </incident>
-
-    <incident
-        id="MonochromeLauncherIcon"
-        severity="warning"
-        message="The application adaptive roundIcon is missing a monochrome tag">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26/ic_launcher_round.xml"
-            line="2"
-            column="1"
-            startOffset="39"
-            endLine="5"
-            endColumn="17"
-            endOffset="269"/>
-    </incident>
-
-    <incident
-        id="IconDuplicates"
-        severity="warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-hdpi/ic_launcher_round.png"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-hdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconDuplicates"
-        severity="warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-mdpi/ic_launcher_round.png"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-mdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconDuplicates"
-        severity="warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xhdpi/ic_launcher_round.png"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xhdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconDuplicates"
-        severity="warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxhdpi/ic_launcher_round.png"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxhdpi/ic_launcher.png"/>
-    </incident>
-
-    <incident
-        id="IconDuplicates"
-        severity="warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxxhdpi/ic_launcher_round.png"/>
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-xxxhdpi/ic_launcher.png"/>
+            endColumn="37"
+            endOffset="220"/>
     </incident>
 
     <incident
@@ -1359,8 +1178,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/data/SettingsStore.kt"
-                    startOffset="3049"
-                    endOffset="3054"/>
+                    startOffset="3481"
+                    endOffset="3486"/>
             </fix-replace>
             <fix-replace
                 description="Replace with  {"
@@ -1371,8 +1190,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/data/SettingsStore.kt"
-                    startOffset="3054"
-                    endOffset="3055"/>
+                    startOffset="3486"
+                    endOffset="3487"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -1383,8 +1202,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/data/SettingsStore.kt"
-                    startOffset="3055"
-                    endOffset="3056"/>
+                    startOffset="3487"
+                    endOffset="3488"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -1395,18 +1214,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/data/SettingsStore.kt"
-                    startOffset="3096"
-                    endOffset="3104"/>
+                    startOffset="3528"
+                    endOffset="3536"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/sishi/data/SettingsStore.kt"
-            line="45"
+            line="50"
             column="67"
-            startOffset="3025"
-            endLine="45"
+            startOffset="3457"
+            endLine="50"
             endColumn="97"
-            endOffset="3055"/>
+            endOffset="3487"/>
     </incident>
 
     <incident
@@ -1414,49 +1233,49 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for work-runtime-ktx"
+            description="Replace with new library catalog declaration for androidx-work-runtime-ktx"
             robot="true">
             <fix-replace
-                description="Replace with workRuntimeKtxVersion = &quot;2.10.1&quot;..."
+                description="Replace with workRuntimeKtx = &quot;2.10.1&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="workRuntimeKtxVersion = &quot;2.10.1&quot;&#xA;"
+                replacement="workRuntimeKtx = &quot;2.10.1&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="295"
-                    endOffset="295"/>
+                    startOffset="278"
+                    endOffset="278"/>
             </fix-replace>
             <fix-replace
-                description="Replace with work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtxVersion&quot; }..."
+                description="Replace with androidx-work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtx&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtxVersion&quot; }&#xA;"
+                replacement="androidx-work-runtime-ktx = { module = &quot;androidx.work:work-runtime-ktx&quot;, version.ref = &quot;workRuntimeKtx&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="3035"
-                    endOffset="3035"/>
+                    startOffset="2081"
+                    endOffset="2081"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.work.runtime.ktx"
+                description="Replace with libs.androidx.work.runtime.ktx"
                 robot="true"
-                replacement="libs.work.runtime.ktx"
+                replacement="libs.androidx.work.runtime.ktx"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
-                    startOffset="1323"
-                    endOffset="1362"/>
+                    startOffset="1324"
+                    endOffset="1363"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*projectDir}/build.gradle.kts"
             line="55"
             column="20"
-            startOffset="1323"
+            startOffset="1324"
             endLine="55"
             endColumn="59"
-            endOffset="1362"/>
+            endOffset="1363"/>
     </incident>
 
     <incident
@@ -1464,49 +1283,49 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for room-testing"
+            description="Replace with new library catalog declaration for androidx-room-testing"
             robot="true">
             <fix-replace
-                description="Replace with roomTestingVersion = &quot;2.7.0&quot;..."
+                description="Replace with roomTesting = &quot;2.7.0&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="roomTestingVersion = &quot;2.7.0&quot;&#xA;"
+                replacement="roomTesting = &quot;2.7.0&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="295"
-                    endOffset="295"/>
+                    startOffset="278"
+                    endOffset="278"/>
             </fix-replace>
             <fix-replace
-                description="Replace with room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTestingVersion&quot; }..."
+                description="Replace with androidx-room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTesting&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTestingVersion&quot; }&#xA;"
+                replacement="androidx-room-testing = { module = &quot;androidx.room:room-testing&quot;, version.ref = &quot;roomTesting&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="3035"
-                    endOffset="3035"/>
+                    startOffset="2081"
+                    endOffset="2081"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.room.testing"
+                description="Replace with libs.androidx.room.testing"
                 robot="true"
-                replacement="libs.room.testing"
+                replacement="libs.androidx.room.testing"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
-                    startOffset="1394"
-                    endOffset="1428"/>
+                    startOffset="1395"
+                    endOffset="1429"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*projectDir}/build.gradle.kts"
             line="56"
             column="31"
-            startOffset="1394"
+            startOffset="1395"
             endLine="56"
             endColumn="65"
-            endOffset="1428"/>
+            endOffset="1429"/>
     </incident>
 
     <incident
@@ -1514,13 +1333,13 @@
         severity="warning"
         message="Use version catalog instead">
         <fix-composite
-            description="Replace with new library catalog declaration for json-json"
+            description="Replace with new library catalog declaration for json"
             robot="true">
             <fix-replace
-                description="Replace with jsonVersion = &quot;20240303&quot;..."
+                description="Replace with json = &quot;20240303&quot;..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="jsonVersion = &quot;20240303&quot;&#xA;"
+                replacement="json = &quot;20240303&quot;&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
@@ -1528,49 +1347,91 @@
                     endOffset="26"/>
             </fix-replace>
             <fix-replace
-                description="Replace with json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonVersion&quot; }..."
+                description="Replace with json = { module = &quot;org.json:json&quot;, version.ref = &quot;json&quot; }..."
                 robot="true"
                 oldString="_lint_insert_begin_"
-                replacement="json-json = { module = &quot;org.json:json&quot;, version.ref = &quot;jsonVersion&quot; }&#xA;"
+                replacement="json = { module = &quot;org.json:json&quot;, version.ref = &quot;json&quot; }&#xA;"
                 priority="0">
                 <range
                     file="../gradle/libs.versions.toml"
-                    startOffset="2098"
-                    endOffset="2098"/>
+                    startOffset="2081"
+                    endOffset="2081"/>
             </fix-replace>
             <fix-replace
-                description="Replace with libs.json.json"
+                description="Replace with libs.json"
                 robot="true"
-                replacement="libs.json.json"
+                replacement="libs.json"
                 priority="0">
                 <range
                     file="${:app*projectDir}/build.gradle.kts"
-                    startOffset="1453"
-                    endOffset="1477"/>
+                    startOffset="1454"
+                    endOffset="1478"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*projectDir}/build.gradle.kts"
             line="57"
             column="24"
-            startOffset="1453"
+            startOffset="1454"
             endLine="57"
             endColumn="48"
-            endOffset="1477"/>
+            endOffset="1478"/>
     </incident>
 
     <incident
         id="HardcodedText"
         severity="warning"
-        message="Hardcoded string &quot;↻&quot;, should use `@string` resource">
+        message="Hardcoded string &quot;+&quot;, should use `@string` resource">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today.xml"
+            line="32"
+            column="13"
+            startOffset="1148"
+            endLine="32"
+            endColumn="29"
+            endOffset="1164"/>
+    </incident>
+
+    <incident
+        id="HardcodedText"
+        severity="warning"
+        message="Hardcoded string &quot;暂无安排&quot;, should use `@string` resource">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today.xml"
+            line="81"
+            column="9"
+            startOffset="2682"
+            endLine="81"
+            endColumn="28"
+            endOffset="2701"/>
+    </incident>
+
+    <incident
+        id="HardcodedText"
+        severity="warning"
+        message="Hardcoded string &quot;无法打开数据，请进入应用查看&quot;, should use `@string` resource">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_error.xml"
+            line="16"
+            column="9"
+            startOffset="587"
+            endLine="16"
+            endColumn="38"
+            endOffset="616"/>
+    </incident>
+
+    <incident
+        id="HardcodedText"
+        severity="warning"
+        message="Hardcoded string &quot;+&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="37"
+            line="31"
             column="13"
-            startOffset="1324"
-            endLine="37"
+            startOffset="1084"
+            endLine="31"
             endColumn="29"
-            endOffset="1340"/>
+            endOffset="1100"/>
     </incident>
 
     <incident
@@ -1579,12 +1440,12 @@
         message="Hardcoded string &quot;早&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="69"
+            line="63"
             column="13"
-            startOffset="2357"
-            endLine="69"
+            startOffset="2117"
+            endLine="63"
             endColumn="29"
-            endOffset="2373"/>
+            endOffset="2133"/>
     </incident>
 
     <incident
@@ -1593,12 +1454,12 @@
         message="Hardcoded string &quot;英语 +4&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="80"
+            line="74"
             column="13"
-            startOffset="2737"
-            endLine="80"
+            startOffset="2497"
+            endLine="74"
             endColumn="33"
-            endOffset="2757"/>
+            endOffset="2517"/>
     </incident>
 
     <incident
@@ -1607,12 +1468,12 @@
         message="Hardcoded string &quot;午&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="110"
+            line="104"
             column="13"
-            startOffset="3693"
-            endLine="110"
+            startOffset="3453"
+            endLine="104"
             endColumn="29"
-            endOffset="3709"/>
+            endOffset="3469"/>
     </incident>
 
     <incident
@@ -1621,12 +1482,12 @@
         message="Hardcoded string &quot;设计 +6&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="120"
+            line="114"
             column="13"
-            startOffset="4029"
-            endLine="120"
+            startOffset="3789"
+            endLine="114"
             endColumn="33"
-            endOffset="4049"/>
+            endOffset="3809"/>
     </incident>
 
     <incident
@@ -1635,12 +1496,12 @@
         message="Hardcoded string &quot;晚&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="149"
+            line="143"
             column="13"
-            startOffset="4941"
-            endLine="149"
+            startOffset="4701"
+            endLine="143"
             endColumn="29"
-            endOffset="4957"/>
+            endOffset="4717"/>
     </incident>
 
     <incident
@@ -1649,12 +1510,12 @@
         message="Hardcoded string &quot;吃饭&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="159"
+            line="153"
             column="13"
-            startOffset="5277"
-            endLine="159"
+            startOffset="5037"
+            endLine="153"
             endColumn="30"
-            endOffset="5294"/>
+            endOffset="5054"/>
     </incident>
 
     <incident
@@ -1663,12 +1524,12 @@
         message="Hardcoded string &quot;夜&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="188"
+            line="182"
             column="13"
-            startOffset="6186"
-            endLine="188"
+            startOffset="5946"
+            endLine="182"
             endColumn="29"
-            endOffset="6202"/>
+            endOffset="5962"/>
     </incident>
 
     <incident
@@ -1677,12 +1538,12 @@
         message="Hardcoded string &quot;睡觉&quot;, should use `@string` resource">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/layout/widget_today_preview.xml"
-            line="198"
+            line="192"
             column="13"
-            startOffset="6522"
-            endLine="198"
+            startOffset="6282"
+            endLine="192"
             endColumn="30"
-            endOffset="6539"/>
+            endOffset="6299"/>
     </incident>
 
 </incidents>

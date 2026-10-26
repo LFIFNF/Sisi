@@ -1,86 +1,122 @@
 [
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\xml_data_extraction_rules.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\xml\\data_extraction_rules.xml"
+        "merged": "app.sishi.app-debug-64:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "app.sishi.app-main-66:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xxhdpi\\ic_launcher.png"
+        "merged": "app.sishi.app-debug-64:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "app.sishi.app-main-66:/drawable/ic_launcher_monochrome.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xxxhdpi\\ic_launcher.png"
+        "merged": "app.sishi.app-debug-64:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xxxhdpi\\ic_launcher_round.png"
+        "merged": "app.sishi.app-debug-64:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-hdpi/ic_launcher_round.png"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-hdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-hdpi\\ic_launcher.png"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_slot.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_slot.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\layout_widget_today_loading.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\layout\\widget_today_loading.xml"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_error.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_error.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-anydpi-v26\\ic_launcher.xml"
+        "merged": "app.sishi.app-debug-64:/xml_log_file_paths.xml.flat",
+        "source": "app.sishi.app-main-66:/xml/log_file_paths.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xhdpi\\ic_launcher.png"
+        "merged": "app.sishi.app-debug-64:/drawable_widget_bg.xml.flat",
+        "source": "app.sishi.app-main-66:/drawable/widget_bg.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-mdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-mdpi\\ic_launcher.png"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_preview.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_preview.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\xml_backup_rules.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\xml\\backup_rules.xml"
+        "merged": "app.sishi.app-debug-64:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xxxhdpi/ic_launcher.png"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-mdpi\\ic_launcher_round.png"
+        "merged": "app.sishi.app-debug-64:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-mdpi/ic_launcher.png"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\drawable_widget_bg.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\drawable\\widget_bg.xml"
+        "merged": "app.sishi.app-debug-64:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-mdpi/ic_launcher_round.png"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\layout_widget_today_preview.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\layout\\widget_today_preview.xml"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_spacer_6.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_spacer_6.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+        "merged": "app.sishi.app-debug-64:/xml_today_widget_info.xml.flat",
+        "source": "app.sishi.app-main-66:/xml/today_widget_info.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xxhdpi\\ic_launcher_round.png"
+        "merged": "app.sishi.app-debug-64:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "app.sishi.app-main-66:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-xhdpi\\ic_launcher_round.png"
+        "merged": "app.sishi.app-debug-64:/drawable_widget_slot_highlight.xml.flat",
+        "source": "app.sishi.app-main-66:/drawable/widget_slot_highlight.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\xml_today_widget_info.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\xml\\today_widget_info.xml"
+        "merged": "app.sishi.app-debug-64:/xml_data_extraction_rules.xml.flat",
+        "source": "app.sishi.app-main-66:/xml/data_extraction_rules.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\drawable_widget_slot_highlight.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\drawable\\widget_slot_highlight.xml"
+        "merged": "app.sishi.app-debug-64:/xml_backup_rules.xml.flat",
+        "source": "app.sishi.app-main-66:/xml/backup_rules.xml"
     },
     {
-        "merged": "app.sishi.app-debug-70:/layout_widget_today_preview.xml.flat",
-        "source": "app.sishi.app-main-72:/layout/widget_today_preview.xml"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\mipmap-hdpi\\ic_launcher_round.png"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_task_current.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_task_current.xml"
     },
     {
-        "merged": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-debug-70:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\sspgf\\.gradle\\daemon\\9.1.0\\app.sishi.app-main-72:\\drawable\\ic_launcher_foreground.xml"
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_loading.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_loading.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_slot_current.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_slot_current.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_task.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_task.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/layout_widget_today_divider.xml.flat",
+        "source": "app.sishi.app-main-66:/layout/widget_today_divider.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "app.sishi.app-main-66:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "app.sishi.app-debug-64:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "app.sishi.app-main-66:/mipmap-xxhdpi/ic_launcher.png"
     }
 ]

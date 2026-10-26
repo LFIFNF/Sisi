@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "app.sishi.app-mergeDebugResources-68:/values-v30/values-v30.xml",
+            "outputFile": "app.sishi.app-mergeDebugResources-62:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\156a676541197c81d92d68b8ff0bcbf4\\workspace\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\8be3ff93903533ce5e55535778fd0a2f\\workspace\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

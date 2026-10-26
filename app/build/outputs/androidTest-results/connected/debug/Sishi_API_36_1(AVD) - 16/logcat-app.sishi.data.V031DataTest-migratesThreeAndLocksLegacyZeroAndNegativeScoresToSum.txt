@@ -1,2 +1,0 @@
-10-21 20:20:39.161  5925  5946 I TestRunner: started: migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum(app.sishi.data.V031DataTest)
-10-21 20:20:39.338  5925  5946 I TestRunner: finished: migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum(app.sishi.data.V031DataTest)

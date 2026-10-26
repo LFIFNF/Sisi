@@ -82,6 +82,22 @@
     </issue>
 
     <issue
+        id="NewApi"
+        severity="Error"
+        message="Call requires API level 28 (current min is 26): `android.content.pm.PackageInfo#getLongVersionCode`"
+        category="Correctness"
+        priority="6"
+        summary="Calling new methods on older versions"
+        explanation="This check scans through all the Android API calls in the application and warns about any calls that are not available on **all** versions targeted by this application (according to its minimum SDK attribute in the manifest).&#xA;&#xA;If you really want to use this API and don&apos;t need to support older devices just set the `minSdkVersion` in your `build.gradle` or `AndroidManifest.xml` files.&#xA;&#xA;If your code is **deliberately** accessing newer APIs, and you have ensured (e.g. with conditional execution) that this code will only ever be called on a supported platform, then you can annotate your class or method with the `@TargetApi` annotation specifying the local minimum SDK to apply, such as `@TargetApi(11)`, such that this check considers 11 rather than your manifest file&apos;s minimum SDK as the required API level.&#xA;&#xA;If you are deliberately setting `android:` attributes in style definitions, make sure you place this in a `values-v`*NN* folder in order to avoid running into runtime conflicts on certain devices where manufacturers have added custom attributes whose ids conflict with the new ones on later platforms.&#xA;&#xA;Similarly, you can use tools:targetApi=&quot;11&quot; in an XML file to indicate that the element will only be inflated in an adequate context."
+        errorLine1="            appendLine(&quot;版本: ${info?.versionName} (${info?.longVersionCode})&quot;)"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\java\app\sishi\data\log\AppLog.kt"
+            line="56"
+            column="59"/>
+    </issue>
+
+    <issue
         id="UnusedAttribute"
         severity="Warning"
         message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 26)"
@@ -402,38 +418,6 @@
     </issue>
 
     <issue
-        id="GradleDependency"
-        severity="Warning"
-        message="A newer version of androidx.glance:glance-appwidget than 1.1.1 is available: 1.2.0"
-        category="Correctness"
-        priority="4"
-        summary="Obsolete Gradle Dependency"
-        explanation="This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
-        errorLine1="glance = &quot;1.1.1&quot;"
-        errorLine2="         ~~~~~~~">
-        <location
-            file="E:\sisi\gradle\libs.versions.toml"
-            line="12"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="GradleDependency"
-        severity="Warning"
-        message="A newer version of androidx.glance:glance-material3 than 1.1.1 is available: 1.2.0"
-        category="Correctness"
-        priority="4"
-        summary="Obsolete Gradle Dependency"
-        explanation="This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
-        errorLine1="glance = &quot;1.1.1&quot;"
-        errorLine2="         ~~~~~~~">
-        <location
-            file="E:\sisi\gradle\libs.versions.toml"
-            line="12"
-            column="10"/>
-    </issue>
-
-    <issue
         id="NewerVersionAvailable"
         severity="Warning"
         message="A newer version of org.json:json than 20240303 is available: 20260814"
@@ -514,22 +498,6 @@
     </issue>
 
     <issue
-        id="ComposableNaming"
-        severity="Warning"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        category="Correctness"
-        priority="3"
-        summary="Incorrect naming for @Composable functions"
-        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
-        errorLine1="private fun divider() {"
-        errorLine2="            ~~~~~~~">
-        <location
-            file="E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt"
-            line="388"
-            column="13"/>
-    </issue>
-
-    <issue
         id="ObsoleteSdkInt"
         severity="Warning"
         message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
@@ -569,7 +537,7 @@
         errorLine2="                            ~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt"
-            line="115"
+            line="132"
             column="29"/>
     </issue>
 
@@ -585,7 +553,7 @@
         errorLine2="                                      ~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt"
-            line="116"
+            line="133"
             column="39"/>
     </issue>
 
@@ -617,8 +585,24 @@
         errorLine2="                                ~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt"
-            line="151"
+            line="153"
             column="33"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        severity="Hint"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        category="Performance"
+        priority="3"
+        summary="`State&lt;T>` will autobox values assigned to this state. Use a specialized state type instead."
+        explanation="Calling `mutableStateOf&lt;T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+        errorLine1="    var todayScrollRequest by remember { mutableStateOf(0) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt"
+            line="155"
+            column="42"/>
     </issue>
 
     <issue
@@ -633,7 +617,7 @@
         errorLine2="                           ~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt"
-            line="697"
+            line="714"
             column="28"/>
     </issue>
 
@@ -649,8 +633,24 @@
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt"
-            line="770"
+            line="787"
             column="35"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        severity="Warning"
+        message="Possible overdraw: Root element paints background `@color/line` with a theme that also paints a background (inferred theme is `@style/Theme.Sishi`)"
+        category="Performance"
+        priority="3"
+        summary="Overdraw: Painting regions more than once"
+        explanation="If you set a background drawable on a root view, then you should use a custom theme where the theme background is null. Otherwise, the theme background will be painted first, only to have your custom background completely cover it; this is called &quot;overdraw&quot;.&#xA;&#xA;NOTE: This detector relies on figuring out which layouts are associated with which activities based on scanning the Java code, and it&apos;s currently doing that using an inexact pattern matching algorithm. Therefore, it can incorrectly conclude which activity the layout is associated with and then wrongly complain that a background-theme is hidden.&#xA;&#xA;If you want your custom background on multiple pages, then you should consider making a custom theme with your custom background and just using that theme instead of a root element background.&#xA;&#xA;Of course it&apos;s possible that your custom drawable is translucent and you want it to be mixed with the background. However, you will get better performance if you pre-mix the background with your drawable and use that resulting image or color as a custom theme background instead."
+        errorLine1="    android:background=&quot;@color/line&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\res\layout\widget_today_divider.xml"
+            line="5"
+            column="5"/>
     </issue>
 
     <issue
@@ -766,225 +766,19 @@
     </issue>
 
     <issue
-        id="IconLauncherShape"
+        id="UnusedResources"
         severity="Warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icon used as round icon did not have a circular shape"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icon used as round icon did not have a circular shape"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icon used as round icon did not have a circular shape"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icon used as round icon did not have a circular shape"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png"/>
-    </issue>
-
-    <issue
-        id="IconLauncherShape"
-        severity="Warning"
-        message="Launcher icon used as round icon did not have a circular shape"
-        category="Usability:Icons"
-        priority="6"
-        summary="The launcher icon shape should use a distinct silhouette"
-        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png"/>
-    </issue>
-
-    <issue
-        id="MonochromeLauncherIcon"
-        severity="Warning"
-        message="The application adaptive icon is missing a monochrome tag"
-        category="Usability:Icons"
-        priority="6"
-        summary="Monochrome icon is not defined"
-        explanation="If `android:roundIcon` and `android:icon` are both in your manifest, you must either remove the reference to `android:roundIcon` if it is not needed; or, supply the monochrome icon in the drawable defined by the `android:roundIcon` and `android:icon` attribute.&#xA;&#xA;For example, if `android:roundIcon` and `android:icon` are both in the manifest, a launcher might choose to use `android:roundIcon` over `android:icon` to display the adaptive app icon. Therefore, your themed application iconwill not show if your monochrome attribute is not also specified in `android:roundIcon`."
-        errorLine1="&lt;adaptive-icon xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
-        errorLine2="^">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="MonochromeLauncherIcon"
-        severity="Warning"
-        message="The application adaptive roundIcon is missing a monochrome tag"
-        category="Usability:Icons"
-        priority="6"
-        summary="Monochrome icon is not defined"
-        explanation="If `android:roundIcon` and `android:icon` are both in your manifest, you must either remove the reference to `android:roundIcon` if it is not needed; or, supply the monochrome icon in the drawable defined by the `android:roundIcon` and `android:icon` attribute.&#xA;&#xA;For example, if `android:roundIcon` and `android:icon` are both in the manifest, a launcher might choose to use `android:roundIcon` over `android:icon` to display the adaptive app icon. Therefore, your themed application iconwill not show if your monochrome attribute is not also specified in `android:roundIcon`."
-        errorLine1="&lt;adaptive-icon xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
-        errorLine2="^">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher_round.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        severity="Warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
-        category="Usability:Icons"
+        message="The resource `R.string.widget_preview_score` appears to be unused"
+        category="Performance"
         priority="3"
-        summary="Duplicated icons under different names"
-        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;widget_preview_score&quot;>+10&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png"/>
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        severity="Warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
-        category="Usability:Icons"
-        priority="3"
-        summary="Duplicated icons under different names"
-        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png"/>
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        severity="Warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
-        category="Usability:Icons"
-        priority="3"
-        summary="Duplicated icons under different names"
-        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png"/>
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        severity="Warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
-        category="Usability:Icons"
-        priority="3"
-        summary="Duplicated icons under different names"
-        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png"/>
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        severity="Warning"
-        message="The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
-        category="Usability:Icons"
-        priority="3"
-        summary="Duplicated icons under different names"
-        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png"/>
-        <location
-            file="E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher.png"/>
+            file="E:\sisi\app\src\main\res\values\strings.xml"
+            line="7"
+            column="13"/>
     </issue>
 
     <issue
@@ -1111,7 +905,7 @@
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\java\app\sishi\data\SettingsStore.kt"
-            line="45"
+            line="50"
             column="67"/>
     </issue>
 
@@ -1166,16 +960,64 @@
     <issue
         id="HardcodedText"
         severity="Warning"
-        message="Hardcoded string &quot;↻&quot;, should use `@string` resource"
+        message="Hardcoded string &quot;+&quot;, should use `@string` resource"
         category="Internationalization"
         priority="5"
         summary="Hardcoded text"
         explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
-        errorLine1="            android:text=&quot;↻&quot;"
+        errorLine1="            android:text=&quot;+&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\res\layout\widget_today.xml"
+            line="32"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="HardcodedText"
+        severity="Warning"
+        message="Hardcoded string &quot;暂无安排&quot;, should use `@string` resource"
+        category="Internationalization"
+        priority="5"
+        summary="Hardcoded text"
+        explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
+        errorLine1="        android:text=&quot;暂无安排&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\res\layout\widget_today.xml"
+            line="81"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="HardcodedText"
+        severity="Warning"
+        message="Hardcoded string &quot;无法打开数据，请进入应用查看&quot;, should use `@string` resource"
+        category="Internationalization"
+        priority="5"
+        summary="Hardcoded text"
+        explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
+        errorLine1="        android:text=&quot;无法打开数据，请进入应用查看&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="E:\sisi\app\src\main\res\layout\widget_today_error.xml"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="HardcodedText"
+        severity="Warning"
+        message="Hardcoded string &quot;+&quot;, should use `@string` resource"
+        category="Internationalization"
+        priority="5"
+        summary="Hardcoded text"
+        explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
+        errorLine1="            android:text=&quot;+&quot;"
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="37"
+            line="31"
             column="13"/>
     </issue>
 
@@ -1191,7 +1033,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="69"
+            line="63"
             column="13"/>
     </issue>
 
@@ -1207,7 +1049,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="80"
+            line="74"
             column="13"/>
     </issue>
 
@@ -1223,7 +1065,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="110"
+            line="104"
             column="13"/>
     </issue>
 
@@ -1239,7 +1081,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="120"
+            line="114"
             column="13"/>
     </issue>
 
@@ -1255,7 +1097,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="149"
+            line="143"
             column="13"/>
     </issue>
 
@@ -1271,7 +1113,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="159"
+            line="153"
             column="13"/>
     </issue>
 
@@ -1287,7 +1129,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="188"
+            line="182"
             column="13"/>
     </issue>
 
@@ -1303,7 +1145,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~">
         <location
             file="E:\sisi\app\src\main\res\layout\widget_today_preview.xml"
-            line="198"
+            line="192"
             column="13"/>
     </issue>
 

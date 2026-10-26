@@ -1,2 +1,0 @@
-10-21 20:20:38.470  5925  5946 I TestRunner: started: hidingPurgingAndRestoringOnlyChangeDisplayData(app.sishi.data.V031DataTest)
-10-21 20:20:38.703  5925  5946 I TestRunner: finished: hidingPurgingAndRestoringOnlyChangeDisplayData(app.sishi.data.V031DataTest)

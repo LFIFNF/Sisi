@@ -1,5 +1,5 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.configuration.updateBuildConfiguration": "automatic",
     "terminal.integrated.env.windows": {
         "ANDROID_HOME": "C:\\Users\\sspgf\\AppData\\Local\\Android\\Sdk",
         "ANDROID_AVD_HOME": "${workspaceFolder}\\.android-local\\avd",

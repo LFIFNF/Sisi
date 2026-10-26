@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.sishi"
-    android:versionCode="62"
-    android:versionName="0.4.6" >
+    android:versionCode="77"
+    android:versionName="0.4.21" >
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -78,44 +78,19 @@
                 <action android:name="app.sishi.action.REFRESH_WIDGET" />
             </intent-filter>
         </receiver>
-
-        <activity
-            android:name="androidx.glance.appwidget.action.ActionTrampolineActivity"
-            android:enabled="true"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:theme="@android:style/Theme.NoDisplay" />
-        <activity
-            android:name="androidx.glance.appwidget.action.InvisibleActionTrampolineActivity"
-            android:enabled="true"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:noHistory="true"
-            android:taskAffinity="androidx.glance.appwidget.ListAdapterCallbackTrampoline"
-            android:theme="@style/Widget.Glance.AppWidget.CallbackTrampoline" />
-
         <receiver
-            android:name="androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver"
-            android:enabled="true"
+            android:name="app.sishi.widget.AddFromWidgetReceiver"
             android:exported="false" />
-        <receiver
-            android:name="androidx.glance.appwidget.UnmanagedSessionReceiver"
-            android:enabled="true"
-            android:exported="false" />
-        <receiver
-            android:name="androidx.glance.appwidget.MyPackageReplacedReceiver"
-            android:enabled="true"
-            android:exported="false" >
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
 
-        <service
-            android:name="androidx.glance.appwidget.GlanceRemoteViewsService"
-            android:exported="true"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
-
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="app.sishi.logs"
+            android:exported="false"
+            android:grantUriPermissions="true" >
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/log_file_paths" />
+        </provider>
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="app.sishi.androidx-startup"
@@ -225,10 +200,6 @@
                 <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
             </intent-filter>
         </receiver>
-
-        <service
-            android:name="androidx.core.widget.RemoteViewsCompatService"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <activity
             android:name="androidx.activity.ComponentActivity"

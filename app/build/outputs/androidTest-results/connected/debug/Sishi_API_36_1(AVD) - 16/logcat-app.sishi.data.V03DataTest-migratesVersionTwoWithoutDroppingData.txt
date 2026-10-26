@@ -1,6 +1,0 @@
-10-21 20:20:41.869  5925  5946 I TestRunner: started: migratesVersionTwoWithoutDroppingData(app.sishi.data.V03DataTest)
-10-21 20:20:41.889  1142  1142 D ShortcutAndWidgetContainer: appWidgetScale - [x,y]: [1.0,1.0]
-10-21 20:20:41.889  1142  1142 D NavigableAppWidgetHostView: updateScale - [fitScale,bounceScale]: [1.0,1.0]
-10-21 20:20:41.923  1142  1142 D ShortcutAndWidgetContainer: appWidgetScale - [x,y]: [1.0,1.0]
-10-21 20:20:41.923  1142  1142 D NavigableAppWidgetHostView: updateScale - [fitScale,bounceScale]: [1.0,1.0]
-10-21 20:20:41.957  5925  5946 I TestRunner: finished: migratesVersionTwoWithoutDroppingData(app.sishi.data.V03DataTest)

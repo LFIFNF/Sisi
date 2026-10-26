@@ -4,24 +4,7 @@
             "outputFile": "app.sishi.test.app-mergeDebugAndroidTestResources-39:/values-pa/values-pa.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\a82d7a998455b0b3dc856641439df6df\\workspace\\transformed\\core-1.15.0\\res\\values-pa\\values-pa.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,153,255,355,456,558,656,785",
-                        "endColumns": "97,101,99,100,101,97,128,100",
-                        "endOffsets": "148,250,350,451,553,651,780,881"
-                    },
-                    "to": {
-                        "startLines": "3,4,5,6,7,8,9,26",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "179,277,379,479,580,682,780,2252",
-                        "endColumns": "97,101,99,100,101,97,128,100",
-                        "endOffsets": "272,374,474,575,677,775,904,2348"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\08e15c92bd3d4852814148b2f75f9be7\\workspace\\transformed\\ui-release\\res\\values-pa\\values-pa.xml",
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\8a30fd5c33f1356e9f7ee77662ee7a6e\\workspace\\transformed\\ui-release\\res\\values-pa\\values-pa.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -35,6 +18,23 @@
                         "startOffsets": "105,909,1002,1085,1177,1276,1364,1442,1540,1628,1712,1791,1872,1944,2027,2102,2177,2353,2433,2499",
                         "endColumns": "73,92,82,91,98,87,77,97,87,83,78,80,71,82,74,74,74,79,65,117",
                         "endOffsets": "174,997,1080,1172,1271,1359,1437,1535,1623,1707,1786,1867,1939,2022,2097,2172,2247,2428,2494,2612"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\f4e968bd7eddebb95777314a2c41d59b\\workspace\\transformed\\core-1.15.0\\res\\values-pa\\values-pa.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,153,255,355,456,558,656,785",
+                        "endColumns": "97,101,99,100,101,97,128,100",
+                        "endOffsets": "148,250,350,451,553,651,780,881"
+                    },
+                    "to": {
+                        "startLines": "3,4,5,6,7,8,9,26",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "179,277,379,479,580,682,780,2252",
+                        "endColumns": "97,101,99,100,101,97,128,100",
+                        "endOffsets": "272,374,474,575,677,775,904,2348"
                     }
                 }
             ]

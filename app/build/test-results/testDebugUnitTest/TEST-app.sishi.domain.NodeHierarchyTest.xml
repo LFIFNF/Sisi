@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.NodeHierarchyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-21T19:32:02.062Z" hostname="DESKTOP-GQ9JSTA" time="0.016">
+<testsuite name="app.sishi.domain.NodeHierarchyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-26T16:07:45.685Z" hostname="DESKTOP-GQ9JSTA" time="0.027">
   <properties/>
-  <testcase name="traversalPreservesDepthFirstSiblingOrder" classname="app.sishi.domain.NodeHierarchyTest" time="0.001"/>
+  <testcase name="traversalPreservesDepthFirstSiblingOrder" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="traversalTerminatesOnCycleWithoutIncludingSelfOrDuplicates" classname="app.sishi.domain.NodeHierarchyTest" time="0.001"/>
-  <testcase name="traversalHandlesDeepTreesWithoutRecursion" classname="app.sishi.domain.NodeHierarchyTest" time="0.013"/>
+  <testcase name="traversalHandlesDeepTreesWithoutRecursion" classname="app.sishi.domain.NodeHierarchyTest" time="0.024"/>
   <testcase name="rejectsMovingIntoAnExistingCycle" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="allowsTopLevelSiblingAndUnrelatedParent" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="includesCompletedDescendantsAndRejectsMissingTargets" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
-  <testcase name="rejectsReorderingBesideDescendantWhenParentWouldBeSelfOrDescendant" classname="app.sishi.domain.NodeHierarchyTest" time="0.001"/>
+  <testcase name="rejectsReorderingBesideDescendantWhenParentWouldBeSelfOrDescendant" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="rejectsSelfChildAndDeepDescendant" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="validTreeIsUnchangedByRepair" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>
   <testcase name="repairBreaksEachCycleOncePreservingAllOtherFields" classname="app.sishi.domain.NodeHierarchyTest" time="0.0"/>

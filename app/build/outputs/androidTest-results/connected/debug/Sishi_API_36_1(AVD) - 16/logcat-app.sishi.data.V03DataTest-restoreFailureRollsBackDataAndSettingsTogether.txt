@@ -1,2 +1,0 @@
-10-21 20:20:41.962  5925  5946 I TestRunner: started: restoreFailureRollsBackDataAndSettingsTogether(app.sishi.data.V03DataTest)
-10-21 20:20:42.012  5925  5946 I TestRunner: finished: restoreFailureRollsBackDataAndSettingsTogether(app.sishi.data.V03DataTest)

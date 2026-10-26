@@ -177,9 +177,9 @@ document.getElementById(id).style.display = 'none';
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
   <header class="mdl-layout__header">
     <div class="mdl-layout__header-row">
-      <span class="mdl-layout-title">Lint Report: 78 warnings and 7 hints</span>
+      <span class="mdl-layout-title">Lint Report: 1 error, 63 warnings and 8 hints</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Thu Oct 22 04:20:10 CST 2026 by AGP (8.13.0)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Tue Oct 27 00:12:19 CST 2026 by AGP (8.13.0)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -187,20 +187,18 @@ document.getElementById(id).style.display = 'none';
     <nav class="mdl-navigation">
       <a class="mdl-navigation__link" href="#overview"><i class="material-icons">dashboard</i>Overview</a>
       <a class="mdl-navigation__link" href="#ApplySharedPref"><i class="material-icons warning-icon">warning</i>Use <code>apply()</code> on <code>SharedPreferences</code> (5)</a>
+      <a class="mdl-navigation__link" href="#NewApi"><i class="material-icons error-icon">error</i>Calling new methods on older versions (1)</a>
       <a class="mdl-navigation__link" href="#UnusedAttribute"><i class="material-icons warning-icon">warning</i>Attribute unused on older versions (6)</a>
       <a class="mdl-navigation__link" href="#AndroidGradlePluginVersion"><i class="material-icons warning-icon">warning</i>Obsolete Android Gradle Plugin Version (1)</a>
-      <a class="mdl-navigation__link" href="#GradleDependency"><i class="material-icons warning-icon">warning</i>Obsolete Gradle Dependency (15)</a>
+      <a class="mdl-navigation__link" href="#GradleDependency"><i class="material-icons warning-icon">warning</i>Obsolete Gradle Dependency (13)</a>
       <a class="mdl-navigation__link" href="#NewerVersionAvailable"><i class="material-icons warning-icon">warning</i>Newer Library Versions Available (5)</a>
-      <a class="mdl-navigation__link" href="#ComposableNaming"><i class="material-icons warning-icon">warning</i>Incorrect naming for @Composable functions (1)</a>
       <a class="mdl-navigation__link" href="#ObsoleteSdkInt"><i class="material-icons warning-icon">warning</i>Obsolete SDK_INT Version Check (1)</a>
-      <a class="mdl-navigation__link" href="#AutoboxingStateCreation"><i class="material-icons warning-icon">warning</i><code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead. (7)</a>
-      <a class="mdl-navigation__link" href="#UnusedResources"><i class="material-icons warning-icon">warning</i>Unused resources (7)</a>
-      <a class="mdl-navigation__link" href="#IconLauncherShape"><i class="material-icons warning-icon">warning</i>The launcher icon shape should use a distinct silhouette (10)</a>
-      <a class="mdl-navigation__link" href="#MonochromeLauncherIcon"><i class="material-icons warning-icon">warning</i>Monochrome icon is not defined (2)</a>
-      <a class="mdl-navigation__link" href="#IconDuplicates"><i class="material-icons warning-icon">warning</i>Duplicated icons under different names (5)</a>
+      <a class="mdl-navigation__link" href="#AutoboxingStateCreation"><i class="material-icons warning-icon">warning</i><code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead. (8)</a>
+      <a class="mdl-navigation__link" href="#Overdraw"><i class="material-icons warning-icon">warning</i>Overdraw: Painting regions more than once (1)</a>
+      <a class="mdl-navigation__link" href="#UnusedResources"><i class="material-icons warning-icon">warning</i>Unused resources (8)</a>
       <a class="mdl-navigation__link" href="#UseKtx"><i class="material-icons warning-icon">warning</i>Use KTX extension function (8)</a>
       <a class="mdl-navigation__link" href="#UseTomlInstead"><i class="material-icons warning-icon">warning</i>Use TOML Version Catalog Instead (3)</a>
-      <a class="mdl-navigation__link" href="#HardcodedText"><i class="material-icons warning-icon">warning</i>Hardcoded text (9)</a>
+      <a class="mdl-navigation__link" href="#HardcodedText"><i class="material-icons warning-icon">warning</i>Hardcoded text (12)</a>
     </nav>
   </div>
   <main class="mdl-layout__content">
@@ -219,42 +217,34 @@ document.getElementById(id).style.display = 'none';
 <td class="countColumn">5</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#ApplySharedPref">ApplySharedPref</a>: Use <code>apply()</code> on <code>SharedPreferences</code></td></tr>
 <tr>
+<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons error-icon">error</i>
+<a href="#NewApi">NewApi</a>: Calling new methods on older versions</td></tr>
+<tr>
 <td class="countColumn">6</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#UnusedAttribute">UnusedAttribute</a>: Attribute unused on older versions</td></tr>
 <tr>
 <td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#AndroidGradlePluginVersion">AndroidGradlePluginVersion</a>: Obsolete Android Gradle Plugin Version</td></tr>
 <tr>
-<td class="countColumn">15</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">13</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#GradleDependency">GradleDependency</a>: Obsolete Gradle Dependency</td></tr>
 <tr>
 <td class="countColumn">5</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#NewerVersionAvailable">NewerVersionAvailable</a>: Newer Library Versions Available</td></tr>
-<tr>
-<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
-<a href="#ComposableNaming">ComposableNaming</a>: Incorrect naming for @Composable functions</td></tr>
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Performance">Performance</a>
 </td></tr>
 <tr>
 <td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#ObsoleteSdkInt">ObsoleteSdkInt</a>: Obsolete SDK_INT Version Check</td></tr>
 <tr>
-<td class="countColumn">7</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">8</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#AutoboxingStateCreation">AutoboxingStateCreation</a>: <code>State&lt;T></code> will autobox values assigned to this state. Use a specialized state type instead.</td></tr>
 <tr>
-<td class="countColumn">7</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#Overdraw">Overdraw</a>: Overdraw: Painting regions more than once</td></tr>
+<tr>
+<td class="countColumn">8</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#UnusedResources">UnusedResources</a>: Unused resources</td></tr>
-<tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Usability:Icons">Usability:Icons</a>
-</td></tr>
-<tr>
-<td class="countColumn">10</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
-<a href="#IconLauncherShape">IconLauncherShape</a>: The launcher icon shape should use a distinct silhouette</td></tr>
-<tr>
-<td class="countColumn">2</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
-<a href="#MonochromeLauncherIcon">MonochromeLauncherIcon</a>: Monochrome icon is not defined</td></tr>
-<tr>
-<td class="countColumn">5</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
-<a href="#IconDuplicates">IconDuplicates</a>: Duplicated icons under different names</td></tr>
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Productivity">Productivity</a>
 </td></tr>
 <tr>
@@ -266,7 +256,7 @@ document.getElementById(id).style.display = 'none';
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Internationalization">Internationalization</a>
 </td></tr>
 <tr>
-<td class="countColumn">9</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">12</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#HardcodedText">HardcodedText</a>: Hardcoded text</td></tr>
 <tr><td></td><td class="categoryColumn"><a href="#ExtraIssues">Included Additional Checks (84)</a>
 </td></tr>
@@ -364,6 +354,60 @@ To suppress this error, use the issue id "ApplySharedPref" as explained in the <
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationApplySharedPrefLink" onclick="reveal('explanationApplySharedPref');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="ApplySharedPrefCardLink" onclick="hideid('ApplySharedPrefCard');">
+Dismiss</button>            </div>
+            </div>
+          </section><a name="NewApi"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="NewApiCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Calling new methods on older versions</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../src/main/java/app/sishi/data/log/AppLog.kt">../../src/main/java/app/sishi/data/log/AppLog.kt</a>:56</span>: <span class="message">Call requires API level 28 (current min is 26): <code>android.content.pm.PackageInfo#getLongVersionCode</code></span><br /><pre class="errorlines">
+<span class="lineno"> 53 </span>  <span class="keyword">val</span> info = runCatching { context.packageManager.getPackageInfo(context.packageName, <span class="number">0</span>) }.getOrNull()
+<span class="lineno"> 54 </span>  <span class="keyword">val</span> header = buildString {
+<span class="lineno"> 55 </span>      appendLine(<span class="string">"四时日志"</span>)
+<span class="caretline"><span class="lineno"> 56 </span>      appendLine(<span class="string">"版本: ${</span>info?.versionName<span class="string">} (${</span>info?.<span class="error">longVersionCode</span><span class="string">})"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 57 </span>      appendLine(<span class="string">"设备: ${</span>Build.MANUFACTURER<span class="string">} ${</span>Build.MODEL<span class="string">}, Android ${</span>Build.VERSION.RELEASE<span class="string">} (API ${</span>Build.VERSION.SDK_INT<span class="string">})"</span>)
+<span class="lineno"> 58 </span>      appendLine(<span class="string">"导出时间: ${</span>LocalDateTime.now().format(timeFormat)<span class="string">}"</span>)
+<span class="lineno"> 59 </span>      appendLine()
+</pre>
+
+</div>
+<div class="metadata"><div class="explanation" id="explanationNewApi" style="display: none;">
+This check scans through all the Android API calls in the application and warns about any calls that are not available on <b>all</b> versions targeted by this application (according to its minimum SDK attribute in the manifest).<br/>
+<br/>
+If you really want to use this API and don't need to support older devices just set the <code>minSdkVersion</code> in your <code>build.gradle</code> or <code>AndroidManifest.xml</code> files.<br/>
+<br/>
+If your code is <b>deliberately</b> accessing newer APIs, and you have ensured (e.g. with conditional execution) that this code will only ever be called on a supported platform, then you can annotate your class or method with the <code>@TargetApi</code> annotation specifying the local minimum SDK to apply, such as <code>@TargetApi(11)</code>, such that this check considers 11 rather than your manifest file's minimum SDK as the required API level.<br/>
+<br/>
+If you are deliberately setting <code>android:</code> attributes in style definitions, make sure you place this in a <code>values-v</code><i>NN</i> folder in order to avoid running into runtime conflicts on certain devices where manufacturers have added custom attributes whose ids conflict with the new ones on later platforms.<br/>
+<br/>
+Similarly, you can use tools:targetApi="11" in an XML file to indicate that the element will only be inflated in an adequate context.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+To suppress this error, use the issue id "NewApi" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">NewApi</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Correctness</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Error</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 6/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationNewApiLink" onclick="reveal('explanationNewApi');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="NewApiCardLink" onclick="hideid('NewApiCard');">
 Dismiss</button>            </div>
             </div>
           </section><a name="UnusedAttribute"></a>
@@ -563,7 +607,7 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 </pre>
 
-<button class="mdl-button mdl-js-button mdl-button--primary" id="GradleDependencyDivLink" onclick="reveal('GradleDependencyDiv');" />+ 10 More Occurrences...</button>
+<button class="mdl-button mdl-js-button mdl-button--primary" id="GradleDependencyDivLink" onclick="reveal('GradleDependencyDiv');" />+ 8 More Occurrences...</button>
 <div id="GradleDependencyDiv" style="display: none">
 <span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:6</span>: <span class="message">A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.9.0 is available: 2.11.0</span><br /><pre class="errorlines">
 <span class="lineno">  3 </span>kotlin = "2.2.0"
@@ -612,7 +656,7 @@ Dismiss</button>            </div>
 <span class="caretline"><span class="lineno">  9 </span>navigationCompose = <span class="warning">"2.8.5"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno"> 10 </span>room = "2.7.0"
 <span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="lineno"> 12 </span>glance = "1.1.1"
+<span class="lineno"> 12 </span>junit = "4.13.2"
 </pre>
 
 <span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:10</span>: <span class="message">A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5</span><br /><pre class="errorlines">
@@ -621,8 +665,8 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 <span class="caretline"><span class="lineno"> 10 </span>room = <span class="warning">"2.7.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="lineno"> 12 </span>glance = "1.1.1"
-<span class="lineno"> 13 </span>junit = "4.13.2"
+<span class="lineno"> 12 </span>junit = "4.13.2"
+<span class="lineno"> 13 </span>androidxJunit = "1.3.0"
 </pre>
 
 <span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:10</span>: <span class="message">A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5</span><br /><pre class="errorlines">
@@ -631,8 +675,8 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 <span class="caretline"><span class="lineno"> 10 </span>room = <span class="warning">"2.7.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="lineno"> 12 </span>glance = "1.1.1"
-<span class="lineno"> 13 </span>junit = "4.13.2"
+<span class="lineno"> 12 </span>junit = "4.13.2"
+<span class="lineno"> 13 </span>androidxJunit = "1.3.0"
 </pre>
 
 <span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:10</span>: <span class="message">A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5</span><br /><pre class="errorlines">
@@ -641,28 +685,8 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 <span class="caretline"><span class="lineno"> 10 </span>room = <span class="warning">"2.7.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="lineno"> 12 </span>glance = "1.1.1"
-<span class="lineno"> 13 </span>junit = "4.13.2"
-</pre>
-
-<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:12</span>: <span class="message">A newer version of androidx.glance:glance-appwidget than 1.1.1 is available: 1.2.0</span><br /><pre class="errorlines">
-<span class="lineno">  9 </span>navigationCompose = "2.8.5"
-<span class="lineno"> 10 </span>room = "2.7.0"
-<span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="caretline"><span class="lineno"> 12 </span>glance = <span class="warning">"1.1.1"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 13 </span>junit = "4.13.2"
-<span class="lineno"> 14 </span>androidxJunit = "1.3.0"
-<span class="lineno"> 15 </span>espresso = "3.7.0"
-</pre>
-
-<span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:12</span>: <span class="message">A newer version of androidx.glance:glance-material3 than 1.1.1 is available: 1.2.0</span><br /><pre class="errorlines">
-<span class="lineno">  9 </span>navigationCompose = "2.8.5"
-<span class="lineno"> 10 </span>room = "2.7.0"
-<span class="lineno"> 11 </span>coroutines = "1.9.0"
-<span class="caretline"><span class="lineno"> 12 </span>glance = <span class="warning">"1.1.1"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 13 </span>junit = "4.13.2"
-<span class="lineno"> 14 </span>androidxJunit = "1.3.0"
-<span class="lineno"> 15 </span>espresso = "3.7.0"
+<span class="lineno"> 12 </span>junit = "4.13.2"
+<span class="lineno"> 13 </span>androidxJunit = "1.3.0"
 </pre>
 
 </div>
@@ -735,9 +759,9 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 <span class="lineno"> 10 </span>room = "2.7.0"
 <span class="caretline"><span class="lineno"> 11 </span>coroutines = <span class="warning">"1.9.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 12 </span>glance = "1.1.1"
-<span class="lineno"> 13 </span>junit = "4.13.2"
-<span class="lineno"> 14 </span>androidxJunit = "1.3.0"
+<span class="lineno"> 12 </span>junit = "4.13.2"
+<span class="lineno"> 13 </span>androidxJunit = "1.3.0"
+<span class="lineno"> 14 </span>espresso = "3.7.0"
 </pre>
 
 <span class="location"><a href="../../../gradle/libs.versions.toml">../../../gradle/libs.versions.toml</a>:11</span>: <span class="message">A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.9.0 is available: 1.11.0</span><br /><pre class="errorlines">
@@ -745,9 +769,9 @@ Dismiss</button>            </div>
 <span class="lineno">  9 </span>navigationCompose = "2.8.5"
 <span class="lineno"> 10 </span>room = "2.7.0"
 <span class="caretline"><span class="lineno"> 11 </span>coroutines = <span class="warning">"1.9.0"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 12 </span>glance = "1.1.1"
-<span class="lineno"> 13 </span>junit = "4.13.2"
-<span class="lineno"> 14 </span>androidxJunit = "1.3.0"
+<span class="lineno"> 12 </span>junit = "4.13.2"
+<span class="lineno"> 13 </span>androidxJunit = "1.3.0"
+<span class="lineno"> 14 </span>espresso = "3.7.0"
 </pre>
 
 </div>
@@ -775,56 +799,6 @@ To suppress this error, use the issue id "NewerVersionAvailable" as explained in
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationNewerVersionAvailableLink" onclick="reveal('explanationNewerVersionAvailable');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="NewerVersionAvailableCardLink" onclick="hideid('NewerVersionAvailableCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="ComposableNaming"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="ComposableNamingCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">Incorrect naming for @Composable functions</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/java/app/sishi/widget/TodayWidget.kt">../../src/main/java/app/sishi/widget/TodayWidget.kt</a>:388</span>: <span class="message">Composable functions that return Unit should start with an uppercase letter</span><br /><pre class="errorlines">
-<span class="lineno"> 385 </span>}
-<span class="lineno"> 386 </span>
-<span class="lineno"> 387 </span><span class="annotation">@androidx</span>.compose.runtime.Composable
-<span class="caretline"><span class="lineno"> 388 </span>private <span class="keyword">fun</span> <span class="warning">divider</span>() {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 389 </span>    Spacer(
-<span class="lineno"> 390 </span>        modifier = GlanceModifier
-<span class="lineno"> 391 </span>            .fillMaxWidth()
-</pre>
-
-</div>
-<div class="metadata"><div class="explanation" id="explanationComposableNaming" style="display: none;">
-@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter.<br/>To suppress this error, use the issue id "ComposableNaming" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="vendor">
-Vendor: Jetpack Compose<br/>
-Identifier: androidx.compose.runtime<br/>
-Feedback: <a href="https://issuetracker.google.com/issues/new?component=612128">https://issuetracker.google.com/issues/new?component=612128</a><br/>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">ComposableNaming</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Correctness</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Warning</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 3/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationComposableNamingLink" onclick="reveal('explanationComposableNaming');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="ComposableNamingCardLink" onclick="hideid('ComposableNamingCard');">
 Dismiss</button>            </div>
             </div>
           </section>
@@ -887,23 +861,23 @@ Dismiss</button>            </div>
 <span class="lineno"> 38 </span>  <span class="keyword">var</span> menu by mutableStateOf&lt;HistoryRow?>(<span class="keyword">null</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:115</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno"> 112 </span>  <span class="comment">// 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y</span>
-<span class="lineno"> 113 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
-<span class="lineno"> 114 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
-<span class="caretline"><span class="lineno"> 115 </span>  <span class="keyword">var</span> dragY by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 116 </span>  <span class="keyword">var</span> listTopInWindow by remember { mutableStateOf(<span class="number">0f</span>) }
-<span class="lineno"> 117 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
+<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:132</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno"> 129 </span>  <span class="comment">// 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y</span>
+<span class="lineno"> 130 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
+<span class="lineno"> 131 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
+<span class="caretline"><span class="lineno"> 132 </span>  <span class="keyword">var</span> dragY by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 133 </span>  <span class="keyword">var</span> listTopInWindow by remember { mutableStateOf(<span class="number">0f</span>) }
+<span class="lineno"> 134 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
+<span class="lineno"> 135 </span>  <span class="keyword">val</span> recurrenceRowBounds = remember { mutableStateMapOf&lt;String, IntRect>() }
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:116</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno"> 113 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
-<span class="lineno"> 114 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
-<span class="lineno"> 115 </span>  <span class="keyword">var</span> dragY by remember { mutableStateOf(<span class="number">0f</span>) }
-<span class="caretline"><span class="lineno"> 116 </span>  <span class="keyword">var</span> listTopInWindow by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 117 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
-<span class="lineno"> 118 </span>
-<span class="lineno"> 119 </span>  Column(modifier = Modifier.fillMaxSize()) {
+<span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt">../../src/main/java/app/sishi/ui/projects/ProjectsScreen.kt</a>:133</span>: <span class="message">Prefer <code>mutableFloatStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno"> 130 </span>  <span class="keyword">val</span> rowY = remember { mutableStateMapOf&lt;String, IntRect>() }
+<span class="lineno"> 131 </span>  <span class="keyword">var</span> draggingId by remember { mutableStateOf&lt;String?>(<span class="keyword">null</span>) }
+<span class="lineno"> 132 </span>  <span class="keyword">var</span> dragY by remember { mutableStateOf(<span class="number">0f</span>) }
+<span class="caretline"><span class="lineno"> 133 </span>  <span class="keyword">var</span> listTopInWindow by remember { <span class="warning">mutableStateOf</span>(<span class="number">0f</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 134 </span>  <span class="keyword">var</span> recurrenceMenu by remember { mutableStateOf&lt;app.sishi.data.db.RecurrenceEntity?>(<span class="keyword">null</span>) }
+<span class="lineno"> 135 </span>  <span class="keyword">val</span> recurrenceRowBounds = remember { mutableStateMapOf&lt;String, IntRect>() }
 </pre>
 
 <span class="location"><a href="../../src/main/java/app/sishi/ui/projects/ProjectsViewModel.kt">../../src/main/java/app/sishi/ui/projects/ProjectsViewModel.kt</a>:32</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
@@ -913,36 +887,46 @@ Dismiss</button>            </div>
 <span class="caretline"><span class="lineno">  32 </span>    <span class="keyword">var</span> segment by <span class="warning">mutableStateOf</span>(<span class="number">0</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno">  33 </span>    <span class="keyword">val</span> recurrences: StateFlow&lt;List&lt;RecurrenceEntity>> = repository.recurrences
 <span class="lineno">  34 </span>        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(<span class="number">5_000</span>), emptyList())
-<span class="lineno">  35 </span>    sealed <span class="keyword">interface</span> Sheet {
+<span class="lineno">  35 </span>    <span class="keyword">val</span> arrangements: StateFlow&lt;List&lt;ArrangementEntity>> = repository.arrangements
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:151</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  148 </span>  <span class="keyword">var</span> showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  149 </span>  <span class="keyword">var</span> showMonthPicker by remember { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  150 </span>  <span class="keyword">var</span> menuAnchor by remember { mutableStateOf(IntRect.Zero) }
-<span class="caretline"><span class="lineno">  151 </span>  <span class="keyword">var</span> fontLevel by remember { <span class="warning">mutableStateOf</span>(SettingsStore.widgetFontLevel(context)) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  152 </span>  <span class="keyword">var</span> nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
-<span class="lineno">  153 </span>
-<span class="lineno">  154 </span>  <span class="comment">// ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----</span></pre>
-
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:697</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  694 </span>    onPick: (LocalDate) -> Unit,
-<span class="lineno">  695 </span>    onDismiss: () -> Unit
-<span class="lineno">  696 </span>) {
-<span class="caretline"><span class="lineno">  697 </span>    <span class="keyword">var</span> year by remember { <span class="warning">mutableStateOf</span>(selected.year) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  698 </span>    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Paper) {
-<span class="lineno">  699 </span>        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = <span class="number">20.d</span>p).padding(bottom = <span class="number">28.d</span>p)) {
-<span class="lineno">  700 </span>            Row(
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:153</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  150 </span>  <span class="keyword">var</span> showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  151 </span>  <span class="keyword">var</span> showMonthPicker by remember { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  152 </span>  <span class="keyword">var</span> menuAnchor by remember { mutableStateOf(IntRect.Zero) }
+<span class="caretline"><span class="lineno">  153 </span>  <span class="keyword">var</span> fontLevel by remember { <span class="warning">mutableStateOf</span>(SettingsStore.widgetFontLevel(context)) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  154 </span>  <span class="keyword">var</span> nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
+<span class="lineno">  155 </span>  <span class="keyword">var</span> todayScrollRequest by remember { mutableStateOf(<span class="number">0</span>) }
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:770</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  767 </span>) {
-<span class="lineno">  768 </span>    <span class="keyword">val</span> context = LocalContext.current
-<span class="lineno">  769 </span>    <span class="keyword">var</span> developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
-<span class="caretline"><span class="lineno">  770 </span>    <span class="keyword">var</span> titleClicks by remember { <span class="warning">mutableStateOf</span>(<span class="number">0</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  771 </span>    <span class="keyword">var</span> showDeveloper by remember { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  772 </span>    <span class="keyword">var</span> showBackup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
-<span class="lineno">  773 </span>    <span class="keyword">val</span> dataSession = (context.applicationContext <span class="keyword">as</span> app.sishi.SishiApp).container.session
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:155</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  152 </span>   <span class="keyword">var</span> menuAnchor by remember { mutableStateOf(IntRect.Zero) }
+<span class="lineno">  153 </span>   <span class="keyword">var</span> fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
+<span class="lineno">  154 </span>   <span class="keyword">var</span> nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
+<span class="caretline"><span class="lineno">  155 </span>   <span class="keyword">var</span> todayScrollRequest by remember { <span class="warning">mutableStateOf</span>(<span class="number">0</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  156 </span>
+<span class="lineno">  157 </span>   <span class="comment">// ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----</span>
+<span class="lineno">  158 </span>   <span class="keyword">var</span> stripStart by remember { mutableStateOf(state.today.minusDays(STRIP_PAGE_DAYS)) }
+</pre>
+
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:714</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  711 </span>    onPick: (LocalDate) -> Unit,
+<span class="lineno">  712 </span>    onDismiss: () -> Unit
+<span class="lineno">  713 </span>) {
+<span class="caretline"><span class="lineno">  714 </span>    <span class="keyword">var</span> year by remember { <span class="warning">mutableStateOf</span>(selected.year) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  715 </span>    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Paper) {
+<span class="lineno">  716 </span>        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = <span class="number">20.d</span>p).padding(bottom = <span class="number">28.d</span>p)) {
+<span class="lineno">  717 </span>            Row(
+</pre>
+
+<span class="location"><a href="../../src/main/java/app/sishi/ui/today/TodayScreen.kt">../../src/main/java/app/sishi/ui/today/TodayScreen.kt</a>:787</span>: <span class="message">Prefer <code>mutableIntStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  784 </span>) {
+<span class="lineno">  785 </span>    <span class="keyword">val</span> context = LocalContext.current
+<span class="lineno">  786 </span>    <span class="keyword">var</span> developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
+<span class="caretline"><span class="lineno">  787 </span>    <span class="keyword">var</span> titleClicks by remember { <span class="warning">mutableStateOf</span>(<span class="number">0</span>) }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  788 </span>    <span class="keyword">var</span> showDeveloper by remember { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  789 </span>    <span class="keyword">var</span> showBackup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(<span class="keyword">false</span>) }
+<span class="lineno">  790 </span>    <span class="keyword">val</span> dataSession = (context.applicationContext <span class="keyword">as</span> app.sishi.SishiApp).container.session
 </pre>
 
 </div>
@@ -974,6 +958,55 @@ Feedback: <a href="https://issuetracker.google.com/issues/new?component=612128">
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationAutoboxingStateCreationLink" onclick="reveal('explanationAutoboxingStateCreation');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="AutoboxingStateCreationCardLink" onclick="hideid('AutoboxingStateCreationCard');">
+Dismiss</button>            </div>
+            </div>
+          </section><a name="Overdraw"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="OverdrawCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Overdraw: Painting regions more than once</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../src/main/res/layout/widget_today_divider.xml">../../src/main/res/layout/widget_today_divider.xml</a>:5</span>: <span class="message">Possible overdraw: Root element paints background <code>@color/line</code> with a theme that also paints a background (inferred theme is <code>@style/Theme.Sishi</code>)</span><br /><pre class="errorlines">
+<span class="lineno"> 2 </span><span class="tag">&lt;TextView</span><span class="attribute"> </span><span class="prefix">xmlns:</span><span class="attribute">android</span>=<span class="value">"http://schemas.android.com/apk/res/android"</span>
+<span class="lineno"> 3 </span>    <span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"match_parent"</span>
+<span class="lineno"> 4 </span>    <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"1dp"</span>
+<span class="caretline"><span class="lineno"> 5 </span>    <span class="warning"><span class="prefix">android:</span><span class="attribute">background</span>=<span class="value">"@color/line"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 6 </span>    <span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">""</span> />
+</pre>
+
+</div>
+<div class="metadata"><div class="explanation" id="explanationOverdraw" style="display: none;">
+If you set a background drawable on a root view, then you should use a custom theme where the theme background is null. Otherwise, the theme background will be painted first, only to have your custom background completely cover it; this is called "overdraw".<br/>
+<br/>
+NOTE: This detector relies on figuring out which layouts are associated with which activities based on scanning the Java code, and it's currently doing that using an inexact pattern matching algorithm. Therefore, it can incorrectly conclude which activity the layout is associated with and then wrongly complain that a background-theme is hidden.<br/>
+<br/>
+If you want your custom background on multiple pages, then you should consider making a custom theme with your custom background and just using that theme instead of a root element background.<br/>
+<br/>
+Of course it's possible that your custom drawable is translucent and you want it to be mixed with the background. However, you will get better performance if you pre-mix the background with your drawable and use that resulting image or color as a custom theme background instead.<br/>To suppress this error, use the issue id "Overdraw" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Overdraw</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Performance</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 3/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationOverdrawLink" onclick="reveal('explanationOverdraw');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="OverdrawCardLink" onclick="hideid('OverdrawCard');">
 Dismiss</button>            </div>
             </div>
           </section><a name="UnusedResources"></a>
@@ -1047,6 +1080,14 @@ Dismiss</button>            </div>
 <span class="lineno"> 18 </span><span class="tag">&lt;/resources></span>
 </pre>
 
+<span class="location"><a href="../../src/main/res/values/strings.xml">../../src/main/res/values/strings.xml</a>:7</span>: <span class="message">The resource <code>R.string.widget_preview_score</code> appears to be unused</span><br /><pre class="errorlines">
+<span class="lineno"> 4 </span>    <span class="tag">&lt;string</span><span class="attribute"> name</span>=<span class="value">"widget_description"</span>>查看今天早午晚夜的安排<span class="tag">&lt;/string></span>
+<span class="lineno"> 5 </span>    <span class="tag">&lt;string</span><span class="attribute"> name</span>=<span class="value">"widget_loading"</span>>四时<span class="tag">&lt;/string></span>
+<span class="lineno"> 6 </span>    <span class="tag">&lt;string</span><span class="attribute"> name</span>=<span class="value">"widget_preview_date"</span>>18日<span class="tag">&lt;/string></span>
+<span class="caretline"><span class="lineno"> 7 </span>    <span class="tag">&lt;string</span><span class="attribute"> </span><span class="warning"><span class="attribute">name</span>=<span class="value">"widget_preview_score"</span></span>>+10<span class="tag">&lt;/string></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 8 </span><span class="tag">&lt;/resources></span>
+</pre>
+
 </div>
 <div class="metadata"><div class="explanation" id="explanationUnusedResources" style="display: none;">
 Unused resources make applications larger and slow down builds.<br/>
@@ -1096,213 +1137,6 @@ To suppress this error, use the issue id "UnusedResources" as explained in the <
               <div class="mdl-card__actions mdl-card--border">
 <button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationUnusedResourcesLink" onclick="reveal('explanationUnusedResources');">
 Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="UnusedResourcesCardLink" onclick="hideid('UnusedResourcesCard');">
-Dismiss</button>            </div>
-            </div>
-          </section>
-<a name="Usability:Icons"></a>
-<a name="IconLauncherShape"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="IconLauncherShapeCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">The launcher icon shape should use a distinct silhouette</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/res/mipmap-hdpi/ic_launcher.png">../../src/main/res/mipmap-hdpi/ic_launcher.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-hdpi/ic_launcher.png" /><span class="message">Launcher icons should not fill every pixel of their square region; see the design guide for details</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-mdpi/ic_launcher.png">../../src/main/res/mipmap-mdpi/ic_launcher.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-mdpi/ic_launcher.png" /><span class="message">Launcher icons should not fill every pixel of their square region; see the design guide for details</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xhdpi/ic_launcher.png">../../src/main/res/mipmap-xhdpi/ic_launcher.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xhdpi/ic_launcher.png" /><span class="message">Launcher icons should not fill every pixel of their square region; see the design guide for details</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher.png">../../src/main/res/mipmap-xxhdpi/ic_launcher.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xxhdpi/ic_launcher.png" /><span class="message">Launcher icons should not fill every pixel of their square region; see the design guide for details</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher.png">../../src/main/res/mipmap-xxxhdpi/ic_launcher.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xxxhdpi/ic_launcher.png" /><span class="message">Launcher icons should not fill every pixel of their square region; see the design guide for details</span><br clear="right"/>
-<button class="mdl-button mdl-js-button mdl-button--primary" id="IconLauncherShapeDivLink" onclick="reveal('IconLauncherShapeDiv');" />+ 5 More Occurrences...</button>
-<div id="IconLauncherShapeDiv" style="display: none">
-<span class="location"><a href="../../src/main/res/mipmap-hdpi/ic_launcher_round.png">../../src/main/res/mipmap-hdpi/ic_launcher_round.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-hdpi/ic_launcher_round.png" /><span class="message">Launcher icon used as round icon did not have a circular shape</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-mdpi/ic_launcher_round.png">../../src/main/res/mipmap-mdpi/ic_launcher_round.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-mdpi/ic_launcher_round.png" /><span class="message">Launcher icon used as round icon did not have a circular shape</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xhdpi/ic_launcher_round.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xhdpi/ic_launcher_round.png" /><span class="message">Launcher icon used as round icon did not have a circular shape</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png" /><span class="message">Launcher icon used as round icon did not have a circular shape</span><br clear="right"/>
-<span class="location"><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png</a></span>: <img class="embedimage" align="right" src="../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" /><span class="message">Launcher icon used as round icon did not have a circular shape</span><br clear="right"/>
-</div>
-</div>
-<div class="metadata"><div class="explanation" id="explanationIconLauncherShape" style="display: none;">
-According to the Android Design Guide (<a href="https://d.android.com/r/studio-ui/designer/material/iconography">https://d.android.com/r/studio-ui/designer/material/iconography</a>) your launcher icons should "use a distinct silhouette", a "three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth."<br/>
-<br/>
-The unique silhouette implies that your launcher icon should not be a filled square.<br/>To suppress this error, use the issue id "IconLauncherShape" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">IconLauncherShape</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Icons</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Usability</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Warning</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 6/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationIconLauncherShapeLink" onclick="reveal('explanationIconLauncherShape');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="IconLauncherShapeCardLink" onclick="hideid('IconLauncherShapeCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="MonochromeLauncherIcon"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="MonochromeLauncherIconCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">Monochrome icon is not defined</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/res/mipmap-anydpi-v26/ic_launcher.xml">../../src/main/res/mipmap-anydpi-v26/ic_launcher.xml</a>:2</span>: <span class="message">The application adaptive icon is missing a monochrome tag</span><br /><pre class="errorlines">
-<span class="lineno"> 1 </span><span class="prologue">&lt;?xml version="1.0" encoding="utf-8"?></span>
-<span class="caretline"><span class="lineno"> 2 </span><span class="warning"><span class="tag">&lt;adaptive-icon</span><span class="attribute"> </span><span class="prefix">xmlns:</span><span class="attribute">android</span>=<span class="value">"http://schemas.android.com/apk/res/android"</span>></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 3 </span>    <span class="tag">&lt;background</span><span class="attribute"> </span><span class="prefix">android:</span><span class="attribute">drawable</span>=<span class="value">"@color/ic_launcher_background"</span> />
-<span class="lineno"> 4 </span>    <span class="tag">&lt;foreground</span><span class="attribute"> </span><span class="prefix">android:</span><span class="attribute">drawable</span>=<span class="value">"@drawable/ic_launcher_foreground"</span> />
-<span class="lineno"> 5 </span><span class="tag">&lt;/adaptive-icon></span></pre>
-
-<span class="location"><a href="../../src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml">../../src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml</a>:2</span>: <span class="message">The application adaptive roundIcon is missing a monochrome tag</span><br /><pre class="errorlines">
-<span class="lineno"> 1 </span><span class="prologue">&lt;?xml version="1.0" encoding="utf-8"?></span>
-<span class="caretline"><span class="lineno"> 2 </span><span class="warning"><span class="tag">&lt;adaptive-icon</span><span class="attribute"> </span><span class="prefix">xmlns:</span><span class="attribute">android</span>=<span class="value">"http://schemas.android.com/apk/res/android"</span>></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 3 </span>    <span class="tag">&lt;background</span><span class="attribute"> </span><span class="prefix">android:</span><span class="attribute">drawable</span>=<span class="value">"@color/ic_launcher_background"</span> />
-<span class="lineno"> 4 </span>    <span class="tag">&lt;foreground</span><span class="attribute"> </span><span class="prefix">android:</span><span class="attribute">drawable</span>=<span class="value">"@drawable/ic_launcher_foreground"</span> />
-<span class="lineno"> 5 </span><span class="tag">&lt;/adaptive-icon></span></pre>
-
-</div>
-<div class="metadata"><div class="explanation" id="explanationMonochromeLauncherIcon" style="display: none;">
-If <code>android:roundIcon</code> and <code>android:icon</code> are both in your manifest, you must either remove the reference to <code>android:roundIcon</code> if it is not needed; or, supply the monochrome icon in the drawable defined by the <code>android:roundIcon</code> and <code>android:icon</code> attribute.<br/>
-<br/>
-For example, if <code>android:roundIcon</code> and <code>android:icon</code> are both in the manifest, a launcher might choose to use <code>android:roundIcon</code> over <code>android:icon</code> to display the adaptive app icon. Therefore, your themed application iconwill not show if your monochrome attribute is not also specified in <code>android:roundIcon</code>.<br/>To suppress this error, use the issue id "MonochromeLauncherIcon" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">MonochromeLauncherIcon</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Icons</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Usability</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Warning</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 6/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationMonochromeLauncherIconLink" onclick="reveal('explanationMonochromeLauncherIcon');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="MonochromeLauncherIconCardLink" onclick="hideid('MonochromeLauncherIconCard');">
-Dismiss</button>            </div>
-            </div>
-          </section><a name="IconDuplicates"></a>
-<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="IconDuplicatesCard" style="display: block;">
-            <div class="mdl-card mdl-cell mdl-cell--12-col">
-  <div class="mdl-card__title">
-    <h2 class="mdl-card__title-text">Duplicated icons under different names</h2>
-  </div>
-              <div class="mdl-card__supporting-text">
-<div class="issue">
-<div class="warningslist">
-<span class="location"><a href="../../src/main/res/mipmap-hdpi/ic_launcher_round.png">../../src/main/res/mipmap-hdpi/ic_launcher_round.png</a></span>: <span class="message">The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png</span><br />
-<ul></ul><button id="Location1DivLink" onclick="reveal('Location1Div');" />+ 1 Additional Locations...</button>
-<div id="Location1Div" style="display: none">
-Additional locations: <ul>
-<li> <span class="location"><a href="../../src/main/res/mipmap-hdpi/ic_launcher.png">../../src/main/res/mipmap-hdpi/ic_launcher.png</a></span>
-</ul>
-</div><br/><br/>
-<table>
-<tr><td><a href="../../src/main/res/mipmap-hdpi/ic_launcher.png"><img border="0" align="top" src="../../src/main/res/mipmap-hdpi/ic_launcher.png" /></a>
-</td><td><a href="../../src/main/res/mipmap-hdpi/ic_launcher_round.png"><img border="0" align="top" src="../../src/main/res/mipmap-hdpi/ic_launcher_round.png" /></a>
-</td></tr><tr><th></th><th></th></tr>
-</table>
-<span class="location"><a href="../../src/main/res/mipmap-mdpi/ic_launcher_round.png">../../src/main/res/mipmap-mdpi/ic_launcher_round.png</a></span>: <span class="message">The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png</span><br />
-<ul></ul><button id="Location2DivLink" onclick="reveal('Location2Div');" />+ 1 Additional Locations...</button>
-<div id="Location2Div" style="display: none">
-Additional locations: <ul>
-<li> <span class="location"><a href="../../src/main/res/mipmap-mdpi/ic_launcher.png">../../src/main/res/mipmap-mdpi/ic_launcher.png</a></span>
-</ul>
-</div><br/><br/>
-<table>
-<tr><td><a href="../../src/main/res/mipmap-mdpi/ic_launcher.png"><img border="0" align="top" src="../../src/main/res/mipmap-mdpi/ic_launcher.png" /></a>
-</td><td><a href="../../src/main/res/mipmap-mdpi/ic_launcher_round.png"><img border="0" align="top" src="../../src/main/res/mipmap-mdpi/ic_launcher_round.png" /></a>
-</td></tr><tr><th></th><th></th></tr>
-</table>
-<span class="location"><a href="../../src/main/res/mipmap-xhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xhdpi/ic_launcher_round.png</a></span>: <span class="message">The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png</span><br />
-<ul></ul><button id="Location3DivLink" onclick="reveal('Location3Div');" />+ 1 Additional Locations...</button>
-<div id="Location3Div" style="display: none">
-Additional locations: <ul>
-<li> <span class="location"><a href="../../src/main/res/mipmap-xhdpi/ic_launcher.png">../../src/main/res/mipmap-xhdpi/ic_launcher.png</a></span>
-</ul>
-</div><br/><br/>
-<table>
-<tr><td><a href="../../src/main/res/mipmap-xhdpi/ic_launcher.png"><img border="0" align="top" src="../../src/main/res/mipmap-xhdpi/ic_launcher.png" /></a>
-</td><td><a href="../../src/main/res/mipmap-xhdpi/ic_launcher_round.png"><img border="0" align="top" src="../../src/main/res/mipmap-xhdpi/ic_launcher_round.png" /></a>
-</td></tr><tr><th></th><th></th></tr>
-</table>
-<span class="location"><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png</a></span>: <span class="message">The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png</span><br />
-<ul></ul><button id="Location4DivLink" onclick="reveal('Location4Div');" />+ 1 Additional Locations...</button>
-<div id="Location4Div" style="display: none">
-Additional locations: <ul>
-<li> <span class="location"><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher.png">../../src/main/res/mipmap-xxhdpi/ic_launcher.png</a></span>
-</ul>
-</div><br/><br/>
-<table>
-<tr><td><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher.png"><img border="0" align="top" src="../../src/main/res/mipmap-xxhdpi/ic_launcher.png" /></a>
-</td><td><a href="../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png"><img border="0" align="top" src="../../src/main/res/mipmap-xxhdpi/ic_launcher_round.png" /></a>
-</td></tr><tr><th></th><th></th></tr>
-</table>
-<span class="location"><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png">../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png</a></span>: <span class="message">The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png</span><br />
-<ul></ul><button id="Location5DivLink" onclick="reveal('Location5Div');" />+ 1 Additional Locations...</button>
-<div id="Location5Div" style="display: none">
-Additional locations: <ul>
-<li> <span class="location"><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher.png">../../src/main/res/mipmap-xxxhdpi/ic_launcher.png</a></span>
-</ul>
-</div><br/><br/>
-<table>
-<tr><td><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher.png"><img border="0" align="top" src="../../src/main/res/mipmap-xxxhdpi/ic_launcher.png" /></a>
-</td><td><a href="../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"><img border="0" align="top" src="../../src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" /></a>
-</td></tr><tr><th></th><th></th></tr>
-</table>
-</div>
-<div class="metadata"><div class="explanation" id="explanationIconDuplicates" style="display: none;">
-If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.<br/>To suppress this error, use the issue id "IconDuplicates" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
-<br/></div>
-</div>
-</div>
-<div class="chips">
-<span class="mdl-chip">
-    <span class="mdl-chip__text">IconDuplicates</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Icons</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Usability</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Warning</span>
-</span>
-<span class="mdl-chip">
-    <span class="mdl-chip__text">Priority 3/10</span>
-</span>
-</div>
-              </div>
-              <div class="mdl-card__actions mdl-card--border">
-<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationIconDuplicatesLink" onclick="reveal('explanationIconDuplicates');">
-Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="IconDuplicatesCardLink" onclick="hideid('IconDuplicatesCard');">
 Dismiss</button>            </div>
             </div>
           </section>
@@ -1386,14 +1220,14 @@ Dismiss</button>            </div>
 <span class="lineno">  80 </span>      AutoBackup.schedule(context)
 </pre>
 
-<span class="location"><a href="../../src/main/java/app/sishi/data/SettingsStore.kt">../../src/main/java/app/sishi/data/SettingsStore.kt</a>:45</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 42 </span>  <span class="keyword">fun</span> setNightBelongsToPrevious(context: Context, value: Boolean) = update(context) { it.copy(nightBelongsToPrevious = value) }
-<span class="lineno"> 43 </span>  <span class="keyword">fun</span> developerEnabled(context: Context): Boolean = session(context).device.getBoolean(<span class="string">"developer_enabled"</span>,
-<span class="lineno"> 44 </span>      context.getSharedPreferences(<span class="string">"sishi_prefs"</span>, Context.MODE_PRIVATE).getBoolean(<span class="string">"developer_enabled"</span>, <span class="keyword">false</span>))
-<span class="caretline"><span class="lineno"> 45 </span>  <span class="keyword">fun</span> setDeveloperEnabled(context: Context, enabled: Boolean) { <span class="warning">session(context).device.edit()</span>.putBoolean(<span class="string">"developer_enabled"</span>, enabled).apply() }</span>
-<span class="lineno"> 46 </span>  <span class="keyword">fun</span> fontSp(standardSp: Int, percent: Int, baseSp: Int = DEFAULT_BASE_SP): Float {
-<span class="lineno"> 47 </span>      require(percent <span class="keyword">in</span> fontPercentages); require(baseSp <span class="keyword">in</span> <span class="number">8..60</span>)
-<span class="lineno"> 48 </span>      <span class="keyword">return</span> standardSp * (baseSp / <span class="number">26f</span>) * (percent / <span class="number">100f</span>)
+<span class="location"><a href="../../src/main/java/app/sishi/data/SettingsStore.kt">../../src/main/java/app/sishi/data/SettingsStore.kt</a>:50</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 47 </span>  <span class="keyword">fun</span> setNightBelongsToPrevious(context: Context, value: Boolean) = update(context) { it.copy(nightBelongsToPrevious = value) }
+<span class="lineno"> 48 </span>  <span class="keyword">fun</span> developerEnabled(context: Context): Boolean = session(context).device.getBoolean(<span class="string">"developer_enabled"</span>,
+<span class="lineno"> 49 </span>      context.getSharedPreferences(<span class="string">"sishi_prefs"</span>, Context.MODE_PRIVATE).getBoolean(<span class="string">"developer_enabled"</span>, <span class="keyword">false</span>))
+<span class="caretline"><span class="lineno"> 50 </span>  <span class="keyword">fun</span> setDeveloperEnabled(context: Context, enabled: Boolean) { <span class="warning">session(context).device.edit()</span>.putBoolean(<span class="string">"developer_enabled"</span>, enabled).apply() }</span>
+<span class="lineno"> 51 </span>  <span class="keyword">fun</span> fontSp(standardSp: Int, percent: Int, baseSp: Int = DEFAULT_BASE_SP): Float {
+<span class="lineno"> 52 </span>      require(percent <span class="keyword">in</span> fontPercentages); require(baseSp <span class="keyword">in</span> <span class="number">8..60</span>)
+<span class="lineno"> 53 </span>      <span class="keyword">return</span> standardSp * (baseSp / <span class="number">26f</span>) * (percent / <span class="number">100f</span>)
 </pre>
 
 </div>
@@ -1545,90 +1379,120 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:37</span>: <span class="message">Hardcoded string "&#8635;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno">  34 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  35 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  36 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"5dp"</span>
-<span class="caretline"><span class="lineno">  37 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"↻"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  38 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/accent"</span>
-<span class="lineno">  39 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"13sp"</span> />
-<span class="lineno">  40 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
-
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:69</span>: <span class="message">Hardcoded string "&#26089;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno">  66 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  67 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno">  68 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno">  69 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"早"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  70 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
-<span class="lineno">  71 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span>
-<span class="lineno">  72 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today.xml">../../src/main/res/layout/widget_today.xml</a>:32</span>: <span class="message">Hardcoded string "+", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 29 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 30 </span>            <span class="prefix">android:</span><span class="attribute">paddingStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 31 </span>            <span class="prefix">android:</span><span class="attribute">paddingEnd</span>=<span class="value">"6dp"</span>
+<span class="caretline"><span class="lineno"> 32 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"+"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 33 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/accent"</span>
+<span class="lineno"> 34 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"14dp"</span>
+<span class="lineno"> 35 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:80</span>: <span class="message">Hardcoded string "&#33521;&#35821; +4", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno">  77 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno">  78 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno">  79 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno">  80 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"英语 +4"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  81 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
-<span class="lineno">  82 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span>
-<span class="lineno">  83 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today.xml">../../src/main/res/layout/widget_today.xml</a>:81</span>: <span class="message">Hardcoded string "&#26242;&#26080;&#23433;&#25490;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 78 </span><span class="attribute">        </span><span class="prefix">android:</span><span class="attribute">id</span>=<span class="value">"@+id/widget_next_empty"</span>
+<span class="lineno"> 79 </span>        <span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"match_parent"</span>
+<span class="lineno"> 80 </span>        <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="caretline"><span class="lineno"> 81 </span>        <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"暂无安排"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 82 </span>        <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 83 </span>        <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"13dp"</span>
+<span class="lineno"> 84 </span>        <span class="prefix">android:</span><span class="attribute">visibility</span>=<span class="value">"gone"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:110</span>: <span class="message">Hardcoded string "&#21320;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 107 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 108 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 109 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 110 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"午"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 111 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 112 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_error.xml">../../src/main/res/layout/widget_today_error.xml</a>:16</span>: <span class="message">Hardcoded string "&#26080;&#27861;&#25171;&#24320;&#25968;&#25454;&#65292;&#35831;&#36827;&#20837;&#24212;&#29992;&#26597;&#30475;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 13 </span>        <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 14 </span>        <span class="prefix">android:</span><span class="attribute">layout_gravity</span>=<span class="value">"center"</span>
+<span class="lineno"> 15 </span>        <span class="prefix">android:</span><span class="attribute">gravity</span>=<span class="value">"center"</span>
+<span class="caretline"><span class="lineno"> 16 </span>        <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"无法打开数据，请进入应用查看"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 17 </span>        <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/fg"</span>
+<span class="lineno"> 18 </span>        <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"16dp"</span> />
+<span class="lineno"> 19 </span><span class="tag">&lt;/FrameLayout></span>
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:120</span>: <span class="message">Hardcoded string "&#35774;&#35745; +6", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 117 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 118 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 119 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 120 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"设计 +6"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 121 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 122 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 123 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:31</span>: <span class="message">Hardcoded string "+", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno">  28 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  29 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  30 </span>            <span class="prefix">android:</span><span class="attribute">fontFamily</span>=<span class="value">"serif"</span>
+<span class="caretline"><span class="lineno">  31 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"+"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  32 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/accent"</span>
+<span class="lineno">  33 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"13dp"</span> />
+<span class="lineno">  34 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
-<button class="mdl-button mdl-js-button mdl-button--primary" id="HardcodedTextDivLink" onclick="reveal('HardcodedTextDiv');" />+ 4 More Occurrences...</button>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:63</span>: <span class="message">Hardcoded string "&#26089;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno">  60 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  61 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno">  62 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno">  63 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"早"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  64 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
+<span class="lineno">  65 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11dp"</span>
+<span class="lineno">  66 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
+</pre>
+
+<button class="mdl-button mdl-js-button mdl-button--primary" id="HardcodedTextDivLink" onclick="reveal('HardcodedTextDiv');" />+ 7 More Occurrences...</button>
 <div id="HardcodedTextDiv" style="display: none">
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:149</span>: <span class="message">Hardcoded string "&#26202;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 146 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 147 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 148 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 149 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"晚"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 150 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 151 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:74</span>: <span class="message">Hardcoded string "&#33521;&#35821; +4", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno">  71 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno">  72 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno">  73 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno">  74 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"英语 +4"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  75 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/widget_hl_fg"</span>
+<span class="lineno">  76 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12dp"</span>
+<span class="lineno">  77 </span>            <span class="prefix">android:</span><span class="attribute">textStyle</span>=<span class="value">"bold"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:159</span>: <span class="message">Hardcoded string "&#21507;&#39277;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 156 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 157 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 158 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 159 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"吃饭"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 160 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 161 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 162 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
-
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:188</span>: <span class="message">Hardcoded string "&#22812;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 185 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 186 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
-<span class="lineno"> 187 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
-<span class="caretline"><span class="lineno"> 188 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"夜"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 189 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 190 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11sp"</span> />
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:104</span>: <span class="message">Hardcoded string "&#21320;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 101 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 102 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 103 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 104 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"午"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 105 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 106 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11dp"</span> />
 </pre>
 
-<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:198</span>: <span class="message">Hardcoded string "&#30561;&#35273;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
-<span class="lineno"> 195 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
-<span class="lineno"> 196 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
-<span class="lineno"> 197 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
-<span class="caretline"><span class="lineno"> 198 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"睡觉"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 199 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
-<span class="lineno"> 200 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12sp"</span> />
-<span class="lineno"> 201 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:114</span>: <span class="message">Hardcoded string "&#35774;&#35745; +6", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 111 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 112 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 113 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 114 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"设计 +6"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 115 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 116 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12dp"</span> />
+<span class="lineno"> 117 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:143</span>: <span class="message">Hardcoded string "&#26202;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 140 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 141 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 142 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 143 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"晚"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 144 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 145 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11dp"</span> />
+</pre>
+
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:153</span>: <span class="message">Hardcoded string "&#21507;&#39277;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 150 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 151 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 152 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 153 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"吃饭"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 154 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 155 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12dp"</span> />
+<span class="lineno"> 156 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
+
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:182</span>: <span class="message">Hardcoded string "&#22812;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 179 </span><span class="attribute">            </span><span class="prefix">android:</span><span class="attribute">layout_width</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 180 </span>            <span class="prefix">android:</span><span class="attribute">layout_height</span>=<span class="value">"wrap_content"</span>
+<span class="lineno"> 181 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"4dp"</span>
+<span class="caretline"><span class="lineno"> 182 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"夜"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 183 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 184 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"11dp"</span> />
+</pre>
+
+<span class="location"><a href="../../src/main/res/layout/widget_today_preview.xml">../../src/main/res/layout/widget_today_preview.xml</a>:192</span>: <span class="message">Hardcoded string "&#30561;&#35273;", should use <code>@string</code> resource</span><br /><pre class="errorlines">
+<span class="lineno"> 189 </span>            <span class="prefix">android:</span><span class="attribute">layout_marginStart</span>=<span class="value">"6dp"</span>
+<span class="lineno"> 190 </span>            <span class="prefix">android:</span><span class="attribute">layout_weight</span>=<span class="value">"1"</span>
+<span class="lineno"> 191 </span>            <span class="prefix">android:</span><span class="attribute">maxLines</span>=<span class="value">"1"</span>
+<span class="caretline"><span class="lineno"> 192 </span>            <span class="warning"><span class="prefix">android:</span><span class="attribute">text</span>=<span class="value">"睡觉"</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 193 </span>            <span class="prefix">android:</span><span class="attribute">textColor</span>=<span class="value">"@color/muted"</span>
+<span class="lineno"> 194 </span>            <span class="prefix">android:</span><span class="attribute">textSize</span>=<span class="value">"12dp"</span> />
+<span class="lineno"> 195 </span>    <span class="tag">&lt;/LinearLayout></span></pre>
 
 </div>
 </div>

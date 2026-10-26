@@ -159,7 +159,7 @@ public class SishiDao_Impl(
     }
     this.__insertAdapterOfNodeEntity = object : EntityInsertAdapter<NodeEntity>() {
       protected override fun createQuery(): String =
-          "INSERT OR REPLACE INTO `node` (`id`,`parentId`,`name`,`collapsed`,`completedAt`,`createdAt`,`sortIndex`) VALUES (?,?,?,?,?,?,?)"
+          "INSERT OR REPLACE INTO `node` (`id`,`parentId`,`name`,`collapsed`,`completedAt`,`createdAt`,`sortIndex`,`status`) VALUES (?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: NodeEntity) {
         statement.bindText(1, entity.id)
@@ -179,6 +179,7 @@ public class SishiDao_Impl(
         }
         statement.bindText(6, entity.createdAt)
         statement.bindLong(7, entity.sortIndex.toLong())
+        statement.bindText(8, entity.status)
       }
     }
     this.__insertAdapterOfArrangementEntity = object : EntityInsertAdapter<ArrangementEntity>() {
@@ -244,7 +245,7 @@ public class SishiDao_Impl(
     }
     this.__insertAdapterOfRecurrenceEntity = object : EntityInsertAdapter<RecurrenceEntity>() {
       protected override fun createQuery(): String =
-          "INSERT OR REPLACE INTO `recurrence` (`id`,`title`,`nodeId`,`kind`,`intervalCount`,`intervalUnit`,`weekdays`,`monthDays`,`months`,`createdAt`,`updatedAt`) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+          "INSERT OR REPLACE INTO `recurrence` (`id`,`title`,`nodeId`,`kind`,`intervalCount`,`intervalUnit`,`weekdays`,`monthDays`,`months`,`createdAt`,`updatedAt`,`lastReminderAnchorDate`,`isPaused`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: RecurrenceEntity) {
         statement.bindText(1, entity.id)
@@ -263,11 +264,19 @@ public class SishiDao_Impl(
         statement.bindText(9, entity.months)
         statement.bindText(10, entity.createdAt)
         statement.bindText(11, entity.updatedAt)
+        val _tmpLastReminderAnchorDate: String? = entity.lastReminderAnchorDate
+        if (_tmpLastReminderAnchorDate == null) {
+          statement.bindNull(12)
+        } else {
+          statement.bindText(12, _tmpLastReminderAnchorDate)
+        }
+        val _tmp: Int = if (entity.isPaused) 1 else 0
+        statement.bindLong(13, _tmp.toLong())
       }
     }
     this.__updateAdapterOfNodeEntity = object : EntityDeleteOrUpdateAdapter<NodeEntity>() {
       protected override fun createQuery(): String =
-          "UPDATE OR ABORT `node` SET `id` = ?,`parentId` = ?,`name` = ?,`collapsed` = ?,`completedAt` = ?,`createdAt` = ?,`sortIndex` = ? WHERE `id` = ?"
+          "UPDATE OR ABORT `node` SET `id` = ?,`parentId` = ?,`name` = ?,`collapsed` = ?,`completedAt` = ?,`createdAt` = ?,`sortIndex` = ?,`status` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: NodeEntity) {
         statement.bindText(1, entity.id)
@@ -287,7 +296,8 @@ public class SishiDao_Impl(
         }
         statement.bindText(6, entity.createdAt)
         statement.bindLong(7, entity.sortIndex.toLong())
-        statement.bindText(8, entity.id)
+        statement.bindText(8, entity.status)
+        statement.bindText(9, entity.id)
       }
     }
     this.__updateAdapterOfArrangementEntity = object :
@@ -788,6 +798,7 @@ public class SishiDao_Impl(
         val _columnIndexOfCompletedAt: Int = getColumnIndexOrThrow(_stmt, "completedAt")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfSortIndex: Int = getColumnIndexOrThrow(_stmt, "sortIndex")
+        val _columnIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
         val _result: MutableList<NodeEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: NodeEntity
@@ -813,8 +824,10 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpSortIndex: Int
           _tmpSortIndex = _stmt.getLong(_columnIndexOfSortIndex).toInt()
+          val _tmpStatus: String
+          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
           _item =
-              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex)
+              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex,_tmpStatus)
           _result.add(_item)
         }
         _result
@@ -836,6 +849,7 @@ public class SishiDao_Impl(
         val _columnIndexOfCompletedAt: Int = getColumnIndexOrThrow(_stmt, "completedAt")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfSortIndex: Int = getColumnIndexOrThrow(_stmt, "sortIndex")
+        val _columnIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
         val _result: MutableList<NodeEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: NodeEntity
@@ -861,8 +875,10 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpSortIndex: Int
           _tmpSortIndex = _stmt.getLong(_columnIndexOfSortIndex).toInt()
+          val _tmpStatus: String
+          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
           _item =
-              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex)
+              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex,_tmpStatus)
           _result.add(_item)
         }
         _result
@@ -886,6 +902,7 @@ public class SishiDao_Impl(
         val _columnIndexOfCompletedAt: Int = getColumnIndexOrThrow(_stmt, "completedAt")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfSortIndex: Int = getColumnIndexOrThrow(_stmt, "sortIndex")
+        val _columnIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
         val _result: NodeEntity?
         if (_stmt.step()) {
           val _tmpId: String
@@ -910,8 +927,10 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpSortIndex: Int
           _tmpSortIndex = _stmt.getLong(_columnIndexOfSortIndex).toInt()
+          val _tmpStatus: String
+          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
           _result =
-              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex)
+              NodeEntity(_tmpId,_tmpParentId,_tmpName,_tmpCollapsed,_tmpCompletedAt,_tmpCreatedAt,_tmpSortIndex,_tmpStatus)
         } else {
           _result = null
         }
@@ -1325,6 +1344,9 @@ public class SishiDao_Impl(
         val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _columnIndexOfLastReminderAnchorDate: Int = getColumnIndexOrThrow(_stmt,
+            "lastReminderAnchorDate")
+        val _columnIndexOfIsPaused: Int = getColumnIndexOrThrow(_stmt, "isPaused")
         val _result: MutableList<RecurrenceEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: RecurrenceEntity
@@ -1354,8 +1376,18 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpUpdatedAt: String
           _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          val _tmpLastReminderAnchorDate: String?
+          if (_stmt.isNull(_columnIndexOfLastReminderAnchorDate)) {
+            _tmpLastReminderAnchorDate = null
+          } else {
+            _tmpLastReminderAnchorDate = _stmt.getText(_columnIndexOfLastReminderAnchorDate)
+          }
+          val _tmpIsPaused: Boolean
+          val _tmp: Int
+          _tmp = _stmt.getLong(_columnIndexOfIsPaused).toInt()
+          _tmpIsPaused = _tmp != 0
           _item =
-              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt,_tmpLastReminderAnchorDate,_tmpIsPaused)
           _result.add(_item)
         }
         _result
@@ -1381,6 +1413,9 @@ public class SishiDao_Impl(
         val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _columnIndexOfLastReminderAnchorDate: Int = getColumnIndexOrThrow(_stmt,
+            "lastReminderAnchorDate")
+        val _columnIndexOfIsPaused: Int = getColumnIndexOrThrow(_stmt, "isPaused")
         val _result: MutableList<RecurrenceEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: RecurrenceEntity
@@ -1410,8 +1445,18 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpUpdatedAt: String
           _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          val _tmpLastReminderAnchorDate: String?
+          if (_stmt.isNull(_columnIndexOfLastReminderAnchorDate)) {
+            _tmpLastReminderAnchorDate = null
+          } else {
+            _tmpLastReminderAnchorDate = _stmt.getText(_columnIndexOfLastReminderAnchorDate)
+          }
+          val _tmpIsPaused: Boolean
+          val _tmp: Int
+          _tmp = _stmt.getLong(_columnIndexOfIsPaused).toInt()
+          _tmpIsPaused = _tmp != 0
           _item =
-              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt,_tmpLastReminderAnchorDate,_tmpIsPaused)
           _result.add(_item)
         }
         _result
@@ -1439,6 +1484,9 @@ public class SishiDao_Impl(
         val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _columnIndexOfLastReminderAnchorDate: Int = getColumnIndexOrThrow(_stmt,
+            "lastReminderAnchorDate")
+        val _columnIndexOfIsPaused: Int = getColumnIndexOrThrow(_stmt, "isPaused")
         val _result: RecurrenceEntity?
         if (_stmt.step()) {
           val _tmpId: String
@@ -1467,8 +1515,18 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpUpdatedAt: String
           _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          val _tmpLastReminderAnchorDate: String?
+          if (_stmt.isNull(_columnIndexOfLastReminderAnchorDate)) {
+            _tmpLastReminderAnchorDate = null
+          } else {
+            _tmpLastReminderAnchorDate = _stmt.getText(_columnIndexOfLastReminderAnchorDate)
+          }
+          val _tmpIsPaused: Boolean
+          val _tmp: Int
+          _tmp = _stmt.getLong(_columnIndexOfIsPaused).toInt()
+          _tmpIsPaused = _tmp != 0
           _result =
-              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt,_tmpLastReminderAnchorDate,_tmpIsPaused)
         } else {
           _result = null
         }
@@ -1497,6 +1555,9 @@ public class SishiDao_Impl(
         val _columnIndexOfMonths: Int = getColumnIndexOrThrow(_stmt, "months")
         val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, "createdAt")
         val _columnIndexOfUpdatedAt: Int = getColumnIndexOrThrow(_stmt, "updatedAt")
+        val _columnIndexOfLastReminderAnchorDate: Int = getColumnIndexOrThrow(_stmt,
+            "lastReminderAnchorDate")
+        val _columnIndexOfIsPaused: Int = getColumnIndexOrThrow(_stmt, "isPaused")
         val _result: RecurrenceEntity?
         if (_stmt.step()) {
           val _tmpId: String
@@ -1525,8 +1586,18 @@ public class SishiDao_Impl(
           _tmpCreatedAt = _stmt.getText(_columnIndexOfCreatedAt)
           val _tmpUpdatedAt: String
           _tmpUpdatedAt = _stmt.getText(_columnIndexOfUpdatedAt)
+          val _tmpLastReminderAnchorDate: String?
+          if (_stmt.isNull(_columnIndexOfLastReminderAnchorDate)) {
+            _tmpLastReminderAnchorDate = null
+          } else {
+            _tmpLastReminderAnchorDate = _stmt.getText(_columnIndexOfLastReminderAnchorDate)
+          }
+          val _tmpIsPaused: Boolean
+          val _tmp: Int
+          _tmp = _stmt.getLong(_columnIndexOfIsPaused).toInt()
+          _tmpIsPaused = _tmp != 0
           _result =
-              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt)
+              RecurrenceEntity(_tmpId,_tmpTitle,_tmpNodeId,_tmpKind,_tmpIntervalCount,_tmpIntervalUnit,_tmpWeekdays,_tmpMonthDays,_tmpMonths,_tmpCreatedAt,_tmpUpdatedAt,_tmpLastReminderAnchorDate,_tmpIsPaused)
         } else {
           _result = null
         }

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.V032HistoryTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-21T19:32:02.162Z" hostname="DESKTOP-GQ9JSTA" time="0.021">
+<testsuite name="app.sishi.domain.V032HistoryTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-26T16:07:45.875Z" hostname="DESKTOP-GQ9JSTA" time="0.023">
   <properties/>
   <testcase name="projectArrangementIsOneLeafEvenWithLegacyFoldedState" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
-  <testcase name="completionOnlyRowsKeepGroupingDateAndNodesDoNotInventSlots" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="monthWithOneArrangementStillExportsWithoutLeakingOtherMonthsOrGroups" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
-  <testcase name="inMemoryDayMonthAndYearChoicesControlTheirOwnBranches" classname="app.sishi.domain.V032HistoryTest" time="0.003"/>
-  <testcase name="onlyTodayAndPreviousTwoDaysDefaultOpenIncludingMonthBoundary" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="completionOnlyRowsKeepGroupingDateAndNodesDoNotInventSlots" classname="app.sishi.domain.V032HistoryTest" time="0.003"/>
+  <testcase name="monthWithOneArrangementStillExportsWithoutLeakingOtherMonthsOrGroups" classname="app.sishi.domain.V032HistoryTest" time="0.003"/>
+  <testcase name="inMemoryDayMonthAndYearChoicesControlTheirOwnBranches" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
+  <testcase name="onlyTodayAndPreviousTwoDaysDefaultOpenIncludingMonthBoundary" classname="app.sishi.domain.V032HistoryTest" time="0.0"/>
   <testcase name="newCurrentMonthAndYearExpandAfterClockChangesWithoutSavedChoice" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="markdownExportOnlyIncludesSelectedColumnsAndEscapesFullRecords" classname="app.sishi.domain.V032HistoryTest" time="0.006"/>
+  <testcase name="markdownExportOnlyIncludesSelectedColumnsAndEscapesFullRecords" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
   <testcase name="emptyFieldSelectionFailsBeforeWriting" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="dateViewHasYearMonthDayGroupsWithCurrentDefaults" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="dateSourcesKeepRootAndAncestorsEvenWhenTheirNamesRepeatTitle" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="dateOrderingUsesDateThenSlotThenCreationThenIdentity" classname="app.sishi.domain.V032HistoryTest" time="0.0"/>
-  <testcase name="dateSourcesOmitRepeatedLeafButPreserveLooseAndDeletedOrigin" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="dateViewHasYearMonthDayGroupsWithCurrentDefaults" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
+  <testcase name="dateSourcesKeepRootAndAncestorsEvenWhenTheirNamesRepeatTitle" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
+  <testcase name="dateOrderingUsesDateThenSlotThenCreationThenIdentity" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
+  <testcase name="dateSourcesOmitRepeatedLeafButPreserveLooseAndDeletedOrigin" classname="app.sishi.domain.V032HistoryTest" time="0.002"/>
   <testcase name="dateTimeGroupsExportOnlyTheirVisibleScopeRegardlessOfFolding" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
-  <testcase name="markdownNodeCompletionHasFullSourceAndNoInventedScoreOrSlot" classname="app.sishi.domain.V032HistoryTest" time="0.0"/>
+  <testcase name="markdownNodeCompletionHasFullSourceAndNoInventedScoreOrSlot" classname="app.sishi.domain.V032HistoryTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,13 +1,13 @@
 EXECUTING: C:\Users\sspgf\AppData\Local\Android\Sdk\build-tools\35.0.0\aapt.exe dump badging E:\sisi\app\build\outputs\apk\debug\app-debug.apk
 CURRENT_WORKING_DIRECTORY: E:\sisi
-START_TIME: 2026-10-22 04:21:02.066
-START_TIME-NANOS: 2026-10-22 04:21:02.066052200
+START_TIME: 2026-10-27 00:18:44.702
+START_TIME-NANOS: 2026-10-27 00:18:44.702953000
 ENVIRONMENT:
 
 *****************************************
 STDOUT/STDERR BELOW
 ===================
-package: name='app.sishi' versionCode='62' versionName='0.4.6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='app.sishi' versionCode='77' versionName='0.4.21' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 sdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
@@ -126,7 +126,7 @@ locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de
 densities: '160' '240' '320' '480' '640' '65534'
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
 ===================
-END_TIME: 2026-10-22 04:21:02.115
-END_TIME-NANOS: 2026-10-22 04:21:02.115114600
-DURATION: 49ms
+END_TIME: 2026-10-27 00:18:44.769
+END_TIME-NANOS: 2026-10-27 00:18:44.769017900
+DURATION: 66ms
 EXIT CODE: 0

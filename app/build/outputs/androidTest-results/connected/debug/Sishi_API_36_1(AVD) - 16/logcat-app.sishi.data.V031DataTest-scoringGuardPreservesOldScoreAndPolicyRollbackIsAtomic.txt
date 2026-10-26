@@ -1,4 +1,0 @@
-10-21 20:20:38.861  5925  5946 I TestRunner: started: scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic(app.sishi.data.V031DataTest)
-10-21 20:20:38.913  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:38.930  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:38.963  5925  5946 I TestRunner: finished: scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic(app.sishi.data.V031DataTest)

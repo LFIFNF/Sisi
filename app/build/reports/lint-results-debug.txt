@@ -19,6 +19,34 @@ E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:121: Warning: C
    commit blocks and writes its data to persistent storage immediately, apply
    will handle it in the background.
 
+E:\sisi\app\src\main\java\app\sishi\data\log\AppLog.kt:56: Error: Call requires API level 28 (current min is 26): android.content.pm.PackageInfo#getLongVersionCode [NewApi]
+            appendLine("版本: ${info?.versionName} (${info?.longVersionCode})")
+                                                          ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewApi":
+   This check scans through all the Android API calls in the application and
+   warns about any calls that are not available on all versions targeted by
+   this application (according to its minimum SDK attribute in the manifest).
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+   If you are deliberately setting android: attributes in style definitions,
+   make sure you place this in a values-vNN folder in order to avoid running
+   into runtime conflicts on certain devices where manufacturers have added
+   custom attributes whose ids conflict with the new ones on later platforms.
+
+   Similarly, you can use tools:targetApi="11" in an XML file to indicate that
+   the element will only be inflated in an adequate context.
+
 E:\sisi\app\src\main\res\xml\today_widget_info.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
     android:targetCellWidth="2"
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -105,12 +133,6 @@ room = "2.7.0"
 E:\sisi\gradle\libs.versions.toml:10: Warning: A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5 [GradleDependency]
 room = "2.7.0"
        ~~~~~~~
-E:\sisi\gradle\libs.versions.toml:12: Warning: A newer version of androidx.glance:glance-appwidget than 1.1.1 is available: 1.2.0 [GradleDependency]
-glance = "1.1.1"
-         ~~~~~~~
-E:\sisi\gradle\libs.versions.toml:12: Warning: A newer version of androidx.glance:glance-material3 than 1.1.1 is available: 1.2.0 [GradleDependency]
-glance = "1.1.1"
-         ~~~~~~~
 
    Explanation for issues of type "GradleDependency":
    This detector looks for usages of libraries where the version you are using
@@ -143,20 +165,6 @@ coroutines = "1.9.0"
    MavenCentral dependency, and connects to the library every time, which
    makes it more flexible but also much slower.
 
-E:\sisi\app\src\main\java\app\sishi\widget\TodayWidget.kt:388: Warning: Composable functions that return Unit should start with an uppercase letter [ComposableNaming from androidx.compose.runtime]
-private fun divider() {
-            ~~~~~~~
-
-   Explanation for issues of type "ComposableNaming":
-   @Composable functions without a return type should use similar naming to
-   classes, starting with an uppercase letter and ending with a noun.
-   @Composable functions with a return type should be treated as normal Kotlin
-   functions, starting with a lowercase letter.
-
-   Vendor: Jetpack Compose
-   Identifier: androidx.compose.runtime
-   Feedback: https://issuetracker.google.com/issues/new?component=612128
-
 E:\sisi\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
 
    Explanation for issues of type "ObsoleteSdkInt":
@@ -171,22 +179,25 @@ E:\sisi\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (
 E:\sisi\app\src\main\java\app\sishi\ui\history\HistoryViewModel.kt:35: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var segment by mutableStateOf(0)
                    ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:115: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:132: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var dragY by remember { mutableStateOf(0f) }
                             ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:116: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsScreen.kt:133: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var listTopInWindow by remember { mutableStateOf(0f) }
                                       ~~~~~~~~~~~~~~
 E:\sisi\app\src\main\java\app\sishi\ui\projects\ProjectsViewModel.kt:32: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var segment by mutableStateOf(0)
                    ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:151: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:153: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
                                 ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:697: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:155: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var todayScrollRequest by remember { mutableStateOf(0) }
+                                         ~~~~~~~~~~~~~~
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:714: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var year by remember { mutableStateOf(selected.year) }
                            ~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:770: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:787: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var titleClicks by remember { mutableStateOf(0) }
                                   ~~~~~~~~~~~~~~
 
@@ -204,6 +215,31 @@ E:\sisi\app\src\main\java\app\sishi\ui\today\TodayScreen.kt:770: Hint: Prefer mu
    Vendor: Jetpack Compose
    Identifier: androidx.compose.runtime
    Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+E:\sisi\app\src\main\res\layout\widget_today_divider.xml:5: Warning: Possible overdraw: Root element paints background @color/line with a theme that also paints a background (inferred theme is @style/Theme.Sishi) [Overdraw]
+    android:background="@color/line"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
 
 E:\sisi\app\src\main\res\values\colors.xml:7: Warning: The resource R.color.faint appears to be unused [UnusedResources]
     <color name="faint">#B4AAA0</color>
@@ -226,6 +262,9 @@ E:\sisi\app\src\main\res\values\colors.xml:16: Warning: The resource R.color.ico
 E:\sisi\app\src\main\res\values\colors.xml:17: Warning: The resource R.color.icon_dot appears to be unused [UnusedResources]
     <color name="icon_dot">#2C4A3C</color>
            ~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\values\strings.xml:7: Warning: The resource R.string.widget_preview_score appears to be unused [UnusedResources]
+    <string name="widget_preview_score">+10</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "UnusedResources":
    Unused resources make applications larger and slow down builds.
@@ -260,59 +299,6 @@ E:\sisi\app\src\main\res\values\colors.xml:17: Warning: The resource R.color.ico
    </lint>
    ```
 
-E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
-E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
-
-   Explanation for issues of type "IconLauncherShape":
-   According to the Android Design Guide
-   (https://d.android.com/r/studio-ui/designer/material/iconography) your
-   launcher icons should "use a distinct silhouette", a "three-dimensional,
-   front view, with a slight perspective as if viewed from above, so that
-   users perceive some depth."
-
-   The unique silhouette implies that your launcher icon should not be a
-   filled square.
-
-E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-^
-E:\sisi\app\src\main\res\mipmap-anydpi-v26\ic_launcher_round.xml:2: Warning: The application adaptive roundIcon is missing a monochrome tag [MonochromeLauncherIcon]
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-^
-
-   Explanation for issues of type "MonochromeLauncherIcon":
-   If android:roundIcon and android:icon are both in your manifest, you must
-   either remove the reference to android:roundIcon if it is not needed; or,
-   supply the monochrome icon in the drawable defined by the android:roundIcon
-   and android:icon attribute.
-
-   For example, if android:roundIcon and android:icon are both in the
-   manifest, a launcher might choose to use android:roundIcon over
-   android:icon to display the adaptive app icon. Therefore, your themed
-   application iconwill not show if your monochrome attribute is not also
-   specified in android:roundIcon.
-
-E:\sisi\app\src\main\res\mipmap-hdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
-E:\sisi\app\src\main\res\mipmap-mdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
-E:\sisi\app\src\main\res\mipmap-xhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
-E:\sisi\app\src\main\res\mipmap-xxhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
-E:\sisi\app\src\main\res\mipmap-xxxhdpi\ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
-
-   Explanation for issues of type "IconDuplicates":
-   If an icon is repeated under different names, you can consolidate and just
-   use one of the icons and delete the others to make your application
-   smaller. However, duplicated icons usually are not intentional and can
-   sometimes point to icons that were accidentally overwritten or accidentally
-   not updated.
-
 E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:88: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit().putString("auto-error-$mode", "请选择自动备份目录").commit()
                 ~~~~~~~~~~~~
@@ -334,7 +320,7 @@ E:\sisi\app\src\main\java\app\sishi\data\backup\BackupService.kt:120: Warning: U
 E:\sisi\app\src\main\java\app\sishi\ui\settings\DataControls.kt:77: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 check(session.device.edit().putString("auto-dir-${token.mode}", uri.toString()).commit())
                       ~~~~~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\java\app\sishi\data\SettingsStore.kt:45: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+E:\sisi\app\src\main\java\app\sishi\data\SettingsStore.kt:50: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
     fun setDeveloperEnabled(context: Context, enabled: Boolean) { session(context).device.edit().putBoolean("developer_enabled", enabled).apply() }
                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -410,31 +396,40 @@ E:\sisi\app\build.gradle.kts:57: Warning: Use version catalog instead [UseTomlIn
    declarations outside of the TOML file and suggests moving them (and in the
    IDE, provides a quickfix to performing the operation automatically).
 
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:37: Warning: Hardcoded string "↻", should use @string resource [HardcodedText]
-            android:text="↻"
+E:\sisi\app\src\main\res\layout\widget_today.xml:32: Warning: Hardcoded string "+", should use @string resource [HardcodedText]
+            android:text="+"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:69: Warning: Hardcoded string "早", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today.xml:81: Warning: Hardcoded string "暂无安排", should use @string resource [HardcodedText]
+        android:text="暂无安排"
+        ~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_error.xml:16: Warning: Hardcoded string "无法打开数据，请进入应用查看", should use @string resource [HardcodedText]
+        android:text="无法打开数据，请进入应用查看"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:31: Warning: Hardcoded string "+", should use @string resource [HardcodedText]
+            android:text="+"
+            ~~~~~~~~~~~~~~~~
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:63: Warning: Hardcoded string "早", should use @string resource [HardcodedText]
             android:text="早"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:80: Warning: Hardcoded string "英语 +4", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:74: Warning: Hardcoded string "英语 +4", should use @string resource [HardcodedText]
             android:text="英语 +4"
             ~~~~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:110: Warning: Hardcoded string "午", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:104: Warning: Hardcoded string "午", should use @string resource [HardcodedText]
             android:text="午"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:120: Warning: Hardcoded string "设计 +6", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:114: Warning: Hardcoded string "设计 +6", should use @string resource [HardcodedText]
             android:text="设计 +6"
             ~~~~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:149: Warning: Hardcoded string "晚", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:143: Warning: Hardcoded string "晚", should use @string resource [HardcodedText]
             android:text="晚"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:159: Warning: Hardcoded string "吃饭", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:153: Warning: Hardcoded string "吃饭", should use @string resource [HardcodedText]
             android:text="吃饭"
             ~~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:188: Warning: Hardcoded string "夜", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:182: Warning: Hardcoded string "夜", should use @string resource [HardcodedText]
             android:text="夜"
             ~~~~~~~~~~~~~~~~
-E:\sisi\app\src\main\res\layout\widget_today_preview.xml:198: Warning: Hardcoded string "睡觉", should use @string resource [HardcodedText]
+E:\sisi\app\src\main\res\layout\widget_today_preview.xml:192: Warning: Hardcoded string "睡觉", should use @string resource [HardcodedText]
             android:text="睡觉"
             ~~~~~~~~~~~~~~~~~
 
@@ -452,4 +447,4 @@ E:\sisi\app\src\main\res\layout\widget_today_preview.xml:198: Warning: Hardcoded
    There are quickfixes to automatically extract this hardcoded string into a
    resource lookup.
 
-0 errors, 78 warnings, 7 hints
+1 error, 63 warnings, 8 hints

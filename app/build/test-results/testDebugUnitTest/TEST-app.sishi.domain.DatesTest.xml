@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.DatesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-21T19:32:02.054Z" hostname="DESKTOP-GQ9JSTA" time="0.005">
+<testsuite name="app.sishi.domain.DatesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-26T16:07:45.672Z" hostname="DESKTOP-GQ9JSTA" time="0.01">
   <properties/>
   <testcase name="isPast isFuture 字符串比较" classname="app.sishi.domain.DatesTest" time="0.001"/>
-  <testcase name="monthTarget 新月不含今日则落到1号" classname="app.sishi.domain.DatesTest" time="0.0"/>
+  <testcase name="monthTarget 新月不含今日则落到1号" classname="app.sishi.domain.DatesTest" time="0.001"/>
   <testcase name="monthTarget 跨年" classname="app.sishi.domain.DatesTest" time="0.0"/>
-  <testcase name="格式化" classname="app.sishi.domain.DatesTest" time="0.003"/>
+  <testcase name="格式化" classname="app.sishi.domain.DatesTest" time="0.005"/>
   <testcase name="weekWindow 7天居中" classname="app.sishi.domain.DatesTest" time="0.0"/>
-  <testcase name="logicalToday 6点起是今天" classname="app.sishi.domain.DatesTest" time="0.001"/>
+  <testcase name="logicalToday 6点起是今天" classname="app.sishi.domain.DatesTest" time="0.0"/>
   <testcase name="currentSlot 各时段" classname="app.sishi.domain.DatesTest" time="0.0"/>
   <testcase name="monthTarget 新月含今日则落到今日" classname="app.sishi.domain.DatesTest" time="0.0"/>
   <testcase name="夜 0到5点属于昨晚的夜" classname="app.sishi.domain.DatesTest" time="0.0"/>

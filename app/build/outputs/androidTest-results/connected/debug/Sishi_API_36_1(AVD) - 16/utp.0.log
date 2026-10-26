@@ -10,6 +10,10 @@
       key: "additionalTestOutputDir"
       value: "/sdcard/Android/media/app.sishi/additional_test_output"
     }
+    args_map {
+      key: "class"
+      value: "app.sishi.widget.TodayWidgetRemoteViewsTest"
+    }
   }
 }
 am_instrument_timeout: 31536000
@@ -37,36 +41,5 @@ instrumentation_target_package_id: "app.sishi"
 信息: Stop logcat streaming.
 信息: Uninstalling app.sishi for device emulator-5554.
 信息: Uninstalling app.sishi.test for device emulator-5554.
-信息: Execute app.sishi.data.V031DataTest.hidingPurgingAndRestoringOnlyChangeDisplayData: PASSED
-信息: Execute app.sishi.data.V031DataTest.restoredMetadataAndPolicyRollBackTogether: PASSED
-信息: Execute app.sishi.data.V031DataTest.scoringGuardPreservesOldScoreAndPolicyRollbackIsAtomic: PASSED
-信息: Execute app.sishi.data.V031DataTest.firstScorePolicySurvivesSwitchesClearingAndMoves: PASSED
-信息: Execute app.sishi.data.V031DataTest.migratesThreeAndLocksLegacyZeroAndNegativeScoresToSum: PASSED
-信息: Execute app.sishi.data.V031DataTest.capturedNewMemberSurvivesRenameAndSourceDeletion: PASSED
-信息: Execute app.sishi.data.V031DataTest.dateFoldingIsMemoryOnlyAndIgnoresLegacyPersistedChoices: PASSED
-信息: Execute app.sishi.data.V031DataTest.cancelCompleteRetainsNodeAndSingleArrangementScopes: PASSED
-信息: Execute app.sishi.data.V031DataTest.migratesTwoThroughFourWithoutDroppingRecords: PASSED
-信息: Execute app.sishi.data.V033DataTest.invalidRecurrenceBackupIsRejectedBeforeReplacingCurrentData: PASSED
-信息: Execute app.sishi.data.V033DataTest.addUndoIsPerSubmissionAndRefusesLaterDependents: PASSED
-信息: Execute app.sishi.data.V033DataTest.deletionPreservesRecordAndStandaloneCompletionAndUndoDoesNotDuplicate: PASSED
-信息: Execute app.sishi.data.V033DataTest.cancelledDeletedEventStaysCancelledWhenDeletionIsUndone: PASSED
-信息: Execute app.sishi.data.V033DataTest.collapsedUpdateCannotOverwriteNodeAndStaleEditorsAreRejected: PASSED
-信息: Execute app.sishi.data.V033DataTest.migrationTwoThroughFivePreservesMissingSourceAndLegacyScore: PASSED
-信息: Execute app.sishi.data.V033DataTest.deletingNodeUndoRestoresItsRecurrenceAtomically: PASSED
-信息: Execute app.sishi.data.V033DataTest.completionUndoRejectsLaterScoreEditAtomically: PASSED
-信息: Execute app.sishi.data.V033DataTest.completionUndoRestoresOriginalDatesAndCancelledFutureArrangement: PASSED
-信息: Execute app.sishi.data.V033DataTest.migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix: PASSED
-信息: Execute app.sishi.data.V033DataTest.deletedCompletionCanBeCancelledAndOldSessionCannotUndo: PASSED
-信息: Execute app.sishi.data.V033DataTest.oldSixSurvivesEditingAndPathsFreezeThroughRenameAndMove: PASSED
-信息: Execute app.sishi.data.V033DataTest.deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore: PASSED
-信息: Execute app.sishi.data.V03DataTest.migratesVersionTwoWithoutDroppingData: PASSED
-信息: Execute app.sishi.data.V03DataTest.restoreFailureRollsBackDataAndSettingsTogether: PASSED
-信息: Execute app.sishi.data.V03DataTest.switchRequiresBackupAndOldSessionCannotWrite: PASSED
-信息: Execute app.sishi.data.V03DataTest.mutationRollsBackAndNoOpDoesNotIncreaseRevision: PASSED
-信息: Execute app.sishi.ui.history.V032HistoryUiTest.exportFieldsRequireSelectionAndSubmitOnlyChosenFields: PASSED
-信息: Execute app.sishi.ui.history.V032HistoryUiTest.largeFontLimitsProjectSummaryToTwoLinesAndKeepsCompletedEntryMenu: PASSED
-信息: Execute app.sishi.ui.history.V032HistoryUiTest.projectRecordAndTimeAreOneVisibleNonExpandableItem: PASSED
-信息: Execute app.sishi.ui.history.V032HistoryUiTest.dateYearMonthAndDayFoldWithSlotBesideTitleAndSummaryAligned: PASSED
-信息: Execute app.sishi.ui.projects.V033ProjectUiTest.editingLegacySixOffersOnlyFiveChoicesAndPreservesSixOnSave: PASSED
-信息: Execute app.sishi.ui.projects.V033ProjectUiTest.continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput: PASSED
-信息: Execute app.sishi.ui.projects.V033ProjectUiTest.failedContinueKeepsInputAndAllowsRetry: PASSED
+信息: Execute app.sishi.widget.TodayWidgetRemoteViewsTest.providerIdentityAndMetadataRemainStable: PASSED
+信息: Execute app.sishi.widget.TodayWidgetRemoteViewsTest.rendersDynamicTasksWithDipSizesAndClickActions: PASSED

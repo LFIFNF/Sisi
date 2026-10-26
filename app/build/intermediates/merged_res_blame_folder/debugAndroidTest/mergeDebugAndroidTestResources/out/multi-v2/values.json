@@ -4,7 +4,143 @@
             "outputFile": "app.sishi.test.app-mergeDebugAndroidTestResources-39:/values/values.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\01e77444807a745bacbd0a8aadd0da81\\workspace\\transformed\\core-1.7.0\\res\\values\\values.xml",
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\1cb23cbaaefb7c54cf4f07838a177226\\workspace\\transformed\\customview-poolingcontainer-1.0.0\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,109",
+                        "endColumns": "53,66",
+                        "endOffsets": "104,171"
+                    },
+                    "to": {
+                        "startLines": "72,75",
+                        "startColumns": "4,4",
+                        "startOffsets": "4581,4705",
+                        "endColumns": "53,66",
+                        "endOffsets": "4630,4767"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\56ad21e38c4865586a1f25686e7de79d\\workspace\\transformed\\lifecycle-runtime-release\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "42",
+                        "endOffsets": "93"
+                    },
+                    "to": {
+                        "startLines": "94",
+                        "startColumns": "4",
+                        "startOffsets": "5716",
+                        "endColumns": "42",
+                        "endOffsets": "5754"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\34315bfca278c0b5aab1d138207a2cfc\\workspace\\transformed\\activity-1.9.3\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,97",
+                        "endColumns": "41,59",
+                        "endOffsets": "92,152"
+                    },
+                    "to": {
+                        "startLines": "76,95",
+                        "startColumns": "4,4",
+                        "startOffsets": "4772,5759",
+                        "endColumns": "41,59",
+                        "endOffsets": "4809,5814"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\b42ff1d6381d3ef7a8cb82b18e51a9cd\\workspace\\transformed\\core-viewtree-1.0.0\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "42",
+                        "endOffsets": "93"
+                    },
+                    "to": {
+                        "startLines": "93",
+                        "startColumns": "4",
+                        "startOffsets": "5673",
+                        "endColumns": "42",
+                        "endOffsets": "5711"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\2fcacf355108045c2337f4fa7026ee9d\\workspace\\transformed\\ui-graphics-release\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "65",
+                        "endOffsets": "116"
+                    },
+                    "to": {
+                        "startLines": "69",
+                        "startColumns": "4",
+                        "startOffsets": "4409",
+                        "endColumns": "65",
+                        "endOffsets": "4470"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\4e6c5d5b787e3f515a505350b5d44068\\workspace\\transformed\\savedstate-release\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "53",
+                        "endOffsets": "104"
+                    },
+                    "to": {
+                        "startLines": "96",
+                        "startColumns": "4",
+                        "startOffsets": "5819",
+                        "endColumns": "53",
+                        "endOffsets": "5868"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\eaf8aad7932b2e6bc4d5aac147955461\\workspace\\transformed\\startup-runtime-1.1.1\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "82",
+                        "endOffsets": "133"
+                    },
+                    "to": {
+                        "startLines": "100",
+                        "startColumns": "4",
+                        "startOffsets": "6046",
+                        "endColumns": "82",
+                        "endOffsets": "6124"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\cc8b36871d3c771dc3e22b32d5c310c4\\workspace\\transformed\\lifecycle-viewmodel-release\\res\\values\\values.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "49",
+                        "endOffsets": "100"
+                    },
+                    "to": {
+                        "startLines": "97",
+                        "startColumns": "4",
+                        "startOffsets": "5873",
+                        "endColumns": "49",
+                        "endOffsets": "5918"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\336bafb35ca40a54133a220a110f772d\\workspace\\transformed\\core-1.7.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "4,11",
                         "startColumns": "0,0",
@@ -23,7 +159,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\a82d7a998455b0b3dc856641439df6df\\workspace\\transformed\\core-1.15.0\\res\\values\\values.xml",
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\f4e968bd7eddebb95777314a2c41d59b\\workspace\\transformed\\core-1.15.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,98,99,103,104,105,106,112,122,157,178,211",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -42,109 +178,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\27027f06c719aec82d543e3afb6765ff\\workspace\\transformed\\lifecycle-runtime-release\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "42",
-                        "endOffsets": "93"
-                    },
-                    "to": {
-                        "startLines": "94",
-                        "startColumns": "4",
-                        "startOffsets": "5716",
-                        "endColumns": "42",
-                        "endOffsets": "5754"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\f3cca835e28f5682f446ae74c022c3be\\workspace\\transformed\\ui-graphics-release\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "65",
-                        "endOffsets": "116"
-                    },
-                    "to": {
-                        "startLines": "69",
-                        "startColumns": "4",
-                        "startOffsets": "4409",
-                        "endColumns": "65",
-                        "endOffsets": "4470"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\52e1be81bce3fd0c1e53e6c10a76659b\\workspace\\transformed\\activity-1.9.3\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,97",
-                        "endColumns": "41,59",
-                        "endOffsets": "92,152"
-                    },
-                    "to": {
-                        "startLines": "76,95",
-                        "startColumns": "4,4",
-                        "startOffsets": "4772,5759",
-                        "endColumns": "41,59",
-                        "endOffsets": "4809,5814"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\3b12a9576cd5eb7c12f4acab2091f583\\workspace\\transformed\\customview-poolingcontainer-1.0.0\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,109",
-                        "endColumns": "53,66",
-                        "endOffsets": "104,171"
-                    },
-                    "to": {
-                        "startLines": "72,75",
-                        "startColumns": "4,4",
-                        "startOffsets": "4581,4705",
-                        "endColumns": "53,66",
-                        "endOffsets": "4630,4767"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\20566b80dbed9333fceaed6f1e02ede6\\workspace\\transformed\\core-viewtree-1.0.0\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "42",
-                        "endOffsets": "93"
-                    },
-                    "to": {
-                        "startLines": "93",
-                        "startColumns": "4",
-                        "startOffsets": "5673",
-                        "endColumns": "42",
-                        "endOffsets": "5711"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\2400a1f6cf2586f03c6777782ba66f56\\workspace\\transformed\\savedstate-release\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "53",
-                        "endOffsets": "104"
-                    },
-                    "to": {
-                        "startLines": "96",
-                        "startColumns": "4",
-                        "startOffsets": "5819",
-                        "endColumns": "53",
-                        "endOffsets": "5868"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\08e15c92bd3d4852814148b2f75f9be7\\workspace\\transformed\\ui-release\\res\\values\\values.xml",
+                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\8a30fd5c33f1356e9f7ee77662ee7a6e\\workspace\\transformed\\ui-release\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,63,66",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -160,40 +194,6 @@
                         "endLines": "34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,70,71,98,101,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,126,127,128,131,134,139",
                         "endColumns": "58,58,59,59,59,59,59,59,59,59,59,59,58,59,59,59,59,59,59,59,59,59,59,58,59,59,58,58,58,58,58,58,73,57,54,50,54,52,45,64,53,65,100,57,51,59,61,53,49,53,45,53,45,41,39,46,35,89,12,12,12",
                         "endOffsets": "2366,2425,2485,2545,2605,2665,2725,2785,2845,2905,2965,3025,3084,3144,3204,3264,3324,3384,3444,3504,3564,3624,3684,3743,3803,3863,3922,3981,4040,4099,4158,4217,4291,4349,4404,4521,4576,5971,6170,6746,6800,6866,6967,7025,7077,7137,7199,7253,7303,7357,7403,7457,7503,7545,7585,7703,7739,7829,7941,8052,8309"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\e07fec966ab0edf2f4d7443cd07411ab\\workspace\\transformed\\lifecycle-viewmodel-release\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "49",
-                        "endOffsets": "100"
-                    },
-                    "to": {
-                        "startLines": "97",
-                        "startColumns": "4",
-                        "startOffsets": "5873",
-                        "endColumns": "49",
-                        "endOffsets": "5918"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\sspgf\\.gradle\\caches\\9.1.0\\transforms\\4a46ba1c30574cb56441eed1798df55d\\workspace\\transformed\\startup-runtime-1.1.1\\res\\values\\values.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "82",
-                        "endOffsets": "133"
-                    },
-                    "to": {
-                        "startLines": "100",
-                        "startColumns": "4",
-                        "startOffsets": "6046",
-                        "endColumns": "82",
-                        "endOffsets": "6124"
                     }
                 }
             ]

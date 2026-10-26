@@ -1,8 +1,0 @@
-10-21 20:20:39.342  5925  5946 I TestRunner: started: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)
-10-21 20:20:39.384  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.398  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.415  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.442  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.460  5925  5949 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.479  5925  5950 D TodayWidgetUpdater: 刷新成功 reason=数据提交
-10-21 20:20:39.496  5925  5946 I TestRunner: finished: capturedNewMemberSurvivesRenameAndSourceDeletion(app.sishi.data.V031DataTest)

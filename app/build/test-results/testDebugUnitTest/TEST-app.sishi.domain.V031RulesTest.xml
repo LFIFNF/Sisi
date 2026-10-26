@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.V031RulesTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-21T19:32:02.091Z" hostname="DESKTOP-GQ9JSTA" time="0.069">
+<testsuite name="app.sishi.domain.V031RulesTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-26T16:07:45.743Z" hostname="DESKTOP-GQ9JSTA" time="0.129">
   <properties/>
-  <testcase name="actualLegacyZipDecodesWithSumAndDefaultSettings" classname="app.sishi.domain.V031RulesTest" time="0.023"/>
-  <testcase name="thresholdIsStrictlyMoreThanTen" classname="app.sishi.domain.V031RulesTest" time="0.002"/>
-  <testcase name="thresholdDoesNotRemoveDateHistoryOrOldRowsFromQualifiedGroup" classname="app.sishi.domain.V031RulesTest" time="0.01"/>
+  <testcase name="actualLegacyZipDecodesWithSumAndDefaultSettings" classname="app.sishi.domain.V031RulesTest" time="0.046"/>
+  <testcase name="thresholdIsStrictlyMoreThanTen" classname="app.sishi.domain.V031RulesTest" time="0.004"/>
+  <testcase name="thresholdDoesNotRemoveDateHistoryOrOldRowsFromQualifiedGroup" classname="app.sishi.domain.V031RulesTest" time="0.016"/>
   <testcase name="thresholdIncludesDay99ButExcludes100FutureAndBlank" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
-  <testcase name="foldingDefaultsAndSavedExpansionAreIndependentOfExport" classname="app.sishi.domain.V031RulesTest" time="0.01"/>
+  <testcase name="foldingDefaultsAndSavedExpansionAreIndependentOfExport" classname="app.sishi.domain.V031RulesTest" time="0.016"/>
   <testcase name="slotsAndDaysStaySeparateAndSpendUsesEffectiveBalance" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
   <testcase name="maximumCountsTiesOnceAndDoesNotRewriteScores" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
   <testcase name="missingSourceCountsAsLooseButRealProjectDoesNot" classname="app.sishi.domain.V031RulesTest" time="0.0"/>
-  <testcase name="capturedMemberStaysHiddenAfterRenameAndSourceDeletion" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
-  <testcase name="newBackupRoundTripKeepsEmptySlotRulesAndPurgedMarkers" classname="app.sishi.domain.V031RulesTest" time="0.013"/>
-  <testcase name="newBackupRejectsMissingPolicyWhileLegacyGetsSum" classname="app.sishi.domain.V031RulesTest" time="0.002"/>
-  <testcase name="hiddenParentAndPurgedRulesSuppressBothViewsWithoutChangingScores" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
-  <testcase name="projectCompletionDateExportIsNoLongerAnAllowedEntryPoint" classname="app.sishi.domain.V031RulesTest" time="0.002"/>
+  <testcase name="capturedMemberStaysHiddenAfterRenameAndSourceDeletion" classname="app.sishi.domain.V031RulesTest" time="0.003"/>
+  <testcase name="newBackupRoundTripKeepsEmptySlotRulesAndPurgedMarkers" classname="app.sishi.domain.V031RulesTest" time="0.026"/>
+  <testcase name="newBackupRejectsMissingPolicyWhileLegacyGetsSum" classname="app.sishi.domain.V031RulesTest" time="0.006"/>
+  <testcase name="hiddenParentAndPurgedRulesSuppressBothViewsWithoutChangingScores" classname="app.sishi.domain.V031RulesTest" time="0.002"/>
+  <testcase name="projectCompletionDateExportIsNoLongerAnAllowedEntryPoint" classname="app.sishi.domain.V031RulesTest" time="0.005"/>
   <testcase name="maxHandlesNegativeZeroAndUnscored" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
   <testcase name="dividerOnlyAppearsWhenBothSectionsHaveContents" classname="app.sishi.domain.V031RulesTest" time="0.002"/>
   <testcase name="treeUsesIdentityAndIncludesUncompletedAncestors" classname="app.sishi.domain.V031RulesTest" time="0.001"/>
