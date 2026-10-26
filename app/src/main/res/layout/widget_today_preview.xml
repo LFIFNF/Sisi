@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 静态预览：与 Glance 实际渲染一致的列表模式（含 ↻ 刷新） -->
+<!-- 静态预览：与桌面部件一致的列表模式 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="6dp">
+    android:padding="6dp"
+    tools:ignore="SpUsage">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,23 +22,15 @@
             android:fontFamily="serif"
             android:text="@string/widget_preview_date"
             android:textColor="@color/fg"
-            android:textSize="13sp" />
+            android:textSize="13dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="serif"
-            android:text="@string/widget_preview_score"
+            android:text="+"
             android:textColor="@color/accent"
-            android:textSize="13sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:text="↻"
-            android:textColor="@color/accent"
-            android:textSize="13sp" />
+            android:textSize="13dp" />
     </LinearLayout>
 
     <TextView
@@ -68,7 +62,7 @@
             android:layout_marginStart="4dp"
             android:text="早"
             android:textColor="@color/widget_hl_fg"
-            android:textSize="11sp"
+            android:textSize="11dp"
             android:textStyle="bold" />
 
         <TextView
@@ -79,7 +73,7 @@
             android:maxLines="1"
             android:text="英语 +4"
             android:textColor="@color/widget_hl_fg"
-            android:textSize="12sp"
+            android:textSize="12dp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -109,7 +103,7 @@
             android:layout_marginStart="4dp"
             android:text="午"
             android:textColor="@color/muted"
-            android:textSize="11sp" />
+            android:textSize="11dp" />
 
         <TextView
             android:layout_width="0dp"
@@ -119,7 +113,7 @@
             android:maxLines="1"
             android:text="设计 +6"
             android:textColor="@color/muted"
-            android:textSize="12sp" />
+            android:textSize="12dp" />
     </LinearLayout>
 
     <TextView
@@ -148,7 +142,7 @@
             android:layout_marginStart="4dp"
             android:text="晚"
             android:textColor="@color/muted"
-            android:textSize="11sp" />
+            android:textSize="11dp" />
 
         <TextView
             android:layout_width="0dp"
@@ -158,7 +152,7 @@
             android:maxLines="1"
             android:text="吃饭"
             android:textColor="@color/muted"
-            android:textSize="12sp" />
+            android:textSize="12dp" />
     </LinearLayout>
 
     <TextView
@@ -187,7 +181,7 @@
             android:layout_marginStart="4dp"
             android:text="夜"
             android:textColor="@color/muted"
-            android:textSize="11sp" />
+            android:textSize="11dp" />
 
         <TextView
             android:layout_width="0dp"
@@ -197,6 +191,6 @@
             android:maxLines="1"
             android:text="睡觉"
             android:textColor="@color/muted"
-            android:textSize="12sp" />
+            android:textSize="12dp" />
     </LinearLayout>
 </LinearLayout>

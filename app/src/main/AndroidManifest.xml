@@ -56,6 +56,9 @@
                 <action android:name="app.sishi.action.REFRESH_WIDGET" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".widget.AddFromWidgetReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
