@@ -33,7 +33,8 @@ data class ArrangementEntity(
     val isProgress: Int = 0,              // 0=普通/原始任务，1=已由「添加进度」生成或替换
     @ColumnInfo(defaultValue = "''") val record: String = "",
     @ColumnInfo(defaultValue = "''") val sourcePath: String = "",
-    val sourceRecurrenceId: String? = null
+    val sourceRecurrenceId: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val reminderWaitingSinceBefore: String? = null
 )
 
 
@@ -115,5 +116,8 @@ data class RecurrenceEntity(
     @ColumnInfo(defaultValue = "NULL") val lastReminderAnchorDate: String? = null,
     @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
     /** 锚点来源：SCHEDULED、DISMISSED；null 表示旧数据来源未知。 */
-    @ColumnInfo(defaultValue = "NULL") val reminderAnchorSource: String? = null
+    @ColumnInfo(defaultValue = "NULL") val reminderAnchorSource: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val reminderWaitingSince: String? = null,
+    @ColumnInfo(defaultValue = "0") val reminderResetPending: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val reminderWaitingUnknown: Boolean = false
 )

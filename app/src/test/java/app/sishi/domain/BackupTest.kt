@@ -37,13 +37,14 @@ class BackupTest {
         val base=fixture()
         val nodeId=base.nodes.first().id
         val rule=RecurrenceEntity("r1","复习",nodeId,"WEEKLY",1,"DAY","1,3","","",
-            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", isPaused = true, reminderAnchorSource = "SCHEDULED")
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", isPaused = true, reminderAnchorSource = "SCHEDULED",
+            reminderWaitingSince = "2026-10-01", reminderResetPending = true)
         val data=base.copy(recurrences=listOf(rule))
         BackupCodec.encode(file,data,"test","manual","0.4.6",62)
         val backup=BackupCodec.decode(file)
         assertEquals(data.recurrences,backup.data.recurrences)
         assertEquals(1,backup.manifest.getInt("recurrences"))
-        assertEquals(10,backup.manifest.getInt("schemaVersion"))
+        assertEquals(11,backup.manifest.getInt("schemaVersion"))
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))
@@ -72,6 +73,16 @@ class BackupTest {
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(reminderAnchorSource="INVALID"))))
         }
+        assertThrows(java.time.format.DateTimeParseException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(reminderWaitingSince="not-a-date"))))
+        }
+    }
+    @Test fun backupPreservesArrangementWaitingSnapshot() = withFile { file ->
+        val data=fixture().let { s -> s.copy(arrangements=s.arrangements.mapIndexed { i, a ->
+            if (i == 0) a.copy(reminderWaitingSinceBefore="2026-09-10") else a
+        }) }
+        BackupCodec.encode(file,data,"test","manual","0.4.23",79)
+        assertEquals(data,BackupCodec.decode(file).data)
     }
     @Test fun oldRecurrenceBackupWithoutAnchorSourceKeepsUnknown() = withFile { file ->
         val rule=RecurrenceEntity("r1","复习",null,"INTERVAL",2,"DAY","","","",
@@ -93,6 +104,33 @@ class BackupTest {
         manifest.put("schemaVersion",9)
         write()
         assertNull(BackupCodec.decode(file).data.recurrences.single().reminderAnchorSource)
+    }
+    @Test fun schemaTenBackupWithoutWaitingFieldsDecodesWithoutInventingDates() = withFile { file ->
+        val rule=RecurrenceEntity("r1","复习",null,"INTERVAL",2,"DAY","","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", reminderWaitingSince="2026-10-01")
+        BackupCodec.encode(file,fixture().copy(recurrences=listOf(rule)),"test","manual","0.4.23",79)
+        val backup=BackupCodec.decode(file)
+        val payload=BackupCodec.payload(backup.data)
+        val recurrence=payload.getJSONArray("recurrences").getJSONObject(0)
+        listOf("reminderWaitingSince","reminderResetPending","reminderWaitingUnknown").forEach { recurrence.remove(it) }
+        val arrangements=payload.getJSONArray("arrangements")
+        for (i in 0 until arrangements.length()) arrangements.getJSONObject(i).remove("reminderWaitingSinceBefore")
+        val bytes=payload.toString().toByteArray(Charsets.UTF_8)
+        val manifest=backup.manifest.put("payloadBytes",bytes.size).put("payloadSha256",BackupCodec.hash(bytes))
+        fun write() {
+            ZipOutputStream(file.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+                zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
+            }
+        }
+        write()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+        manifest.put("schemaVersion",10)
+        write()
+        val decoded=BackupCodec.decode(file).data
+        assertNull(decoded.recurrences.single().reminderWaitingSince)
+        assertFalse(decoded.recurrences.single().reminderResetPending)
+        assertTrue(decoded.arrangements.all { it.reminderWaitingSinceBefore == null })
     }
     @Test fun recurrenceManifestCountMismatchIsRejected() = withFile { file ->
         val base=fixture()

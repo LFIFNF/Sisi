@@ -54,6 +54,7 @@ import app.sishi.domain.RecurrenceKind
 import app.sishi.domain.isArrangementNameLockedBySelection
 import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.domain.isScheduledForCurrentCycle
+import app.sishi.domain.reminderLabel
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
 import app.sishi.ui.theme.Faint
@@ -78,8 +79,10 @@ fun ArrangementSheet(
     blockedRecurrenceNodeIds: Set<String> = emptySet(), // 所属项目未在进行中的节点 id
     logicalToday: LocalDate,
     defaultSlot: Slot,
-    onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?) -> Unit,
-    onIntervalReminderDismiss: (RecurrenceEntity) -> Unit = {},
+    onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?, dismissedFixedIds: Set<String>) -> Unit,
+    onIntervalReminderDismiss: suspend (RecurrenceEntity) -> Unit = {},
+    onFixedRemindersDismissed: suspend (Set<String>) -> Unit = {},
+    onReminderWindowOpened: suspend () -> Unit = {},
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
 ) {
@@ -109,30 +112,47 @@ fun ArrangementSheet(
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var dismissedReminderIds by remember { mutableStateOf(setOf<String>()) }
+    androidx.compose.runtime.LaunchedEffect(isEdit, logicalToday) {
+        if (!isEdit) {
+            try {
+                onReminderWindowOpened()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                saveError = e.message ?: "提醒更新失败，请重试"
+            }
+        }
+    }
     fun clearSelection() {
         nodeId = null
         selectedRecurrenceId = null
         title = ""
     }
-    fun saveAndClose() {
+    fun close(save: Boolean) {
         if (saving) return
-        if (!canSave) { onDismiss(); return }
         saving = true
         scope.launch {
             try {
                 withContext(NonCancellable) {
-                    onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record, selectedRecurrenceId)
+                    val fixed = recurrences.filter { it.id in dismissedReminderIds && it.toConfig().kind != RecurrenceKind.INTERVAL }.map { it.id }.toSet()
+                    if (save && canSave) {
+                        onSave(date, trimmed, slot, scoreText.toIntOrNull(), nodeId, record, selectedRecurrenceId, fixed)
+                    } else if (fixed.isNotEmpty()) {
+                        onFixedRemindersDismissed(fixed)
+                    }
                 }
                 onDismiss()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                saveError = e.message ?: "保存失败，请重试"
+                saveError = e.message ?: "保存或更新提醒失败，请重试"
             } finally {
                 saving = false
             }
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { saveAndClose() }) {
+    ModalBottomSheet(onDismissRequest = { close(save = true) }) {
         Column(
             modifier = Modifier
                 .fillMaxHeight(0.85f)
@@ -245,12 +265,23 @@ fun ArrangementSheet(
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { title = r.title; nodeId = r.nodeId; selectedRecurrenceId = r.id }) {
-                                    Text(r.title + if (alreadyScheduled) "（已安排）" else "")
+                                    Text(r.reminderLabel(consumedRecurrenceIds, logicalToday), color = if (alreadyScheduled) Faint else Accent)
                                 }
-                                TextButton(onClick = {
+                                TextButton(enabled = !saving, onClick = {
                                     if (r.toConfig().kind == RecurrenceKind.INTERVAL) {
-                                        onIntervalReminderDismiss(r)
-                                        dismissedReminderIds = dismissedReminderIds + r.id
+                                        saving = true
+                                        scope.launch {
+                                            try {
+                                                withContext(NonCancellable) { onIntervalReminderDismiss(r) }
+                                                dismissedReminderIds = dismissedReminderIds + r.id
+                                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                saveError = e.message ?: "关闭提醒失败，请重试"
+                                            } finally {
+                                                saving = false
+                                            }
+                                        }
                                     } else {
                                         dismissedReminderIds = dismissedReminderIds + r.id
                                     }
@@ -330,7 +361,7 @@ fun ArrangementSheet(
             // 「关闭且不保存」（暗橙）+ 编辑态「删除」（暗红），并排
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = { onDismiss() },
+                    onClick = { close(save = false) },
                     colors = ButtonDefaults.buttonColors(containerColor = DarkOrange),
                     modifier = Modifier.weight(1f)
                 ) {

@@ -25,7 +25,7 @@ object BackupCodec {
         "arrangements" to array(s.arrangements.map { obj("id" to it.id, "date" to it.date, "slot" to it.slot, "title" to it.title,
             "nodeId" to it.nodeId, "score" to it.score, "completedAt" to it.completedAt, "createdAt" to it.createdAt,
             "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath,
-            "sourceRecurrenceId" to it.sourceRecurrenceId) }),
+            "sourceRecurrenceId" to it.sourceRecurrenceId, "reminderWaitingSinceBefore" to it.reminderWaitingSinceBefore) }),
         "completions" to array(s.completions.map { obj("id" to it.id, "nodeId" to it.nodeId, "name" to it.name, "date" to it.date,
             "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sourcePath" to it.sourcePath) }),
         "spends" to array(s.spends.map { obj("id" to it.id, "date" to it.date, "amount" to it.amount, "note" to it.note, "createdAt" to it.createdAt) }),
@@ -34,6 +34,8 @@ object BackupCodec {
             "intervalCount" to it.intervalCount, "intervalUnit" to it.intervalUnit, "weekdays" to it.weekdays,
             "monthDays" to it.monthDays, "months" to it.months, "lastReminderAnchorDate" to it.lastReminderAnchorDate,
             "isPaused" to it.isPaused, "reminderAnchorSource" to it.reminderAnchorSource,
+            "reminderWaitingSince" to it.reminderWaitingSince, "reminderResetPending" to it.reminderResetPending,
+            "reminderWaitingUnknown" to it.reminderWaitingUnknown,
             "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
             "nightBelongsToPrevious" to s.settings.nightBelongsToPrevious, "autoBackupEnabled" to s.settings.autoBackupEnabled,
@@ -49,7 +51,7 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 10, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 11, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
@@ -85,7 +87,7 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2, 10 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2, 10 to 2, 11 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))
@@ -93,10 +95,17 @@ object BackupCodec {
         require(bytes.size.toLong() == manifest.getLong("payloadBytes") && hash(bytes) == manifest.getString("payloadSha256")) { "备份完整性校验失败" }
         val legacy = manifest.getInt("schemaVersion") == 3
         val payload = JSONObject(String(bytes, Charsets.UTF_8))
-        if (manifest.getInt("schemaVersion") == 10) {
+        if (manifest.getInt("schemaVersion") >= 10) {
             require(payload.has("recurrences") && payload.getJSONArray("recurrences").let { rows ->
                 (0 until rows.length()).all { rows.getJSONObject(it).has("reminderAnchorSource") }
             }) { "缺少重复提醒锚点来源字段" }
+        }
+        if (manifest.getInt("schemaVersion") >= 11) {
+            require(payload.getJSONArray("recurrences").let { rows ->
+                (0 until rows.length()).all { i -> rows.getJSONObject(i).let { it.has("reminderWaitingSince") && it.has("reminderResetPending") && it.has("reminderWaitingUnknown") } }
+            } && payload.getJSONArray("arrangements").let { rows ->
+                (0 until rows.length()).all { rows.getJSONObject(it).has("reminderWaitingSinceBefore") }
+            }) { "缺少提醒计时字段" }
         }
         val data = parse(payload, manifest.getLong("revision"), legacy)
         if (!legacy) require(data.policies.size == manifest.getInt("policies") && data.suppressions.size == manifest.getInt("suppressions") &&
@@ -130,7 +139,8 @@ object BackupCodec {
             p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex"),
                 if (it.has("status")) it.text("status") else "ACTIVE") },
             p.list("arrangements").map { ArrangementEntity(it.text("id"), it.text("date"), it.text("slot"), it.text("title"), it.nullText("nodeId"),
-                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "", if (it.has("sourceRecurrenceId") && it.get("sourceRecurrenceId") != org.json.JSONObject.NULL) it.nullText("sourceRecurrenceId") else null) },
+                if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "", if (it.has("sourceRecurrenceId") && it.get("sourceRecurrenceId") != org.json.JSONObject.NULL) it.nullText("sourceRecurrenceId") else null,
+                if (it.has("reminderWaitingSinceBefore")) it.nullText("reminderWaitingSinceBefore") else null) },
             p.list("spends").map { SpendEntity(it.text("id"), it.text("date"), it.int("amount"), it.text("note"), it.text("createdAt")) },
             p.list("nameUses").map { NameUseEntity(it.text("name"), it.int("count"), it.text("lastUsedAt")) },
             ModeSettings(widgetFontPercent = settings.int("widgetFontPercent"), widgetBaseSp = settings.int("widgetBaseSp"),
@@ -159,7 +169,10 @@ object BackupCodec {
                     if (it.has("lastReminderAnchorDate") && it.get("lastReminderAnchorDate") != org.json.JSONObject.NULL)
                         it.nullText("lastReminderAnchorDate") else null,
                     if (it.has("isPaused")) it.bool("isPaused") else false,
-                    if (it.has("reminderAnchorSource")) it.nullText("reminderAnchorSource") else null
+                    if (it.has("reminderAnchorSource")) it.nullText("reminderAnchorSource") else null,
+                    if (it.has("reminderWaitingSince")) it.nullText("reminderWaitingSince") else null,
+                    if (it.has("reminderResetPending")) it.bool("reminderResetPending") else false,
+                    if (it.has("reminderWaitingUnknown")) it.bool("reminderWaitingUnknown") else false
                 )
             } else emptyList())
     }
@@ -180,6 +193,7 @@ object BackupCodec {
             checked.addAll(visited)
         }
         s.arrangements.forEach { a ->
+            a.reminderWaitingSinceBefore?.let(::date)
             require(a.title.isNotBlank() && a.slot in listOf("morning","afternoon","evening","night") && a.isProgress in 0..1)
             require(a.nodeId == null || a.nodeId.isNotBlank()); date(a.date); a.completedAt?.let(::date); timestamp(a.createdAt)
         }
@@ -205,6 +219,7 @@ object BackupCodec {
             return values.toSet()
         }
         s.recurrences.forEach { recurrence ->
+            recurrence.reminderWaitingSince?.let(::date)
             require(recurrence.title.isNotBlank()) { "重复规则标题不能为空" }
             require(recurrence.kind in app.sishi.domain.RecurrenceKind.entries.map { it.name }) { "重复规则类型无效" }
             require(recurrence.intervalCount in 1..99) { "重复间隔无效" }

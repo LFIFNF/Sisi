@@ -140,7 +140,7 @@ class TodayViewModel(
     }
 
     /** 添加 / 编辑保存（编辑时日期 = 当前选中日，与 Web 一致）。成功弹「保存成功」+ 撤销。 */
-    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String? = null) {
+    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String? = null, dismissedFixedIds: Set<String> = emptySet()) {
         val now = LocalDateTime.now().toString()
         val captured = sheetState
         when (val s = captured) {
@@ -163,6 +163,7 @@ class TodayViewModel(
                     if (sourceRecurrenceId != null) {
                         repository.anchorIntervalReminder(sourceRecurrenceId, date, app.sishi.domain.ReminderAnchorSource.SCHEDULED)
                     }
+                    repository.dismissFixedReminders(dismissedFixedIds)
                 }
                 shellVm.emitSnackbar("保存成功") {
                     viewModelScope.launch { repository.deleteArrangement(entity.id) }
@@ -195,16 +196,14 @@ class TodayViewModel(
             SheetState.Hidden -> Unit
             is SheetState.AddProgress -> Unit
         }
-        sheetState = SheetState.Hidden
     }
 
     fun deleteArrangement(id: String) {
-        val entity = menuTarget
         viewModelScope.launch {
-            repository.deleteArrangement(id)
+            val deleted = repository.deleteArrangementUndoable(id)
             menuTarget = null
             shellVm.emitSnackbar("删除成功") {
-                if (entity != null) viewModelScope.launch { repository.addArrangement(entity) }
+                if (deleted != null) viewModelScope.launch { repository.restoreArrangementDelete(deleted) }
             }
         }
     }
@@ -212,10 +211,10 @@ class TodayViewModel(
     /** 编辑弹窗「删除」：直接删除并关闭，可撤销。 */
     fun deleteArrangementFromEdit(entity: ArrangementEntity) {
         viewModelScope.launch {
-            repository.deleteArrangement(entity.id)
+            val deleted = repository.deleteArrangementUndoable(entity.id)
             sheetState = SheetState.Hidden
             shellVm.emitSnackbar("删除成功") {
-                viewModelScope.launch { repository.addArrangement(entity) }
+                if (deleted != null) viewModelScope.launch { repository.restoreArrangementDelete(deleted) }
             }
         }
     }
@@ -320,7 +319,10 @@ class TodayViewModel(
         viewModelScope.launch { repository.deleteRecurrence(id) }
     }
 
-    fun dismissIntervalReminder(id: String, today: java.time.LocalDate) {
-        viewModelScope.launch { repository.anchorIntervalReminder(id, today, app.sishi.domain.ReminderAnchorSource.DISMISSED) }
-    }
+    suspend fun dismissIntervalReminder(id: String, today: java.time.LocalDate) =
+        repository.anchorIntervalReminder(id, today, app.sishi.domain.ReminderAnchorSource.DISMISSED)
+
+    suspend fun dismissFixedReminders(ids: Set<String>) = repository.dismissFixedReminders(ids)
+
+    suspend fun restartVisibleReminders() = repository.restartVisibleReminders()
 }

@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 RemoteViews；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.22`、`versionCode` 为 `78`，尚未发布。
-- **当前：v0.4.22** — 修复桌面部件重复及刷新问题，完善重复提醒的安排状态。详见 [v0.4.22 需求描述](docs/v0.4/v0.4.22-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.23`、`versionCode` 为 `79`，尚未发布。
+- **当前：v0.4.23** — 显示重复提醒未安排时长，以灰色区分已安排提醒。详见 [v0.4.23 需求描述](docs/v0.4/v0.4.23-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建
@@ -35,7 +35,7 @@ macOS / Linux 使用对应的 `./gradlew` 入口，例如：
 
 若脚本没有执行权限，可用 `sh ./gradlew` 运行相同任务。工程未配置 release 签名，不将 release 构建描述为可直接发布的安装包。
 
-当前 Room schema 为 12，提供 v2 至 v12 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动化设备测试需连接设备或模拟器，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
+当前 Room schema 为 13，提供 v2 至 v13 保留数据迁移，无破坏性回退；未知旧版本升级会保留原文件并提示错误。自动化设备测试需连接设备或模拟器，真实用户旧库升级仍需人工验收。数据兼容和备份边界见[开发指南](docs/开发指南.md)。
 
 ## 开发与文档入口
 

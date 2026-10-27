@@ -56,6 +56,109 @@ class V033DataTest {
         }
     }
 
+    @Test fun migrationTwelveToThirteenPreservesUnknownWaitingDates() {
+        val name = "v0423-migrate-${UUID.randomUUID()}"
+        migration.createDatabase(name, 12).apply {
+            execSQL("INSERT INTO recurrence(id,title,nodeId,kind,intervalCount,intervalUnit,weekdays,monthDays,months,createdAt,updatedAt,lastReminderAnchorDate,isPaused,reminderAnchorSource) VALUES('r','任务',NULL,'INTERVAL',3,'DAY','','','','$stamp','$stamp','$date',0,'SCHEDULED')")
+            close()
+        }
+        migration.runMigrationsAndValidate(name, 13, true, SishiDatabase.MIGRATION_12_13).apply {
+            query("SELECT reminderWaitingSince,reminderResetPending,reminderWaitingUnknown FROM recurrence WHERE id='r'").use { c ->
+                assertTrue(c.moveToFirst())
+                assertTrue(c.isNull(0))
+                assertEquals(0, c.getInt(1))
+                assertEquals(0, c.getInt(2))
+            }
+            close()
+        }
+    }
+
+    @Test fun removingLastCurrentArrangementRestoresWaitingDate() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        val initial = today.minusDays(10)
+        val recurrence = RecurrenceEntity("r", "任务", null, "INTERVAL", 30, "DAY", "", "", "", stamp, stamp,
+            reminderWaitingSince = initial.toString())
+        s.transaction(token) { s.database(token.mode).sishiDao().upsertRecurrence(recurrence) }
+        val arrangement = a("scheduled", today.toString()).copy(nodeId = null, sourceRecurrenceId = "r")
+        repository.atomic {
+            repository.addArrangement(arrangement)
+            repository.anchorIntervalReminder("r", today, ReminderAnchorSource.SCHEDULED)
+        }
+        assertEquals(initial.toString(), s.snapshot(token).arrangements.single().reminderWaitingSinceBefore)
+        repository.deleteArrangement(arrangement.id)
+        val result = s.snapshot(token).recurrences.single()
+        assertEquals(initial.toString(), result.reminderWaitingSince)
+        assertEquals("任务（已过13天）", result.reminderLabel(emptySet(), today.plusDays(3)))
+    } }
+
+    @Test fun multipleSchedulesAndDeleteUndoPreserveWaitingSnapshot() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        val initial = today.minusDays(10).toString()
+        val recurrence = RecurrenceEntity("r", "任务", null, "INTERVAL", 30, "DAY", "", "", "", stamp, stamp,
+            reminderWaitingSince = initial)
+        s.transaction(token) { s.database(token.mode).sishiDao().upsertRecurrence(recurrence) }
+        val first = a("first", today.toString()).copy(nodeId = null, sourceRecurrenceId = "r", createdAt = "2026-10-01T10:00:00")
+        val second = first.copy(id = "second", createdAt = "2026-10-02T10:00:00")
+        for (arrangement in listOf(first, second)) {
+            repository.atomic {
+                repository.addArrangement(arrangement)
+                repository.anchorIntervalReminder("r", today, ReminderAnchorSource.SCHEDULED)
+            }
+        }
+        assertTrue(s.snapshot(token).arrangements.all { it.reminderWaitingSinceBefore == initial })
+        repository.deleteArrangement("first")
+        assertEquals("SCHEDULED", s.snapshot(token).recurrences.single().reminderAnchorSource)
+        val beforeDelete = s.snapshot(token)
+        val undo = requireNotNull(repository.deleteArrangementUndoable("second"))
+        assertEquals(initial, s.snapshot(token).recurrences.single().reminderWaitingSince)
+        repository.restoreArrangementDelete(undo)
+        assertEquals(beforeDelete.arrangements, s.snapshot(token).arrangements)
+        assertEquals(beforeDelete.recurrences, s.snapshot(token).recurrences)
+    } }
+
+    @Test fun fixedDismissalAndPauseRestartWaitingWithoutChangingCycle() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        val recurrence = RecurrenceEntity("r", "任务", null, "WEEKLY", 1, "DAY", "1", "", "", stamp, stamp,
+            reminderWaitingSince = today.minusDays(7).toString())
+        s.transaction(token) { s.database(token.mode).sishiDao().upsertRecurrence(recurrence) }
+        repository.dismissFixedReminders(setOf("r"))
+        assertTrue(s.snapshot(token).recurrences.single().reminderResetPending)
+        repository.restartVisibleReminders()
+        assertEquals(today.toString(), s.snapshot(token).recurrences.single().reminderWaitingSince)
+        repository.setRecurrencePaused("r", true)
+        repository.setRecurrencePaused("r", false)
+        assertEquals(today.toString(), s.snapshot(token).recurrences.single().reminderWaitingSince)
+    } }
+
+    @Test fun editingRepeatRuleKeepsExistingWaitingStart() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        val recurrence = RecurrenceEntity("r", "任务", null, "INTERVAL", 3, "DAY", "", "", "", stamp, stamp,
+            lastReminderAnchorDate = today.minusDays(10).toString(), reminderAnchorSource = "DISMISSED")
+        s.transaction(token) { s.database(token.mode).sishiDao().upsertRecurrence(recurrence) }
+        repository.saveRecurrence(recurrence.copy(kind = "WEEKLY", weekdays = "1"))
+        assertEquals(today.minusDays(7).toString(), s.snapshot(token).recurrences.single().reminderWaitingSince)
+    } }
+
+    @Test fun restoringProjectRestartsItsReminderWaitingDate() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        repository.addNode(n("root").copy(status = "PAUSED"))
+        val recurrence = RecurrenceEntity("r", "任务", "root", "INTERVAL", 3, "DAY", "", "", "", stamp, stamp,
+            reminderWaitingSince = today.minusDays(10).toString())
+        s.transaction(token) { s.database(token.mode).sishiDao().upsertRecurrence(recurrence) }
+        assertTrue(repository.setTopicStatus("root", ProjectStatus.ACTIVE))
+        assertEquals(today.toString(), s.snapshot(token).recurrences.single().reminderWaitingSince)
+    } }
+
     @Test fun recurrenceAnchorSourceTracksScheduleDismissAndRemoval() = runBlocking { isolated { s ->
         val token = s.state.value
         val repository = s.repository(token)
@@ -131,11 +234,12 @@ class V033DataTest {
             "2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z"
         )
         r.saveRecurrence(recurrence)
+        val savedRecurrence = s.snapshot(token).recurrences.single()
         val deleted = r.deleteNode("root")!!
-        assertEquals(listOf(recurrence), deleted.recurrences)
+        assertEquals(listOf(savedRecurrence), deleted.recurrences)
         assertTrue(s.snapshot(token).recurrences.isEmpty())
         r.restoreNodeDelete(deleted)
-        assertEquals(listOf(recurrence), s.snapshot(token).recurrences)
+        assertEquals(listOf(savedRecurrence), s.snapshot(token).recurrences)
     } }
     @Test fun deletingNodeUndoRejectsConflictingNewRecurrenceWithoutPartialRestore() = runBlocking { isolated { s ->
         val token = s.state.value; val r = s.repository(token)

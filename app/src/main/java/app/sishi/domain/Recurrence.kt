@@ -131,9 +131,23 @@ fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
     consumedByArrangementIds: Set<String>,
     today: LocalDate
 ): Boolean {
+    if (reminderWaitingSince?.let { !LocalDate.parse(it).isAfter(today) } == true || reminderWaitingUnknown) return false
     if (!hasScheduledAnchor(consumedByArrangementIds)) return false
     val next = nextReminderDate() ?: return true
     return today.isBefore(next)
+}
+
+fun app.sishi.data.db.RecurrenceEntity.reminderWaitingDate(today: LocalDate): LocalDate? {
+    if (reminderResetPending || reminderWaitingUnknown) return null
+    val start = reminderWaitingSince?.let(LocalDate::parse) ?: nextReminderDate()
+    return start?.takeUnless { it.isAfter(today) }
+}
+
+fun app.sishi.data.db.RecurrenceEntity.reminderLabel(consumedByArrangementIds: Set<String>, today: LocalDate): String {
+    if (isScheduledForCurrentCycle(consumedByArrangementIds, today)) return "$title（已安排）"
+    val start = reminderWaitingDate(today) ?: return title
+    val days = java.time.temporal.ChronoUnit.DAYS.between(start, today)
+    return if (days > 0) "$title（已过${days}天）" else title
 }
 
 fun app.sishi.data.db.RecurrenceEntity.reminderStatus(
@@ -146,6 +160,8 @@ fun app.sishi.data.db.RecurrenceEntity.reminderStatus(
     return when {
         isPaused -> "已暂停提醒"
         blockedByProject -> "已暂停提醒（项目未在进行）"
+        reminderAnchorSource == ReminderAnchorSource.SCHEDULED.name &&
+            reminderWaitingSince?.let { !LocalDate.parse(it).isAfter(today) } == true -> "已添加提醒"
         next != null && today.isBefore(next) ->
             "${if (scheduled) "已安排" else "提醒已被删除"}，下次将在${next.monthValue}月${next.dayOfMonth}日添加提醒"
         scheduled && next == null -> "已安排"
@@ -193,7 +209,8 @@ fun visibleRecurrenceReminders(
         if (r.isPaused || r.id in dismissedIds || (r.nodeId != null && r.nodeId in blockedNodeIds)) return@filter false
         val next = r.nextReminderDate()
         val scheduled = r.isScheduledForCurrentCycle(consumedByArrangementIds, today)
-        scheduled || next == null || !today.isBefore(next)
+        val waiting = r.reminderWaitingUnknown || r.reminderWaitingSince?.let { !LocalDate.parse(it).isAfter(today) } == true
+        scheduled || waiting || next == null || !today.isBefore(next)
     }
     val best = linkedMapOf<String, app.sishi.data.db.RecurrenceEntity>()
     for (r in filtered.sortedByDescending { it.updatedAt }) {

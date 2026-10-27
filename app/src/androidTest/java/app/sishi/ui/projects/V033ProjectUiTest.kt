@@ -8,11 +8,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.espresso.Espresso
 import app.sishi.ui.shell.LocalActionSnackbarHostState
 import app.sishi.ui.sheet.ArrangementSheet
 import app.sishi.ui.theme.SishiTheme
+import app.sishi.ui.theme.Accent
+import app.sishi.ui.theme.Faint
 import app.sishi.data.db.ArrangementEntity
+import app.sishi.data.db.RecurrenceEntity
 import app.sishi.domain.Slot
 import kotlinx.coroutines.launch
 import org.junit.*
@@ -21,6 +26,59 @@ import java.time.LocalDate
 
 class V033ProjectUiTest {
     @get:Rule val compose = createComposeRule()
+    @Test fun reminderLabelsRemainClickableAndOnlyOriginalTitleIsSelected() {
+        val today = LocalDate.of(2026, 10, 28)
+        val waiting = RecurrenceEntity("waiting", "等待任务", null, "INTERVAL", 30, "DAY", "", "", "",
+            "2026-10-01T10:00:00", "2026-10-01T10:00:00", reminderWaitingSince = "2026-10-18")
+        val scheduled = waiting.copy(id = "scheduled", title = "已排任务", reminderWaitingSince = null,
+            lastReminderAnchorDate = today.toString(), reminderAnchorSource = "SCHEDULED")
+        compose.setContent { SishiTheme {
+            ArrangementSheet(
+                initial = null, initialDate = today, nodes = emptyList(),
+                recurrences = listOf(waiting, scheduled), consumedRecurrenceIds = setOf("scheduled"),
+                logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, _, _, _, _, _, _, _ -> }, onDismiss = {}
+            )
+        } }
+        fun textColor(label: String): androidx.compose.ui.graphics.Color {
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText(label, useUnmergedTree = true).performScrollTo()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            return layouts.single().layoutInput.style.color
+        }
+        assertEquals(Accent, textColor("等待任务（已过10天）"))
+        assertEquals(Faint, textColor("已排任务（已安排）"))
+        compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertHasClickAction().performClick()
+        compose.onNodeWithText("等待任务", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("已排任务（已安排）").performScrollTo().assertHasClickAction().performClick()
+        compose.onNodeWithText("已排任务", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun fixedReminderUndoKeepsDaysAndClosingCommitsDismissal() {
+        val today = LocalDate.of(2026, 10, 28)
+        val waiting = RecurrenceEntity("waiting", "等待任务", null, "WEEKLY", 1, "DAY", "1", "", "",
+            "2026-10-01T10:00:00", "2026-10-01T10:00:00", reminderWaitingSince = "2026-10-18")
+        var dismissed = emptySet<String>()
+        var closed = false
+        compose.setContent { SishiTheme {
+            ArrangementSheet(
+                initial = null, initialDate = today, nodes = emptyList(),
+                recurrences = listOf(waiting), logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, _, _, _, _, _, _, _ -> },
+                onFixedRemindersDismissed = { dismissed = it },
+                onDismiss = { closed = true }
+            )
+        } }
+        compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertExists()
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("撤回").performScrollTo().performClick()
+        compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertExists()
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("关闭且不保存").performScrollTo().performClick()
+        compose.waitUntil(5000) { closed }
+        assertEquals(setOf("waiting"), dismissed)
+    }
+
     @Test fun continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput() {
         var count = 0
         compose.setContent { SishiTheme {
@@ -73,7 +131,7 @@ class V033ProjectUiTest {
                 blockedRecurrenceNodeIds = emptySet(),
                 logicalToday = LocalDate.parse(old.date),
                 defaultSlot = Slot.Morning,
-                onSave = { _, _, _, score, _, _, _ -> saved = score }, onDismiss = { closed = true; visible = false })
+                onSave = { _, _, _, score, _, _, _, _ -> saved = score }, onDismiss = { closed = true; visible = false })
         } }
         compose.onNodeWithText("+6").assertDoesNotExist()
         (1..5).forEach { compose.onNodeWithText("+$it").assertExists() }

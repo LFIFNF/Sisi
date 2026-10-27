@@ -544,10 +544,12 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 consumedRecurrenceIds = state.arrangements.mapNotNull { it.sourceRecurrenceId }.toSet(),
                 logicalToday = state.today,
                 defaultSlot = s.defaultSlot ?: currentSlot(),
-                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
-                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)
+                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId, fixedIds ->
+                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId, fixedIds)
                 },
                 onIntervalReminderDismiss = { r -> vm.dismissIntervalReminder(r.id, state.today) },
+                onFixedRemindersDismissed = { ids -> vm.dismissFixedReminders(ids) },
+                onReminderWindowOpened = { vm.restartVisibleReminders() },
                 onDismiss = { vm.dismissSheet() }
             )
         }
@@ -560,8 +562,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 recurrences = emptyList(),
                 logicalToday = state.today,
                 defaultSlot = currentSlot(),
-                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId ->
-                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId)
+                onSave = { date, title, slot, score, nodeId, record, sourceRecurrenceId, fixedIds ->
+                    vm.saveArrangement(date, title, slot, score, nodeId, record, sourceRecurrenceId, fixedIds)
                 },
                                 onDelete = { vm.deleteArrangementFromEdit(s.arrangement) },
                 onDismiss = { vm.dismissSheet() }
