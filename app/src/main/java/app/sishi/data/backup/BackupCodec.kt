@@ -33,7 +33,8 @@ object BackupCodec {
         "recurrences" to array(s.recurrences.map { obj("id" to it.id, "title" to it.title, "nodeId" to it.nodeId, "kind" to it.kind,
             "intervalCount" to it.intervalCount, "intervalUnit" to it.intervalUnit, "weekdays" to it.weekdays,
             "monthDays" to it.monthDays, "months" to it.months, "lastReminderAnchorDate" to it.lastReminderAnchorDate,
-            "isPaused" to it.isPaused, "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
+            "isPaused" to it.isPaused, "reminderAnchorSource" to it.reminderAnchorSource,
+            "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
             "nightBelongsToPrevious" to s.settings.nightBelongsToPrevious, "autoBackupEnabled" to s.settings.autoBackupEnabled,
             "recordScoringEnabled" to s.settings.recordScoringEnabled, "singleSlotScoreLimitEnabled" to s.settings.singleSlotScoreLimitEnabled),
@@ -48,7 +49,7 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 9, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 10, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
@@ -84,14 +85,20 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2, 10 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))
         val bytes = entries.getValue("payload.json")
         require(bytes.size.toLong() == manifest.getLong("payloadBytes") && hash(bytes) == manifest.getString("payloadSha256")) { "备份完整性校验失败" }
         val legacy = manifest.getInt("schemaVersion") == 3
-        val data = parse(JSONObject(String(bytes, Charsets.UTF_8)), manifest.getLong("revision"), legacy)
+        val payload = JSONObject(String(bytes, Charsets.UTF_8))
+        if (manifest.getInt("schemaVersion") == 10) {
+            require(payload.has("recurrences") && payload.getJSONArray("recurrences").let { rows ->
+                (0 until rows.length()).all { rows.getJSONObject(it).has("reminderAnchorSource") }
+            }) { "缺少重复提醒锚点来源字段" }
+        }
+        val data = parse(payload, manifest.getLong("revision"), legacy)
         if (!legacy) require(data.policies.size == manifest.getInt("policies") && data.suppressions.size == manifest.getInt("suppressions") &&
             data.members.size == manifest.getInt("members") && data.expansions.size == manifest.getInt("expansions")) { "元数据数量不匹配" }
         if (manifest.has("recurrences")) {
@@ -151,7 +158,8 @@ object BackupCodec {
                     it.text("createdAt"), it.text("updatedAt"),
                     if (it.has("lastReminderAnchorDate") && it.get("lastReminderAnchorDate") != org.json.JSONObject.NULL)
                         it.nullText("lastReminderAnchorDate") else null,
-                    if (it.has("isPaused")) it.bool("isPaused") else false
+                    if (it.has("isPaused")) it.bool("isPaused") else false,
+                    if (it.has("reminderAnchorSource")) it.nullText("reminderAnchorSource") else null
                 )
             } else emptyList())
     }
@@ -201,6 +209,9 @@ object BackupCodec {
             require(recurrence.kind in app.sishi.domain.RecurrenceKind.entries.map { it.name }) { "重复规则类型无效" }
             require(recurrence.intervalCount in 1..99) { "重复间隔无效" }
             require(recurrence.intervalUnit in app.sishi.domain.IntervalUnit.entries.map { it.storage }) { "重复间隔单位无效" }
+            require(recurrence.reminderAnchorSource == null || recurrence.reminderAnchorSource in app.sishi.domain.ReminderAnchorSource.entries.map { it.name }) {
+                "重复提醒锚点来源无效"
+            }
             recurrence.nodeId?.let { require(it in nodes) { "重复规则来源项目不存在" } }
             val weekdays = intSet(recurrence.weekdays, 1..7)
             val monthDays = intSet(recurrence.monthDays, 1..31)

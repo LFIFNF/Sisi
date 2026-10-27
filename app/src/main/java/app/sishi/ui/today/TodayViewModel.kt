@@ -157,10 +157,12 @@ class TodayViewModel(
                     createdAt = now,
                     sourceRecurrenceId = sourceRecurrenceId
                 )
-                repository.addArrangement(entity)
-                if (nodeId != null) repository.activateTopicForArrangement(nodeId)
-                if (sourceRecurrenceId != null) {
-                    repository.anchorIntervalReminder(sourceRecurrenceId, date)
+                repository.atomic {
+                    repository.addArrangement(entity)
+                    if (nodeId != null) repository.activateTopicForArrangement(nodeId)
+                    if (sourceRecurrenceId != null) {
+                        repository.anchorIntervalReminder(sourceRecurrenceId, date, app.sishi.domain.ReminderAnchorSource.SCHEDULED)
+                    }
                 }
                 shellVm.emitSnackbar("保存成功") {
                     viewModelScope.launch { repository.deleteArrangement(entity.id) }
@@ -319,6 +321,6 @@ class TodayViewModel(
     }
 
     fun dismissIntervalReminder(id: String, today: java.time.LocalDate) {
-        viewModelScope.launch { repository.anchorIntervalReminder(id, today) }
+        viewModelScope.launch { repository.anchorIntervalReminder(id, today, app.sishi.domain.ReminderAnchorSource.DISMISSED) }
     }
 }

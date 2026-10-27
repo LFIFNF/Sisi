@@ -55,6 +55,8 @@ internal object TodayWidgetRenderer {
         views.setOnClickPendingIntent(R.id.widget_add, addPendingIntent(context, appWidgetId, epoch))
         views.setTextViewText(R.id.widget_tomorrow, "明天 ${snapshot.nextLabel}")
 
+        views.removeAllViews(R.id.widget_today_slots)
+        views.removeAllViews(R.id.widget_next_slots)
         snapshot.cells.forEachIndexed { index, cell ->
             if (cell.current) views.addView(R.id.widget_today_slots, spacer(context))
             views.addView(R.id.widget_today_slots, slot(context, cell, sizes, openToday))

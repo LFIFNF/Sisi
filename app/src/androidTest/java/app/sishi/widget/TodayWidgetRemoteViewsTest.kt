@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -80,6 +81,51 @@ class TodayWidgetRemoteViewsTest {
         assertNotNull(receiver.metaData)
         assertEquals(R.xml.today_widget_info, receiver.metaData.getInt("android.appwidget.provider"))
     }
+
+    @Test
+    fun reapplyReplacesTodayAndTomorrowWithoutDuplicatingRows() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val date = LocalDate.of(2026, 10, 26)
+        val now = date.atTime(10, 0).atZone(ZoneId.systemDefault())
+        fun render(arrangements: List<ArrangementEntity>) = TodayWidgetRenderer.render(
+            context, 1202, buildWidgetSnapshot(date, arrangements, now), "normal", "test-epoch",
+            100, 27, 1f, context.resources.displayMetrics.densityDpi, Bundle()
+        )
+        val first = render(listOf(
+            arrangement("today", date, "morning", "旧标题", createdAt = "1"),
+            arrangement("next", date.plusDays(1), "morning", "明日安排", createdAt = "2")
+        ))
+        val root = first.apply(context, null)
+        val updated = render(listOf(
+            arrangement("today", date, "morning", "新标题", score = 5, createdAt = "1"),
+            arrangement("next", date.plusDays(1), "morning", "明日安排", createdAt = "2")
+        ))
+        repeat(3) { updated.reapply(context, root) }
+
+        val todaySlots = root.findViewById<LinearLayout>(R.id.widget_today_slots)
+        val nextSlots = root.findViewById<LinearLayout>(R.id.widget_next_slots)
+        assertEquals(4, countSlots(todaySlots))
+        assertEquals(1, countSlots(nextSlots))
+        val task = childWithId(todaySlots, R.id.widget_slot_root)
+            .findViewById<LinearLayout>(R.id.widget_slot_tasks).getChildAt(0)
+        assertEquals("新标题", task.findViewById<TextView>(R.id.widget_task_title).text.toString())
+        assertEquals("+5", task.findViewById<TextView>(R.id.widget_task_score).text.toString())
+        assertEquals("明日安排", childWithId(nextSlots, R.id.widget_slot_root)
+            .findViewById<LinearLayout>(R.id.widget_slot_tasks).getChildAt(0)
+            .findViewById<TextView>(R.id.widget_task_title).text.toString())
+        assertEquals(View.GONE, root.findViewById<TextView>(R.id.widget_next_empty).visibility)
+
+        render(emptyList()).reapply(context, root)
+        assertEquals(4, countSlots(todaySlots))
+        assertEquals(0, countSlots(nextSlots))
+        assertEquals(View.VISIBLE, root.findViewById<TextView>(R.id.widget_next_empty).visibility)
+        val add = root.findViewById<TextView>(R.id.widget_add)
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, context.resources.displayMetrics), add.textSize, 0.1f)
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 40f, context.resources.displayMetrics).toInt(), add.layoutParams.height)
+    }
+
+    private fun countSlots(parent: ViewGroup): Int =
+        (0 until parent.childCount).count { parent.getChildAt(it).id == R.id.widget_slot_root }
 
     private fun childWithId(parent: ViewGroup, id: Int): ViewGroup {
         for (index in 0 until parent.childCount) {

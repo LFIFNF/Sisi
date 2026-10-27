@@ -87,7 +87,7 @@ import app.sishi.domain.projectStatus
 import app.sishi.domain.topicDisplayOrder
 import androidx.compose.material3.HorizontalDivider
 import app.sishi.domain.logicalToday
-import app.sishi.domain.nextReminderDate
+import app.sishi.domain.reminderStatus
 import app.sishi.domain.toConfig
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
@@ -120,6 +120,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val nodes by vm.nodes.collectAsState()
     val recurrences by vm.recurrences.collectAsState()
     val arrangements by vm.arrangements.collectAsState()
+    val consumedRecurrenceIds = remember(arrangements) { arrangements.mapNotNull { it.sourceRecurrenceId }.toSet() }
     val blockedNodeIds = remember(nodes) { nodeIdsBlockingRecurrence(nodes) }
     val selectedDate by shellVm.selectedDate.collectAsState()
     val nightBelongsToPrevious by shellVm.nightBelongsToPrevious.collectAsState()
@@ -362,17 +363,8 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Faint
                             )
-                            val nextReminder = r.nextReminderDate()
-                            val hasArrangement = arrangements.any { it.sourceRecurrenceId == r.id }
                             val blockedByProject = r.nodeId != null && r.nodeId in blockedNodeIds
-                            val reminderStatus = when {
-                                r.isPaused -> "已暂停提醒"
-                                blockedByProject -> "已暂停提醒（项目未在进行）"
-                                nextReminder != null && today.isBefore(nextReminder) ->
-                                    "${if (hasArrangement) "已安排" else "提醒已被删除"}，下次将在${nextReminder.monthValue}月${nextReminder.dayOfMonth}日添加提醒"
-                                hasArrangement && nextReminder == null -> "已安排"
-                                else -> "已添加提醒"
-                            }
+                            val reminderStatus = r.reminderStatus(consumedRecurrenceIds, today, blockedByProject)
                             Text(
                                 reminderStatus,
                                 style = MaterialTheme.typography.labelSmall,

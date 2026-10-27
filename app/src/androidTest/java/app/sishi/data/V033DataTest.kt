@@ -40,6 +40,62 @@ class V033DataTest {
     }
     private fun all(rows: List<HistoryRow>): List<HistoryRow> = rows.flatMap { listOf(it) + all(it.children) }
 
+    @Test fun migrationElevenToTwelvePreservesUnknownAnchorSources() {
+        val name = "v0422-migrate-${UUID.randomUUID()}"
+        migration.createDatabase(name, 11).apply {
+            execSQL("INSERT INTO recurrence(id,title,nodeId,kind,intervalCount,intervalUnit,weekdays,monthDays,months,createdAt,updatedAt,lastReminderAnchorDate,isPaused) VALUES('r','任务',NULL,'INTERVAL',3,'DAY','','','','$stamp','$stamp','$date',0)")
+            close()
+        }
+        migration.runMigrationsAndValidate(name, 12, true, SishiDatabase.MIGRATION_11_12).apply {
+            query("SELECT lastReminderAnchorDate,reminderAnchorSource FROM recurrence WHERE id='r'").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(date, c.getString(0))
+                assertTrue(c.isNull(1))
+            }
+            close()
+        }
+    }
+
+    @Test fun recurrenceAnchorSourceTracksScheduleDismissAndRemoval() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val recurrence = RecurrenceEntity("r", "任务", null, "INTERVAL", 3, "DAY", "", "", "", stamp, stamp)
+        val arrangement = a("scheduled").copy(nodeId = null, sourceRecurrenceId = "r")
+        repository.saveRecurrence(recurrence)
+        repository.atomic {
+            repository.addArrangement(arrangement)
+            repository.anchorIntervalReminder("r", LocalDate.parse(date), ReminderAnchorSource.SCHEDULED)
+        }
+        assertEquals("SCHEDULED", s.snapshot(token).recurrences.single().reminderAnchorSource)
+        s.transaction(token) { s.database(token.mode).sishiDao().deleteArrangements(listOf(arrangement.id)) }
+        val silentlyRemoved = s.snapshot(token).recurrences.single()
+        assertEquals("已安排，下次将在10月10日添加提醒", silentlyRemoved.reminderStatus(emptySet(), LocalDate.parse(date).plusDays(1), false))
+
+        repository.addArrangement(arrangement)
+        repository.deleteArrangement(arrangement.id)
+        val removed = s.snapshot(token).recurrences.single()
+        assertEquals("DISMISSED", removed.reminderAnchorSource)
+        assertNull(removed.lastReminderAnchorDate)
+        assertEquals("提醒已被删除", removed.reminderStatus(emptySet(), LocalDate.parse(date), false))
+        repository.anchorIntervalReminder("r", LocalDate.parse(date), ReminderAnchorSource.DISMISSED)
+        assertEquals("提醒已被删除，下次将在10月10日添加提醒",
+            s.snapshot(token).recurrences.single().reminderStatus(emptySet(), LocalDate.parse(date), false))
+    } }
+
+    @Test fun missingRecurrenceRollsBackArrangementTransaction() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        try {
+            repository.atomic {
+                repository.addArrangement(a("orphan").copy(nodeId = null, sourceRecurrenceId = "missing"))
+                repository.anchorIntervalReminder("missing", LocalDate.parse(date), ReminderAnchorSource.SCHEDULED)
+            }
+            fail("missing recurrence must reject the transaction")
+        } catch (_: app.sishi.data.repo.DataOpException) {
+        }
+        assertTrue(s.snapshot(token).arrangements.isEmpty())
+    } }
+
     @Test fun migrationFourToFiveBackfillsPathsAndCompletionWithoutTouchingSix() {
         val name = "v033-migrate-${UUID.randomUUID()}"
         migration.createDatabase(name, 4).apply {

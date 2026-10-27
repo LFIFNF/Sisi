@@ -37,13 +37,13 @@ class BackupTest {
         val base=fixture()
         val nodeId=base.nodes.first().id
         val rule=RecurrenceEntity("r1","复习",nodeId,"WEEKLY",1,"DAY","1,3","","",
-            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", isPaused = true)
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", isPaused = true, reminderAnchorSource = "SCHEDULED")
         val data=base.copy(recurrences=listOf(rule))
         BackupCodec.encode(file,data,"test","manual","0.4.6",62)
         val backup=BackupCodec.decode(file)
         assertEquals(data.recurrences,backup.data.recurrences)
         assertEquals(1,backup.manifest.getInt("recurrences"))
-        assertEquals(9,backup.manifest.getInt("schemaVersion"))
+        assertEquals(10,backup.manifest.getInt("schemaVersion"))
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))
@@ -69,6 +69,30 @@ class BackupTest {
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(intervalCount=100))))
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(reminderAnchorSource="INVALID"))))
+        }
+    }
+    @Test fun oldRecurrenceBackupWithoutAnchorSourceKeepsUnknown() = withFile { file ->
+        val rule=RecurrenceEntity("r1","复习",null,"INTERVAL",2,"DAY","","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z", reminderAnchorSource = "SCHEDULED")
+        BackupCodec.encode(file,fixture().copy(recurrences=listOf(rule)),"test","manual","0.4.22",78)
+        val backup=BackupCodec.decode(file)
+        val payload=BackupCodec.payload(backup.data)
+        payload.getJSONArray("recurrences").getJSONObject(0).remove("reminderAnchorSource")
+        val bytes=payload.toString().toByteArray(Charsets.UTF_8)
+        val manifest=backup.manifest.put("payloadBytes",bytes.size).put("payloadSha256",BackupCodec.hash(bytes))
+        fun write() {
+            ZipOutputStream(file.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+                zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
+            }
+        }
+        write()
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+        manifest.put("schemaVersion",9)
+        write()
+        assertNull(BackupCodec.decode(file).data.recurrences.single().reminderAnchorSource)
     }
     @Test fun recurrenceManifestCountMismatchIsRejected() = withFile { file ->
         val base=fixture()

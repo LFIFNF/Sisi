@@ -13,6 +13,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
 
 /**
@@ -24,6 +26,7 @@ object TodayWidgetUpdater {
     private const val TAG = "TodayWidgetUpdater"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshMutex = Mutex()
 
     fun refresh(context: Context, reason: String = "数据变更") {
         scope.launch {
@@ -47,6 +50,12 @@ object TodayWidgetUpdater {
     }
 
     private suspend fun refreshNow(context: Context, reason: String, notifyFailure: Boolean = true) {
+        refreshMutex.withLock {
+            refreshLocked(context, reason, notifyFailure)
+        }
+    }
+
+    private suspend fun refreshLocked(context: Context, reason: String, notifyFailure: Boolean) {
         try {
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, TodayWidgetReceiver::class.java)
@@ -65,31 +74,33 @@ object TodayWidgetUpdater {
 
             val session = app.container.session
             val token = session.state.value
-            val dao = session.database(token.mode).sishiDao()
-            val arrangements = dao.allArrangements()
-            val settings = requireNotNull(dao.settings()) { "小部件数据设置尚未初始化" }
-            val now = ZonedDateTime.now()
-            val date = logicalToday(now, settings.nightBelongsToPrevious)
-            val snapshot = buildWidgetSnapshot(date, arrangements, now)
-            val fontScale = context.resources.configuration.fontScale
-            val densityDpi = context.resources.displayMetrics.densityDpi
-            widgetIds.forEach { widgetId ->
-                val options = manager.getAppWidgetOptions(widgetId)
-                val views = TodayWidgetRenderer.render(
-                    context = context,
-                    appWidgetId = widgetId,
-                    snapshot = snapshot,
-                    mode = token.mode,
-                    epoch = token.epoch,
-                    fontPercent = settings.widgetFontPercent,
-                    baseSp = settings.widgetBaseSp,
-                    fontScale = fontScale,
-                    densityDpi = densityDpi,
-                    options = options
-                )
-                manager.updateAppWidget(widgetId, views)
+            session.access(token) {
+                val dao = session.database(token.mode).sishiDao()
+                val arrangements = dao.allArrangements()
+                val settings = requireNotNull(dao.settings()) { "小部件数据设置尚未初始化" }
+                val now = ZonedDateTime.now()
+                val date = logicalToday(now, settings.nightBelongsToPrevious)
+                val snapshot = buildWidgetSnapshot(date, arrangements, now)
+                val fontScale = context.resources.configuration.fontScale
+                val densityDpi = context.resources.displayMetrics.densityDpi
+                widgetIds.forEach { widgetId ->
+                    val options = manager.getAppWidgetOptions(widgetId)
+                    val views = TodayWidgetRenderer.render(
+                        context = context,
+                        appWidgetId = widgetId,
+                        snapshot = snapshot,
+                        mode = token.mode,
+                        epoch = token.epoch,
+                        fontPercent = settings.widgetFontPercent,
+                        baseSp = settings.widgetBaseSp,
+                        fontScale = fontScale,
+                        densityDpi = densityDpi,
+                        options = options
+                    )
+                    manager.updateAppWidget(widgetId, views)
+                }
+                AppLog.d(TAG, "刷新成功 reason=$reason widgetCount=${widgetIds.size}")
             }
-            AppLog.d(TAG, "刷新成功 reason=$reason widgetCount=${widgetIds.size}")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

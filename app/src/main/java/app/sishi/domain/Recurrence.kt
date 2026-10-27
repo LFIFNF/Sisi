@@ -8,6 +8,8 @@ import java.time.LocalDate
  */
 enum class RecurrenceKind { INTERVAL, WEEKLY, MONTHLY, YEARLY }
 
+enum class ReminderAnchorSource { SCHEDULED, DISMISSED }
+
 enum class IntervalUnit(val storage: String, val label: String) {
     DAY("DAY", "日"),
     WEEK("WEEK", "周"),
@@ -117,13 +119,39 @@ fun app.sishi.data.db.RecurrenceEntity.nextReminderDate(): LocalDate? {
 fun anchorAfterArrangementRemoved(currentAnchor: String?, removedDate: String, remainingDates: List<String>): String? =
     if (currentAnchor == removedDate) remainingDates.maxOrNull() else currentAnchor
 
+fun app.sishi.data.db.RecurrenceEntity.hasScheduledAnchor(consumedByArrangementIds: Set<String>): Boolean =
+    when (reminderAnchorSource) {
+        ReminderAnchorSource.SCHEDULED.name -> true
+        ReminderAnchorSource.DISMISSED.name -> false
+        null -> id in consumedByArrangementIds
+        else -> error("重复提醒锚点来源无效：$reminderAnchorSource")
+    }
+
 fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
     consumedByArrangementIds: Set<String>,
     today: LocalDate
 ): Boolean {
-    if (id !in consumedByArrangementIds) return false
+    if (!hasScheduledAnchor(consumedByArrangementIds)) return false
     val next = nextReminderDate() ?: return true
     return today.isBefore(next)
+}
+
+fun app.sishi.data.db.RecurrenceEntity.reminderStatus(
+    consumedByArrangementIds: Set<String>,
+    today: LocalDate,
+    blockedByProject: Boolean
+): String {
+    val next = nextReminderDate()
+    val scheduled = hasScheduledAnchor(consumedByArrangementIds)
+    return when {
+        isPaused -> "已暂停提醒"
+        blockedByProject -> "已暂停提醒（项目未在进行）"
+        next != null && today.isBefore(next) ->
+            "${if (scheduled) "已安排" else "提醒已被删除"}，下次将在${next.monthValue}月${next.dayOfMonth}日添加提醒"
+        scheduled && next == null -> "已安排"
+        reminderAnchorSource == ReminderAnchorSource.DISMISSED.name && next == null -> "提醒已被删除"
+        else -> "已添加提醒"
+    }
 }
 
 fun app.sishi.data.db.RecurrenceEntity.toConfig(): RecurrenceConfig = RecurrenceConfig(
