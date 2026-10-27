@@ -9,7 +9,7 @@ class TodayWidgetFontSizeTest {
     fun `font settings map to fixed dip sizes`() {
         val sizes = widgetTextSizes(fontPercent = 100, baseSp = 27)
 
-        assertEquals(28f * (27 / 26f), sizes.headerDp, 0.001f)
+        assertEquals(26f * (27 / 26f), sizes.headerDp, 0.001f)
         assertEquals(24f * (27 / 26f), sizes.slotDp, 0.001f)
         assertEquals(26f * (27 / 26f), sizes.titleDp, 0.001f)
         assertEquals(sizes.slotDp, sizes.scoreDp, 0f)

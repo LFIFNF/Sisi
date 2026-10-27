@@ -22,7 +22,7 @@ internal data class WidgetTextSizes(
 
 internal fun widgetTextSizes(fontPercent: Int, baseSp: Int): WidgetTextSizes =
     WidgetTextSizes(
-        headerDp = app.sishi.data.SettingsStore.fontSp(28, fontPercent, baseSp),
+        headerDp = app.sishi.data.SettingsStore.fontSp(26, fontPercent, baseSp),
         slotDp = app.sishi.data.SettingsStore.fontSp(24, fontPercent, baseSp),
         titleDp = app.sishi.data.SettingsStore.fontSp(26, fontPercent, baseSp),
         scoreDp = app.sishi.data.SettingsStore.fontSp(24, fontPercent, baseSp)
@@ -51,6 +51,7 @@ internal object TodayWidgetRenderer {
             (if (mode == "test") "测试数据 " else "") + snapshot.dateLabel
         )
         views.setTextViewTextSize(R.id.widget_date, TypedValue.COMPLEX_UNIT_DIP, sizes.headerDp)
+        views.setTextViewTextSize(R.id.widget_add, TypedValue.COMPLEX_UNIT_DIP, sizes.slotDp)
         views.setOnClickPendingIntent(R.id.widget_date, openToday)
         views.setOnClickPendingIntent(R.id.widget_add, addPendingIntent(context, appWidgetId, epoch))
         views.setTextViewText(R.id.widget_tomorrow, "明天 ${snapshot.nextLabel}")

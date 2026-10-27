@@ -120,8 +120,36 @@ class TodayWidgetRemoteViewsTest {
         assertEquals(0, countSlots(nextSlots))
         assertEquals(View.VISIBLE, root.findViewById<TextView>(R.id.widget_next_empty).visibility)
         val add = root.findViewById<TextView>(R.id.widget_add)
-        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, context.resources.displayMetrics), add.textSize, 0.1f)
-        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 40f, context.resources.displayMetrics).toInt(), add.layoutParams.height)
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, widgetTextSizes(100, 27).slotDp, context.resources.displayMetrics), add.textSize, 0.1f)
+        assertTrue(add.hasOnClickListeners())
+    }
+
+    @Test
+    fun headerHeightMatchesSingleTaskSlotAcrossFontSettings() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val date = LocalDate.of(2026, 10, 26)
+        val now = date.atTime(10, 0).atZone(ZoneId.systemDefault())
+        val snapshot = buildWidgetSnapshot(date, listOf(
+            arrangement("task", date, "afternoon", "任务", createdAt = "1")
+        ), now)
+        for ((percent, base) in listOf(80 to 8, 100 to 27, 150 to 60)) {
+            val root = TodayWidgetRenderer.render(
+                context, 1203, snapshot, "normal", "test-epoch", percent, base,
+                1f, context.resources.displayMetrics.densityDpi, Bundle()
+            ).apply(context, null)
+            val width = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 400f, context.resources.displayMetrics).toInt()
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            val slots = root.findViewById<LinearLayout>(R.id.widget_today_slots)
+            val afternoon = (0 until slots.childCount).map { slots.getChildAt(it) }
+                .filterIsInstance<ViewGroup>()
+                .first { it.id == R.id.widget_slot_root &&
+                    it.findViewById<TextView>(R.id.widget_slot_label).text.toString() == "午" }
+            val header = root.findViewById<View>(R.id.widget_header)
+            assertEquals("fontPercent=$percent baseSp=$base", afternoon.measuredHeight, header.measuredHeight)
+        }
     }
 
     private fun countSlots(parent: ViewGroup): Int =
