@@ -1,12 +1,12 @@
 
-
-emulator-5554primaryñ
-
-TodayWidgetRemoteViewsTestapp.sishi.widget'providerIdentityAndMetadataRemainStable2äúıÖÀÚä:äúıÖÀÁB
-emulator-5554primary"Î
+
+emulator-5554primary¼
+s
+V0427DataTestapp.sishi.datasaveNodeRecurrenceIsUndoable2Üìš×€¼çÑ:Üìš×À˜»B
+emulator-5554primary"´
 
-logcatandroid¸
-µE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\logcat-app.sishi.widget.TodayWidgetRemoteViewsTest-providerIdentityAndMetadataRemainStable.txt"
+logcatandroid
+›E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\logcat-app.sishi.data.V0427DataTest-saveNodeRecurrenceIsUndoable.txt"
 
 device-infoandroidg
 eE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\device-info.pb"‚
@@ -15,13 +15,28 @@ eE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AV
 ^E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\meminfo"‚
 
 device-info.cpuinfoandroid`
-^E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\cpuinfoÿ
-”
-TodayWidgetRemoteViewsTestapp.sishi.widget.rendersDynamicTasksWithDipSizesAndClickActions2äúıÖ€…Í:äúıÖ€–¬ÛB
-emulator-5554primary"Õ
+^E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\cpuinfo¾
+t
+V0427DataTestapp.sishi.dataclearNodeRecurrenceIsUndoable2Üìš×ÀøÜÄ:Üìš×€Ï’„B
+emulator-5554primary"µ
 
-logcatandroid¿
-¼E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\logcat-app.sishi.widget.TodayWidgetRemoteViewsTest-rendersDynamicTasksWithDipSizesAndClickActions.txt"
+logcatandroidŸ
+œE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\logcat-app.sishi.data.V0427DataTest-clearNodeRecurrenceIsUndoable.txt"
+
+device-infoandroidg
+eE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\device-info.pb"‚
+
+device-info.meminfoandroid`
+^E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\meminfo"‚
+
+device-info.cpuinfoandroid`
+^E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\cpuinfoÙ
+
+V0427DataTestapp.sishi.data*saveNodeRecurrenceUndoRestoresPreviousRule2Üìš×€ØŒ…:Üìš×À®ÂÄB
+emulator-5554primary"Â
+
+logcatandroid¬
+©E:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\logcat-app.sishi.data.V0427DataTest-saveNodeRecurrenceUndoRestoresPreviousRule.txt"
 
 device-infoandroidg
 eE:\sisi\app\build\outputs\androidTest-results\connected\debug\Sishi_API_36_1(AVD) - 16\device-info.pb"‚

@@ -1,10 +1,11 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="app.sishi.widget.TodayWidgetRemoteViewsTest" tests="2" failures="0" errors="0" skipped="0" time="0.98" timestamp="2026-10-26T16:18:45" hostname="localhost">
+<testsuite name="app.sishi.data.V0427DataTest" tests="3" failures="0" errors="0" skipped="0" time="1.403" timestamp="2026-11-01T03:47:41" hostname="localhost">
   <properties>
     <property name="device" value="Sishi_API_36_1(AVD) - 16" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="providerIdentityAndMetadataRemainStable" classname="app.sishi.widget.TodayWidgetRemoteViewsTest" time="0.011" />
-  <testcase name="rendersDynamicTasksWithDipSizesAndClickActions" classname="app.sishi.widget.TodayWidgetRemoteViewsTest" time="0.007" />
+  <testcase name="saveNodeRecurrenceIsUndoable" classname="app.sishi.data.V0427DataTest" time="0.203" />
+  <testcase name="clearNodeRecurrenceIsUndoable" classname="app.sishi.data.V0427DataTest" time="0.133" />
+  <testcase name="saveNodeRecurrenceUndoRestoresPreviousRule" classname="app.sishi.data.V0427DataTest" time="0.135" />
 </testsuite>

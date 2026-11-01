@@ -1,37 +1,51 @@
-INSTRUMENTATION_STATUS: class=app.sishi.widget.TodayWidgetRemoteViewsTest
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
-INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: numtests=3
 INSTRUMENTATION_STATUS: stream=
-app.sishi.widget.TodayWidgetRemoteViewsTest:
-INSTRUMENTATION_STATUS: test=providerIdentityAndMetadataRemainStable
+app.sishi.data.V0427DataTest:
+INSTRUMENTATION_STATUS: test=saveNodeRecurrenceIsUndoable
 INSTRUMENTATION_STATUS_CODE: 1
-INSTRUMENTATION_STATUS: class=app.sishi.widget.TodayWidgetRemoteViewsTest
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
-INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: numtests=3
 INSTRUMENTATION_STATUS: stream=.
-INSTRUMENTATION_STATUS: test=providerIdentityAndMetadataRemainStable
+INSTRUMENTATION_STATUS: test=saveNodeRecurrenceIsUndoable
 INSTRUMENTATION_STATUS_CODE: 0
-INSTRUMENTATION_STATUS: class=app.sishi.widget.TodayWidgetRemoteViewsTest
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
 INSTRUMENTATION_STATUS: current=2
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
-INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: numtests=3
 INSTRUMENTATION_STATUS: stream=
-INSTRUMENTATION_STATUS: test=rendersDynamicTasksWithDipSizesAndClickActions
+INSTRUMENTATION_STATUS: test=clearNodeRecurrenceIsUndoable
 INSTRUMENTATION_STATUS_CODE: 1
-INSTRUMENTATION_STATUS: class=app.sishi.widget.TodayWidgetRemoteViewsTest
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
 INSTRUMENTATION_STATUS: current=2
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
-INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: numtests=3
 INSTRUMENTATION_STATUS: stream=.
-INSTRUMENTATION_STATUS: test=rendersDynamicTasksWithDipSizesAndClickActions
+INSTRUMENTATION_STATUS: test=clearNodeRecurrenceIsUndoable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=saveNodeRecurrenceUndoRestoresPreviousRule
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.sishi.data.V0427DataTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=saveNodeRecurrenceUndoRestoresPreviousRule
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 0.134
+Time: 0.509
 
-OK (2 tests)
+OK (3 tests)
 
 
 INSTRUMENTATION_CODE: -1

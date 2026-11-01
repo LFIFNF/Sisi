@@ -12,7 +12,7 @@
     }
     args_map {
       key: "class"
-      value: "app.sishi.widget.TodayWidgetRemoteViewsTest"
+      value: "app.sishi.data.V0427DataTest"
     }
   }
 }
@@ -41,5 +41,6 @@ instrumentation_target_package_id: "app.sishi"
 信息: Stop logcat streaming.
 信息: Uninstalling app.sishi for device emulator-5554.
 信息: Uninstalling app.sishi.test for device emulator-5554.
-信息: Execute app.sishi.widget.TodayWidgetRemoteViewsTest.providerIdentityAndMetadataRemainStable: PASSED
-信息: Execute app.sishi.widget.TodayWidgetRemoteViewsTest.rendersDynamicTasksWithDipSizesAndClickActions: PASSED
+信息: Execute app.sishi.data.V0427DataTest.saveNodeRecurrenceIsUndoable: PASSED
+信息: Execute app.sishi.data.V0427DataTest.clearNodeRecurrenceIsUndoable: PASSED
+信息: Execute app.sishi.data.V0427DataTest.saveNodeRecurrenceUndoRestoresPreviousRule: PASSED

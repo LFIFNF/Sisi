@@ -23,6 +23,7 @@ drawable widget_slot_highlight
 id widget_add
 id widget_date
 id widget_error_text
+id widget_header
 id widget_next_empty
 id widget_next_slots
 id widget_root

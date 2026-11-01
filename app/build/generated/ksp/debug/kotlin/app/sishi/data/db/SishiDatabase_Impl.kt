@@ -32,16 +32,16 @@ public class SishiDatabase_Impl : SishiDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(11,
-        "8a5f91cf81d182659a3a97d369745e32", "4dc6f776a056310b8fb65d30d1c1caf9") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(15,
+        "20eb4ff58b05a31d9df9ab4017fb52ec", "4ceaaf7a14dab2952ea97b9db34ed751") {
       public override fun createAllTables(connection: SQLiteConnection) {
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `node` (`id` TEXT NOT NULL, `parentId` TEXT, `name` TEXT NOT NULL, `collapsed` INTEGER NOT NULL, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `sortIndex` INTEGER NOT NULL, `status` TEXT NOT NULL DEFAULT 'ACTIVE', PRIMARY KEY(`id`))")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `arrangement` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `slot` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `score` INTEGER, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `isProgress` INTEGER NOT NULL, `record` TEXT NOT NULL DEFAULT '', `sourcePath` TEXT NOT NULL DEFAULT '', `sourceRecurrenceId` TEXT, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `node` (`id` TEXT NOT NULL, `parentId` TEXT, `name` TEXT NOT NULL, `collapsed` INTEGER NOT NULL, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `sortIndex` INTEGER NOT NULL, `status` TEXT NOT NULL DEFAULT 'ACTIVE', `isPriority` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `arrangement` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `slot` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `score` INTEGER, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `isProgress` INTEGER NOT NULL, `record` TEXT NOT NULL DEFAULT '', `sourcePath` TEXT NOT NULL DEFAULT '', `sourceRecurrenceId` TEXT, `reminderWaitingSinceBefore` TEXT DEFAULT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `spend` (`id` TEXT NOT NULL, `date` TEXT NOT NULL, `amount` INTEGER NOT NULL, `note` TEXT NOT NULL, `createdAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `name_use` (`name` TEXT NOT NULL, `count` INTEGER NOT NULL, `lastUsedAt` TEXT NOT NULL, PRIMARY KEY(`name`))")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `recurrence` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `kind` TEXT NOT NULL, `intervalCount` INTEGER NOT NULL DEFAULT 1, `intervalUnit` TEXT NOT NULL DEFAULT 'DAY', `weekdays` TEXT NOT NULL DEFAULT '', `monthDays` TEXT NOT NULL DEFAULT '', `months` TEXT NOT NULL DEFAULT '', `createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, `lastReminderAnchorDate` TEXT DEFAULT NULL, `isPaused` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `recurrence` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `nodeId` TEXT, `kind` TEXT NOT NULL, `intervalCount` INTEGER NOT NULL DEFAULT 1, `intervalUnit` TEXT NOT NULL DEFAULT 'DAY', `weekdays` TEXT NOT NULL DEFAULT '', `monthDays` TEXT NOT NULL DEFAULT '', `months` TEXT NOT NULL DEFAULT '', `createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, `lastReminderAnchorDate` TEXT DEFAULT NULL, `isPaused` INTEGER NOT NULL DEFAULT 0, `reminderAnchorSource` TEXT DEFAULT NULL, `reminderWaitingSince` TEXT DEFAULT NULL, `reminderResetPending` INTEGER NOT NULL DEFAULT 0, `reminderWaitingUnknown` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_recurrence_nodeId` ON `recurrence` (`nodeId`)")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `mode_settings` (`id` INTEGER NOT NULL, `widgetFontPercent` INTEGER NOT NULL, `widgetBaseSp` INTEGER NOT NULL, `nightBelongsToPrevious` INTEGER NOT NULL, `autoBackupEnabled` INTEGER NOT NULL, `recordScoringEnabled` INTEGER NOT NULL DEFAULT 0, `singleSlotScoreLimitEnabled` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `mode_settings` (`id` INTEGER NOT NULL, `widgetFontPercent` INTEGER NOT NULL, `widgetBaseSp` INTEGER NOT NULL, `nightBelongsToPrevious` INTEGER NOT NULL, `autoBackupEnabled` INTEGER NOT NULL, `recordScoringEnabled` INTEGER NOT NULL DEFAULT 0, `singleSlotScoreLimitEnabled` INTEGER NOT NULL DEFAULT 0, `priorityHighlight` TEXT NOT NULL DEFAULT 'GREEN', PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `dataset_meta` (`id` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `settingsInitialized` INTEGER NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `slot_score_policy` (`date` TEXT NOT NULL, `slot` TEXT NOT NULL, `rule` TEXT NOT NULL, PRIMARY KEY(`date`, `slot`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `history_suppression` (`scopeKey` TEXT NOT NULL, `scopeType` TEXT NOT NULL, `scopeValue` TEXT NOT NULL, `state` TEXT NOT NULL, `labelSnapshot` TEXT NOT NULL, `hiddenAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`scopeKey`))")
@@ -49,7 +49,7 @@ public class SishiDatabase_Impl : SishiDatabase() {
         connection.execSQL("CREATE TABLE IF NOT EXISTS `history_expansion` (`rowKey` TEXT NOT NULL, `expanded` INTEGER NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`rowKey`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `node_completion` (`id` TEXT NOT NULL, `nodeId` TEXT NOT NULL, `name` TEXT NOT NULL, `date` TEXT NOT NULL, `completedAt` TEXT, `createdAt` TEXT NOT NULL, `sourcePath` TEXT NOT NULL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8a5f91cf81d182659a3a97d369745e32')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '20eb4ff58b05a31d9df9ab4017fb52ec')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -100,6 +100,8 @@ public class SishiDatabase_Impl : SishiDatabase() {
             TableInfo.CREATED_FROM_ENTITY))
         _columnsNode.put("status", TableInfo.Column("status", "TEXT", true, 0, "'ACTIVE'",
             TableInfo.CREATED_FROM_ENTITY))
+        _columnsNode.put("isPriority", TableInfo.Column("isPriority", "INTEGER", true, 0, "0",
+            TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysNode: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesNode: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoNode: TableInfo = TableInfo("node", _columnsNode, _foreignKeysNode, _indicesNode)
@@ -138,6 +140,9 @@ public class SishiDatabase_Impl : SishiDatabase() {
             TableInfo.CREATED_FROM_ENTITY))
         _columnsArrangement.put("sourceRecurrenceId", TableInfo.Column("sourceRecurrenceId", "TEXT",
             false, 0, null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsArrangement.put("reminderWaitingSinceBefore",
+            TableInfo.Column("reminderWaitingSinceBefore", "TEXT", false, 0, "NULL",
+            TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysArrangement: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesArrangement: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoArrangement: TableInfo = TableInfo("arrangement", _columnsArrangement,
@@ -225,6 +230,14 @@ public class SishiDatabase_Impl : SishiDatabase() {
             "TEXT", false, 0, "NULL", TableInfo.CREATED_FROM_ENTITY))
         _columnsRecurrence.put("isPaused", TableInfo.Column("isPaused", "INTEGER", true, 0, "0",
             TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("reminderAnchorSource", TableInfo.Column("reminderAnchorSource",
+            "TEXT", false, 0, "NULL", TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("reminderWaitingSince", TableInfo.Column("reminderWaitingSince",
+            "TEXT", false, 0, "NULL", TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("reminderResetPending", TableInfo.Column("reminderResetPending",
+            "INTEGER", true, 0, "0", TableInfo.CREATED_FROM_ENTITY))
+        _columnsRecurrence.put("reminderWaitingUnknown", TableInfo.Column("reminderWaitingUnknown",
+            "INTEGER", true, 0, "0", TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysRecurrence: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesRecurrence: MutableSet<TableInfo.Index> = mutableSetOf()
         _indicesRecurrence.add(TableInfo.Index("index_recurrence_nodeId", true, listOf("nodeId"),
@@ -258,6 +271,8 @@ public class SishiDatabase_Impl : SishiDatabase() {
         _columnsModeSettings.put("singleSlotScoreLimitEnabled",
             TableInfo.Column("singleSlotScoreLimitEnabled", "INTEGER", true, 0, "0",
             TableInfo.CREATED_FROM_ENTITY))
+        _columnsModeSettings.put("priorityHighlight", TableInfo.Column("priorityHighlight", "TEXT",
+            true, 0, "'GREEN'", TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysModeSettings: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesModeSettings: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoModeSettings: TableInfo = TableInfo("mode_settings", _columnsModeSettings,

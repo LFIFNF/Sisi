@@ -1,2 +1,2 @@
-¢¡hsource snapshots JVM benchmark (1k nodes/rows): naive median=30ms p95=45ms, indexed median=2ms p95=4ms
-¢¡Osource snapshots JVM benchmark (10k nodes/rows): indexed median=24ms p95=27ms
+ÓÒhsource snapshots JVM benchmark (1k nodes/rows): naive median=20ms p95=31ms, indexed median=1ms p95=1ms
+ÓÒNsource snapshots JVM benchmark (10k nodes/rows): indexed median=8ms p95=11ms

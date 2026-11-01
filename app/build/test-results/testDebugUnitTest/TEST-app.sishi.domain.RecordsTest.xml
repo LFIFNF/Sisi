@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.RecordsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T16:07:45.716Z" hostname="DESKTOP-GQ9JSTA" time="0.001">
+<testsuite name="app.sishi.domain.RecordsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:47:54.211Z" hostname="DESKTOP-GQ9JSTA" time="0.001">
   <properties/>
-  <testcase name="blanksDisappearButNonBlankBodyIsPreserved" classname="app.sishi.domain.RecordsTest" time="0.0"/>
+  <testcase name="blanksDisappearButNonBlankBodyIsPreserved" classname="app.sishi.domain.RecordsTest" time="0.001"/>
   <testcase name="summaryReplacesAllLineEndingsOnly" classname="app.sishi.domain.RecordsTest" time="0.0"/>
   <testcase name="nameGroupingUsesTrimButKeepsCaseAndDistinctNames" classname="app.sishi.domain.RecordsTest" time="0.0"/>
   <testcase name="allRecordedArrangementsAreIncludedRegardlessOfDateCompletionOrSource" classname="app.sishi.domain.RecordsTest" time="0.0"/>
