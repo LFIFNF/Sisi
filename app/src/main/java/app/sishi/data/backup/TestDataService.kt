@@ -71,13 +71,35 @@ object TestDataService {
                 add(node("test_v0424_root_solo", null, "个人成长", 12))
             }
         }
-        val data = base.copy(nodes = base.nodes + extraNodes, arrangements = base.arrangements + extra)
+        // v0.4.27：不同重复属性的样例，用于验收「重复」页分组排序（间隔→周→月→年，组内数值小在前）
+        val extraRecurrences = run {
+            val now = LocalDateTime.now().toString()
+            fun r(id: String, title: String, kind: String, interval: Int = 1, unit: String = "DAY",
+                  weekdays: String = "", monthDays: String = "", months: String = "") =
+                RecurrenceEntity(id, title, null, kind, interval, unit, weekdays, monthDays, months, now, now)
+            listOf(
+                r("test_v0427_i3", "每3日回顾", "INTERVAL", interval = 3),
+                r("test_v0427_i1", "每日打卡", "INTERVAL", interval = 1),
+                r("test_v0427_i7", "每7日总结", "INTERVAL", interval = 7),
+                r("test_v0427_w2", "每周两天运动", "WEEKLY", weekdays = "2,5"),
+                r("test_v0427_w1", "每周一晨会", "WEEKLY", weekdays = "1"),
+                r("test_v0427_w3", "每周三天阅读", "WEEKLY", weekdays = "1,3,5"),
+                r("test_v0427_m2", "每月两日记账", "MONTHLY", monthDays = "1,15"),
+                r("test_v0427_m1", "每月1日缴费", "MONTHLY", monthDays = "1"),
+                r("test_v0427_y1", "每年1月体检", "YEARLY", months = "1"),
+                r("test_v0427_y2", "每年两次旅行", "YEARLY", months = "5,10")
+            )
+        }
+        val data = base.copy(nodes = base.nodes + extraNodes, arrangements = base.arrangements + extra,
+            recurrences = base.recurrences + extraRecurrences)
         val combined = session.snapshot(token).let { old -> data.copy(
             nodes = old.nodes.filter { n -> data.nodes.none { it.id == n.id } } + data.nodes,
             arrangements = old.arrangements.filter { a -> data.arrangements.none { it.id == a.id } } + data.arrangements,
+            recurrences = old.recurrences.filter { r -> data.recurrences.none { it.id == r.id } } + data.recurrences,
             policies = old.policies + data.policies.filter { p -> old.policies.none { it.date == p.date && it.slot == p.slot } }) }
         BackupCodec.validate(combined)
         dao.insertNodes(data.nodes); dao.insertArrangements(data.arrangements); dao.insertSpends(data.spends)
+        data.recurrences.forEach { dao.upsertRecurrence(it) }
         data.names.forEach { dao.upsertNameUse(it) }
     }
 }
