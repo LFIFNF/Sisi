@@ -45,16 +45,7 @@ fun ProjectStatus.menuLabelFrom(current: ProjectStatus): String = when (this) {
 fun NodeEntity.projectStatus(): ProjectStatus = ProjectStatus.fromStorage(status)
 
 /** 节点所属顶层主题；父链断裂时返回链上最后一个可达节点。 */
-fun rootOf(nodes: List<NodeEntity>, nodeId: String): NodeEntity? {
-    val byId = nodes.associateBy { it.id }
-    var cur = byId[nodeId] ?: return null
-    val seen = mutableSetOf(cur.id)
-    while (true) {
-        val parent = cur.parentId?.let { byId[it] } ?: return cur
-        if (!seen.add(parent.id)) return cur
-        cur = parent
-    }
-}
+fun rootOf(nodes: List<NodeEntity>, nodeId: String): NodeEntity? = NodeIndex(nodes).rootOf(nodeId)
 
 /** 节点生效的项目状态：取其所属顶层主题。 */
 fun effectiveStatus(nodes: List<NodeEntity>, nodeId: String): ProjectStatus? =
@@ -62,11 +53,17 @@ fun effectiveStatus(nodes: List<NodeEntity>, nodeId: String): ProjectStatus? =
 
 /** 不允许重复提醒的节点 id（其所属主题不是「正在进行」）。 */
 fun nodeIdsBlockingRecurrence(nodes: List<NodeEntity>): Set<String> =
-    nodes.filter { effectiveStatus(nodes, it.id)?.allowsRecurrence() == false }.map { it.id }.toSet()
+    nodeIdsBlockingRecurrence(NodeIndex(nodes))
+
+internal fun nodeIdsBlockingRecurrence(index: NodeIndex): Set<String> =
+    index.nodes.filter { index.rootOf(it.id)?.projectStatus()?.allowsRecurrence() == false }.map { it.id }.toSet()
 
 /** 「添加安排」里可选的节点：排除暂停主题及其子级。 */
 fun selectableNodesForArrangement(nodes: List<NodeEntity>): List<NodeEntity> =
-    nodes.filter { effectiveStatus(nodes, it.id)?.isSelectableForArrangement() != false }
+    selectableNodesForArrangement(NodeIndex(nodes))
+
+internal fun selectableNodesForArrangement(index: NodeIndex): List<NodeEntity> =
+    index.nodes.filter { index.rootOf(it.id)?.projectStatus()?.isSelectableForArrangement() != false }
 
 /** 升级与旧备份：有未完成安排的未完成主题为「正在进行」，其余为「未开始」；其他节点保持默认。 */
 fun withInitialTopicStatuses(nodes: List<NodeEntity>, arrangements: List<app.sishi.data.db.ArrangementEntity>): List<NodeEntity> =
@@ -74,7 +71,8 @@ fun withInitialTopicStatuses(nodes: List<NodeEntity>, arrangements: List<app.sis
 
 /** [openArrangementNodeIds]：未完成安排所挂的节点 id（可重复）。 */
 fun withInitialTopicStatuses(nodes: List<NodeEntity>, openArrangementNodeIds: Collection<String>): List<NodeEntity> {
-    val activeRoots = openArrangementNodeIds.mapNotNull { rootOf(nodes, it)?.id }.toSet()
+    val index = NodeIndex(nodes)
+    val activeRoots = openArrangementNodeIds.mapNotNull { index.rootOf(it)?.id }.toSet()
     return nodes.map { n ->
         if (n.parentId == null && n.completedAt == null && n.id !in activeRoots) {
             n.copy(status = ProjectStatus.NOT_STARTED.name)

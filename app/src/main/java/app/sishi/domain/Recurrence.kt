@@ -190,8 +190,11 @@ data class ReminderDisplay(
  * 提醒展示名：优先子级存在时显示 `优先节点 - 父级 ~ 主题`（不显示本节点），点选改挂优先子级；
  * 否则按来源显示 `本节点 - 父级 ~ 主题`（父级即主题时 `子级 - 主题`；无父级仅标题）。
  */
-fun app.sishi.data.db.RecurrenceEntity.reminderDisplay(nodes: List<app.sishi.data.db.NodeEntity>): ReminderDisplay {
-    val byId = nodes.associateBy { it.id }
+fun app.sishi.data.db.RecurrenceEntity.reminderDisplay(nodes: List<app.sishi.data.db.NodeEntity>): ReminderDisplay =
+    reminderDisplay(NodeIndex(nodes))
+
+internal fun app.sishi.data.db.RecurrenceEntity.reminderDisplay(index: NodeIndex): ReminderDisplay {
+    val byId = index.byId
     val node = nodeId?.let { byId[it] }
     if (node == null) return ReminderDisplay(title, nodeId, title)
     fun parentOf(n: app.sishi.data.db.NodeEntity) = n.parentId?.let { byId[it] }
@@ -206,7 +209,7 @@ fun app.sishi.data.db.RecurrenceEntity.reminderDisplay(nodes: List<app.sishi.dat
         return if (parent.id == root.id) "${n.name} - ${root.name}" else "${n.name} - ${parent.name} ~ ${root.name}"
     }
     // 未完成优先子孙：按 sortIndex 深度优先取第一个
-    val children = nodes.groupBy { it.parentId }
+    val children = index.childrenByParent
     fun firstPriorityDescendant(id: String): app.sishi.data.db.NodeEntity? {
         val pending = ArrayDeque<app.sishi.data.db.NodeEntity>()
         children[id].orEmpty().sortedBy { it.sortIndex }.forEach { pending.addLast(it) }

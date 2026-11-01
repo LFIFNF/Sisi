@@ -75,6 +75,7 @@ import app.sishi.data.SettingsStore
 import app.sishi.data.db.ArrangementEntity
 import app.sishi.di.AppContainer
 import app.sishi.domain.Slot
+import app.sishi.domain.NodeIndex
 import app.sishi.domain.SlotStatus
 import app.sishi.domain.nodeIdsBlockingRecurrence
 import app.sishi.domain.selectableNodesForArrangement
@@ -535,12 +536,13 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     // 添加 / 编辑安排 Sheet
     when (val s = vm.sheetState) {
         is TodayViewModel.SheetState.Add -> {
+            val nodeIndex = remember(state.nodes) { NodeIndex(state.nodes) }
             ArrangementSheet(
                 initial = null,
                 initialDate = s.date,
-                nodes = selectableNodesForArrangement(state.nodes).filter { it.completedAt == null },
+                nodes = selectableNodesForArrangement(nodeIndex).filter { it.completedAt == null },
                 recurrences = state.recurrences,
-                blockedRecurrenceNodeIds = nodeIdsBlockingRecurrence(state.nodes),
+                blockedRecurrenceNodeIds = nodeIdsBlockingRecurrence(nodeIndex),
                 consumedRecurrenceIds = state.arrangements.mapNotNull { it.sourceRecurrenceId }.toSet(),
                 logicalToday = state.today,
                 defaultSlot = s.defaultSlot ?: currentSlot(),

@@ -48,6 +48,7 @@ import app.sishi.data.db.ArrangementEntity
 import app.sishi.data.db.RecurrenceEntity
 import app.sishi.data.db.NodeEntity
 import app.sishi.domain.Slot
+import app.sishi.domain.NodeIndex
 import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.label
 import app.sishi.domain.isArrangementNameLockedBySelection
@@ -90,6 +91,7 @@ fun ArrangementSheet(
     val session = (context.applicationContext as app.sishi.SishiApp).container.session
     val settings by session.settings.collectAsState()
     val isEdit = initial != null
+    val reminderNodeIndex = remember(nodes) { NodeIndex(nodes) }
     var date by remember { mutableStateOf(initialDate) }
     var record by remember(initial?.id) { mutableStateOf(initial?.record ?: "") }
     var title by remember { mutableStateOf(initial?.title ?: "") }
@@ -258,7 +260,7 @@ fun ArrangementSheet(
                             val alreadyScheduled = r.isScheduledForCurrentCycle(
                                 consumedRecurrenceIds, logicalToday
                             )
-                            val display = r.reminderDisplay(nodes)
+                            val display = r.reminderDisplay(reminderNodeIndex)
                             val suffix = r.reminderLabel(consumedRecurrenceIds, logicalToday).removePrefix(r.title)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { title = display.pickTitle; nodeId = display.pickNodeId; selectedRecurrenceId = r.id }) {

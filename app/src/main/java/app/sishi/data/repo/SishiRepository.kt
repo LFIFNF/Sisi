@@ -233,10 +233,12 @@ class SishiRepository(
         // 完成后的列表：completedAt 已由 apply 写入；isPriority 不受完成影响
         val after = dao.allNodes()
         val completed = after.filter { it.id in completedNodeIds && it.isPriority }
+        if (completed.isEmpty()) return
+        val index = NodeIndex(after)
         for (n in completed) {
-            val root = app.sishi.domain.rootOf(after, n.id) ?: continue
+            val root = index.rootOf(n.id) ?: continue
             val stillPriority = after.any { it.isPriority && it.completedAt == null && it.id != n.id &&
-                app.sishi.domain.rootOf(after, it.id)?.id == root.id }
+                index.rootOf(it.id)?.id == root.id }
             if (stillPriority) continue
             val successor = app.sishi.domain.prioritySuccessor(after, n.id) ?: continue
             dao.updateNodePriority(successor, true)

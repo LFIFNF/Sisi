@@ -34,6 +34,17 @@ fun DataSnapshot.businessKey(): DataSnapshot = copy(
     nodes = nodes.map { it.copy(collapsed = 0) }
 )
 
+internal fun recurrenceArrangementIndex(arrangements: List<ArrangementEntity>): Map<String, Set<Triple<String, String, String?>>> {
+    val result = mutableMapOf<String, MutableSet<Triple<String, String, String?>>>()
+    for (arrangement in arrangements) {
+        val id = arrangement.sourceRecurrenceId ?: continue
+        result.getOrPut(id) { mutableSetOf() }.add(
+            Triple(arrangement.id, arrangement.date, arrangement.reminderWaitingSinceBefore)
+        )
+    }
+    return result
+}
+
 class DataSession(val context: Context, private val databaseProvider: (String) -> SishiDatabase = { SishiDatabase.forMode(context, it) }) {
     private val mutex = Mutex()
     private val modeFile = AtomicFile(File(context.noBackupFilesDir, "active-mode"))
@@ -150,9 +161,9 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         val old = before.recurrences.associateBy { it.id }
         val oldBlocked = app.sishi.domain.nodeIdsBlockingRecurrence(before.nodes)
         val newBlocked = app.sishi.domain.nodeIdsBlockingRecurrence(after.nodes)
-        fun arrangements(data: DataSnapshot, id: String) = data.arrangements
-            .filter { it.sourceRecurrenceId == id }
-            .map { listOf(it.id, it.date, it.reminderWaitingSinceBefore) }.toSet()
+        val oldArrangements by lazy { recurrenceArrangementIndex(before.arrangements) }
+        val newArrangements by lazy { recurrenceArrangementIndex(after.arrangements) }
+        fun sameArrangements(id: String) = oldArrangements[id].orEmpty() == newArrangements[id].orEmpty()
         for (r in after.recurrences) {
             val previous = old[r.id]
             if (previous == null) {
@@ -168,7 +179,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                 val newSnapshot = r.reminderIgnoreSnapshot?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
                 if (newSnapshot != null && !newSnapshot.conflict &&
                     (runCatching { previous.ignoreReminder(java.time.LocalDate.parse(newSnapshot.date)) }.getOrNull() != r ||
-                        arrangements(before, r.id) != arrangements(after, r.id) ||
+                        !sameArrangements(r.id) ||
                         (previous.nodeId != null && (previous.nodeId in oldBlocked) != (previous.nodeId in newBlocked)))) {
                     d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = newSnapshot.copy(conflict = true).encode()))
                 }
@@ -180,7 +191,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                     reminderWaitingUnknown = false)
             if (legacyUndo) {
                 check(
-                arrangements(before, r.id) == arrangements(after, r.id) &&
+                sameArrangements(r.id) &&
                     (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
                 ) { "重复提醒已有后续修改，无法撤销忽略" }
                 continue
@@ -191,13 +202,13 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                 val undo = oldSnapshot != null && !oldSnapshot.conflict &&
                     runCatching { previous.cancelIgnoredReminder(java.time.LocalDate.parse(oldSnapshot.date)) }.getOrNull() == r
                 val safeUndo = undo &&
-                    arrangements(before, r.id) == arrangements(after, r.id) &&
+                    sameArrangements(r.id) &&
                     (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
                 check(!undo || safeUndo) { "重复提醒已有后续修改，无法撤销忽略" }
                 val newIgnore = newSnapshot != null && !newSnapshot.conflict &&
                     (oldSnapshot == null || newSnapshot.date > oldSnapshot.date) &&
                     runCatching { previous.ignoreReminder(java.time.LocalDate.parse(newSnapshot.date)) }.getOrNull() == r &&
-                    arrangements(before, r.id) == arrangements(after, r.id) &&
+                    sameArrangements(r.id) &&
                     (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
                 if (safeUndo || newIgnore) continue
                 val snapshot = oldSnapshot ?: app.sishi.domain.IgnoreReminderSnapshot(
@@ -206,7 +217,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                 continue
             }
             val relevantChange = previous.copy(reminderIgnoreSnapshot = null) != r.copy(reminderIgnoreSnapshot = null) ||
-                arrangements(before, r.id) != arrangements(after, r.id) ||
+                !sameArrangements(r.id) ||
                 (previous.nodeId != null && (previous.nodeId in oldBlocked) != (previous.nodeId in newBlocked))
             if (!relevantChange) continue
             val snapshot = raw?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
