@@ -446,7 +446,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             defaultDate = selectedDate,
             existing = vm.recurrenceFor(s.node.id),
             recurrenceAllowed = effectiveStatus(nodes, s.node.id)?.allowsRecurrence() != false,
-            onSchedule = { title, date, slot -> vm.scheduleNode(s.node, title, date, slot) },
+            onSave = { title, schedule, recurrence -> vm.saveNodeEdit(s.node, title, schedule, recurrence) },
             onAddSibling = {
                 vm.dismissSheet()
                 vm.onMenuAddSibling(s.node)
@@ -455,7 +455,6 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 vm.dismissSheet()
                 vm.onMenuAddChild(s.node)
             },
-            onSaveRecurrence = { entity -> vm.saveNodeRecurrence(s.node.id, entity) },
             onClearRecurrence = { vm.clearNodeRecurrence(s.node.id) },
             onMarkComplete = { vm.markComplete(s.node.id) },
             onDismiss = { vm.dismissSheet() }

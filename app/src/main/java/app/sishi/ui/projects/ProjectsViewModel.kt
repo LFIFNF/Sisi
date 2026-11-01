@@ -165,10 +165,6 @@ class ProjectsViewModel(
     }
     fun recurrenceFor(nodeId: String): RecurrenceEntity? =
         recurrences.value.firstOrNull { it.nodeId == nodeId }
-    suspend fun saveNodeRecurrence(nodeId: String, entity: RecurrenceEntity) {
-        val undo = repository.saveNodeRecurrenceUndoable(nodeId, entity)
-        notifyUndo("保存成功", undo)
-    }
     suspend fun clearNodeRecurrence(nodeId: String) {
         val undo = repository.clearNodeRecurrenceUndoable(nodeId) ?: return
         notifyUndo("已清除重复", undo)
@@ -330,25 +326,42 @@ class ProjectsViewModel(
             }
         }
     }
-    /** 排进日程：选日期 + 时段，标题 = 节点名，nodeId = 该节点，分数空。成功弹「保存成功」+ 撤销。 */
-    suspend fun scheduleNode(node: NodeEntity, title: String, date: LocalDate, slot: Slot) {
-        if (title.isNotBlank() && title != node.name) {
-            repository.updateNode(node.copy(name = title), baseline = node)
+    suspend fun saveNodeEdit(node: NodeEntity, title: String, schedule: Pair<LocalDate, Slot>?, recurrence: RecurrenceEntity?) {
+        val updated = node.copy(name = title)
+        if (updated == node && schedule == null && recurrence == null) return
+        val arrangement = schedule?.let { (date, slot) ->
+            ArrangementEntity(
+                id = uid("a_"), date = date.toString(), slot = slot.storage, title = title,
+                nodeId = node.id, score = null, completedAt = null, createdAt = LocalDateTime.now().toString()
+            )
         }
-        val entity = ArrangementEntity(
-            id = uid("a_"),
-            date = date.toString(),
-            slot = slot.storage,
-            title = title.ifBlank { node.name },
-            nodeId = node.id,
-            score = null,
-            completedAt = null,
-            createdAt = LocalDateTime.now().toString()
-        )
-        repository.addArrangement(entity)
-        repository.activateTopicForArrangement(node.id)
-        shellVm.emitSnackbar("已排进日程") {
-            viewModelScope.launch { repository.deleteArrangement(entity.id) }
+        var recurrenceUndo: app.sishi.domain.OperationUndo? = null
+        repository.atomic {
+            if (updated != node) check(repository.updateNode(updated, baseline = node)) { "项目已改变或不存在，请重新打开" }
+            if (arrangement != null) {
+                repository.addArrangement(arrangement)
+                repository.activateTopicForArrangement(node.id)
+            }
+            if (recurrence != null) recurrenceUndo = repository.saveNodeRecurrenceUndoable(node.id, recurrence)
+        }
+        if (arrangement != null) {
+            shellVm.emitSnackbar("已排进日程") {
+                viewModelScope.launch { repository.deleteArrangement(arrangement.id) }
+            }
+        } else if (recurrenceUndo != null) {
+            notifyUndo("保存成功", requireNotNull(recurrenceUndo))
+        } else if (updated != node) {
+            shellVm.emitSnackbar("保存成功") {
+                viewModelScope.launch {
+                    try {
+                        if (!repository.updateNode(node, baseline = updated)) shellVm.emitSnackbar("项目已改变或不存在，无法撤销")
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        shellVm.emitSnackbar(e.message ?: "撤销失败，请重试")
+                    }
+                }
+            }
         }
     }
 }

@@ -38,10 +38,9 @@ fun NodeEditSheet(
     defaultDate: LocalDate,
     existing: RecurrenceEntity?,
     recurrenceAllowed: Boolean = true,
-    onSchedule: suspend (title: String, date: LocalDate, slot: Slot) -> Unit,
+    onSave: suspend (title: String, schedule: Pair<LocalDate, Slot>?, recurrence: RecurrenceEntity?) -> Unit,
     onAddSibling: () -> Unit,
     onAddChild: () -> Unit,
-    onSaveRecurrence: suspend (RecurrenceEntity) -> Unit,
     onClearRecurrence: suspend () -> Unit,
     onMarkComplete: () -> Unit,
     onDismiss: () -> Unit
@@ -59,60 +58,64 @@ fun NodeEditSheet(
     val scope = rememberCoroutineScope()
     val existingId = existing?.id
     val existingCreated = existing?.createdAt
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val beigeColors = ButtonDefaults.buttonColors(containerColor = Bg, contentColor = Fg)
     val actionColors = ButtonDefaults.buttonColors(containerColor = DarkOrange, contentColor = AccentFg)
 
-    fun persistAndClose(forceSchedule: Boolean) {
+    fun persistAndClose(forceSchedule: Boolean, onSuccess: () -> Unit = onDismiss) {
         if (saving) return
         saving = true
         scope.launch {
             try {
                 withContext(NonCancellable) {
-                    val trimmed = title.trim().ifBlank { nodeName }
-                    if (forceSchedule || scheduleExpanded) {
-                        onSchedule(trimmed, date, slot)
-                    }
-                    // 展开关闭才保存重复；折叠后关闭不写该项（无开关，有效配置则写入）
-                    if (recurrenceExpanded && config.isValid()) {
+                    val trimmed = if (title == nodeName) nodeName else title.trim().ifBlank { nodeName }
+                    val schedule = if (forceSchedule || scheduleExpanded) date to slot else null
+                    val recurrenceChanged = existing == null || trimmed != nodeName ||
+                        !isRecurrenceUnchanged(existing, existing.title, config)
+                    val recurrence = if (recurrenceExpanded && config.isValid() && recurrenceChanged) {
                         val now = Instant.now().toString()
-                        onSaveRecurrence(
-                            RecurrenceEntity(
-                                id = existingId ?: uid("r_"),
-                                title = trimmed,
-                                nodeId = nodeId,
-                                kind = config.kind.name,
-                                intervalCount = clampIntervalCount(config.intervalCount),
-                                intervalUnit = config.intervalUnit.storage,
-                                weekdays = formatIntCsv(config.weekdays),
-                                monthDays = formatIntCsv(config.monthDays),
-                                months = formatIntCsv(config.months),
-                                createdAt = existingCreated ?: now,
-                                updatedAt = now,
-                                lastReminderAnchorDate = existing?.lastReminderAnchorDate,
-                                isPaused = existing?.isPaused ?: false
-                            )
+                        RecurrenceEntity(
+                            id = existingId ?: uid("r_"),
+                            title = trimmed,
+                            nodeId = nodeId,
+                            kind = config.kind.name,
+                            intervalCount = clampIntervalCount(config.intervalCount),
+                            intervalUnit = config.intervalUnit.storage,
+                            weekdays = formatIntCsv(config.weekdays),
+                            monthDays = formatIntCsv(config.monthDays),
+                            months = formatIntCsv(config.months),
+                            createdAt = existingCreated ?: now,
+                            updatedAt = now,
+                            lastReminderAnchorDate = existing?.lastReminderAnchorDate,
+                            isPaused = existing?.isPaused ?: false
                         )
+                    } else null
+                    if (trimmed != nodeName || schedule != null || recurrence != null) {
+                        onSave(trimmed, schedule, recurrence)
                     }
                 }
-                onDismiss()
+                onSuccess()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.message ?: "保存失败"
+                if (!sheetState.isVisible) sheetState.show()
             } finally {
                 saving = false
             }
         }
     }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentDismiss by rememberUpdatedState<() -> Unit> { persistAndClose(forceSchedule = false) }
+    val dismissWithSave = remember { { currentDismiss() } }
     ModalBottomSheet(
-        onDismissRequest = { persistAndClose(forceSchedule = false) },
+        onDismissRequest = dismissWithSave,
         sheetState = sheetState
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .imeNestedScroll()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .padding(horizontal = 20.dp)
@@ -124,9 +127,10 @@ fun NodeEditSheet(
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = { if (!saving) title = it },
                 label = { Text("标题") },
                 singleLine = true,
+                enabled = !saving,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -149,10 +153,10 @@ fun NodeEditSheet(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onAddSibling, colors = beigeColors, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { persistAndClose(false, onAddSibling) }, enabled = !saving, colors = beigeColors, modifier = Modifier.weight(1f)) {
                         Text("添加同级")
                     }
-                    Button(onClick = onAddChild, colors = beigeColors, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { persistAndClose(false, onAddChild) }, enabled = !saving, colors = beigeColors, modifier = Modifier.weight(1f)) {
                         Text("添加子级")
                     }
                 }
@@ -210,19 +214,21 @@ fun NodeEditSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = {
-                        onMarkComplete()
-                        onDismiss()
+                        persistAndClose(false) {
+                            onMarkComplete()
+                            onDismiss()
+                        }
                     },
                     colors = actionColors,
                     modifier = Modifier.weight(1f),
                     enabled = !saving
                 ) { Text("标记完成") }
                 Button(
-                    onClick = { persistAndClose(forceSchedule = false) },
+                    onClick = onDismiss,
                     colors = actionColors,
                     modifier = Modifier.weight(1f),
                     enabled = !saving
-                ) { Text("关闭") }
+                ) { Text("关闭且不保存") }
             }
         }
     }
