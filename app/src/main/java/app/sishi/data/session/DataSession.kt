@@ -97,21 +97,26 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         withContext(NonCancellable) {
         val db = database(token.mode)
         var businessChanged = false
-        var contentChanged = false
+        var published: DataSnapshot? = null
         val result = db.withTransaction {
             val before = if (write) snapshotUnlocked(token.mode) else null
             val result = withContext(TransactionHeld()) { block() }
             if (write) maintainMetadata(token.mode, snapshotUnlocked(token.mode))
             if (before != null) markIgnoreConflicts(db.sishiDao(), before, snapshotUnlocked(token.mode))
             val after = if (write) snapshotUnlocked(token.mode) else null
-            contentChanged = write && before != null && after != null && before != after
+            val contentChanged = write && before != null && after != null && before != after
             businessChanged = write && before != null && after != null &&
                 before.businessKey() != after.businessKey()
             if (businessChanged) db.sishiDao().changed()
+            if (after != null && (businessChanged || contentChanged)) {
+                val revision = if (!businessChanged) after.revision else if (after.revision == Long.MAX_VALUE) {
+                    requireNotNull(db.sishiDao().meta()).revision
+                } else after.revision + 1
+                published = after.copy(revision = revision)
+            }
             result
         }
-        if (write && (businessChanged || contentChanged)) {
-            val snap = db.withTransaction { snapshotUnlocked(token.mode) }
+        published?.let { snap ->
             _data.value = snap
             if (businessChanged) {
                 settings.value = snap.settings
