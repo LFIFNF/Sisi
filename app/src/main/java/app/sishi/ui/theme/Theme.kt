@@ -25,6 +25,9 @@ val DarkOrange = Color(0xFFB26A00)
 
 val Serif = FontFamily.Serif
 
+/** 优先高亮颜色：GREEN → Accent（默认），ORANGE → DarkOrange。 */
+fun priorityAccent(value: String): Color = if (value == "ORANGE") DarkOrange else Accent
+
 /** 数字用 tabular：分数、余额对齐。 */
 val TabularNumbers = TextStyle(fontFeatureSettings = "tnum")
 

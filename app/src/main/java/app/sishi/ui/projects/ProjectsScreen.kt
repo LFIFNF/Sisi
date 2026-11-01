@@ -127,6 +127,8 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
     val nightBelongsToPrevious by shellVm.nightBelongsToPrevious.collectAsState()
     val today = logicalToday(nightBelongsToPrevious = nightBelongsToPrevious)
     val haptic = LocalHapticFeedback.current
+    val priorityColor by app.sishi.data.SettingsStore.priorityHighlightFlow(androidx.compose.ui.platform.LocalContext.current)
+        .collectAsState(initial = "GREEN")
 
     // 拖拽共享状态：每行窗口 y 范围、当前拖动中的节点与指针 y
     val rowY = remember { mutableStateMapOf<String, IntRect>() }
@@ -242,6 +244,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         depth = depth,
                         hasChildren = hasChildren,
                         isPriorityAncestor = node.id in priorityAncestors,
+                        priorityColor = app.sishi.ui.theme.priorityAccent(priorityColor),
                         onToggle = { vm.toggleCollapsed(it) },
                         onPick = { vm.onMenuEditNode(it) },
                         onLongClick = {
@@ -489,6 +492,7 @@ private fun ProjectNodeRowFlat(
     depth: Int,
     hasChildren: Boolean,
     isPriorityAncestor: Boolean,
+    priorityColor: Color,
     onToggle: (NodeEntity) -> Unit,
     onPick: (NodeEntity) -> Unit,
     onLongClick: (NodeEntity) -> Unit,
@@ -567,7 +571,7 @@ private fun ProjectNodeRowFlat(
                     text = if (node.parentId == null && node.projectStatus() != app.sishi.domain.ProjectStatus.ACTIVE)
                         "${node.name}（${node.projectStatus().label}）" else node.name,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (node.isPriority || isPriorityAncestor) Accent else Fg,
+                    color = if (node.isPriority || isPriorityAncestor) priorityColor else Fg,
                     fontWeight = if (node.isPriority) androidx.compose.ui.text.font.FontWeight.Bold else null,
                     modifier = Modifier.weight(1f)
                 )

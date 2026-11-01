@@ -54,6 +54,7 @@ import app.sishi.domain.RecurrenceKind
 import app.sishi.domain.isArrangementNameLockedBySelection
 import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.domain.isScheduledForCurrentCycle
+import app.sishi.domain.reminderDisplay
 import app.sishi.domain.reminderLabel
 import app.sishi.ui.theme.Accent
 import app.sishi.ui.theme.DarkOrange
@@ -263,9 +264,11 @@ fun ArrangementSheet(
                             val alreadyScheduled = r.isScheduledForCurrentCycle(
                                 consumedRecurrenceIds, logicalToday
                             )
+                            val display = r.reminderDisplay(nodes)
+                            val suffix = r.reminderLabel(consumedRecurrenceIds, logicalToday).removePrefix(r.title)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { title = r.title; nodeId = r.nodeId; selectedRecurrenceId = r.id }) {
-                                    Text(r.reminderLabel(consumedRecurrenceIds, logicalToday), color = if (alreadyScheduled) Faint else Accent)
+                                TextButton(onClick = { title = display.pickTitle; nodeId = display.pickNodeId; selectedRecurrenceId = r.id }) {
+                                    Text(display.label + suffix, color = if (alreadyScheduled) Faint else Accent)
                                 }
                                 TextButton(enabled = !saving, onClick = {
                                     if (r.toConfig().kind == RecurrenceKind.INTERVAL) {
@@ -450,7 +453,13 @@ private fun ProjectTreeRow(
             onClick = { onPick(node) },
             modifier = Modifier.weight(1f)
         ) {
-            Text(node.name, modifier = Modifier.fillMaxWidth())
+            val priorityColor = app.sishi.data.SettingsStore.priorityHighlight(androidx.compose.ui.platform.LocalContext.current)
+            Text(
+                node.name,
+                color = if (node.isPriority) app.sishi.ui.theme.priorityAccent(priorityColor) else androidx.compose.ui.graphics.Color.Unspecified,
+                fontWeight = if (node.isPriority) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
     if (expanded) {

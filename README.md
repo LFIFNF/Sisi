@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 RemoteViews；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.25`、`versionCode` 为 `81`，尚未发布。
-- **当前：v0.4.25** — 「优先进行」完成后在同主题内自动接续下一个节点。详见 [v0.4.25 需求描述](docs/v0.4/v0.4.25-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.26`、`versionCode` 为 `82`，尚未发布。
+- **当前：v0.4.26** — 重复提醒展示来源与优先子级、选择项目优先高亮、接续交接重复规则、优先高亮颜色可选。详见 [v0.4.26 需求描述](docs/v0.4/v0.4.26-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

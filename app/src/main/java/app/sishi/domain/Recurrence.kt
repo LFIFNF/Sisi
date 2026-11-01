@@ -150,6 +150,54 @@ fun app.sishi.data.db.RecurrenceEntity.reminderLabel(consumedByArrangementIds: S
     return if (days > 0) "$title（已过${days}天）" else title
 }
 
+/** 提醒在「添加安排」窗口的展示与点选结果（v0.4.26）。 */
+data class ReminderDisplay(
+    /** 展示名（不含计时后缀）；独立活动或节点缺失时等于原标题。 */
+    val label: String,
+    /** 点选后关联的节点 id（优先子级存在时为优先子级，否则为原关联节点）。 */
+    val pickNodeId: String?,
+    /** 点选后填入名称框的标题。 */
+    val pickTitle: String
+)
+
+/**
+ * 提醒展示名：优先子级存在时显示 `优先节点 - 父级 ~ 主题`（不显示本节点），点选改挂优先子级；
+ * 否则按来源显示 `本节点 - 父级 ~ 主题`（父级即主题时 `子级 - 主题`；无父级仅标题）。
+ */
+fun app.sishi.data.db.RecurrenceEntity.reminderDisplay(nodes: List<app.sishi.data.db.NodeEntity>): ReminderDisplay {
+    val byId = nodes.associateBy { it.id }
+    val node = nodeId?.let { byId[it] }
+    if (node == null) return ReminderDisplay(title, nodeId, title)
+    fun parentOf(n: app.sishi.data.db.NodeEntity) = n.parentId?.let { byId[it] }
+    fun rootOf(n: app.sishi.data.db.NodeEntity): app.sishi.data.db.NodeEntity {
+        val seen = mutableSetOf(n.id); var cur = n
+        while (true) { val p = parentOf(cur) ?: return cur; if (!seen.add(p.id)) return cur; cur = p }
+    }
+    fun chainLabel(n: app.sishi.data.db.NodeEntity): String {
+        val parent = parentOf(n)
+        if (parent == null) return n.name
+        val root = rootOf(n)
+        return if (parent.id == root.id) "${n.name} - ${root.name}" else "${n.name} - ${parent.name} ~ ${root.name}"
+    }
+    // 未完成优先子孙：按 sortIndex 深度优先取第一个
+    val children = nodes.groupBy { it.parentId }
+    fun firstPriorityDescendant(id: String): app.sishi.data.db.NodeEntity? {
+        val pending = ArrayDeque<app.sishi.data.db.NodeEntity>()
+        children[id].orEmpty().sortedBy { it.sortIndex }.forEach { pending.addLast(it) }
+        val seen = mutableSetOf(id)
+        while (pending.isNotEmpty()) {
+            val cur = pending.removeFirst()
+            if (!seen.add(cur.id)) continue
+            if (cur.isPriority && cur.completedAt == null) return cur
+            children[cur.id].orEmpty().sortedBy { it.sortIndex }.forEach { pending.addLast(it) }
+        }
+        return null
+    }
+    val priority = firstPriorityDescendant(node.id)
+    return if (priority != null) ReminderDisplay(chainLabel(priority), priority.id, priority.name)
+    else ReminderDisplay(chainLabel(node), node.id, node.name)
+}
+
 fun app.sishi.data.db.RecurrenceEntity.reminderStatus(
     consumedByArrangementIds: Set<String>,
     today: LocalDate,

@@ -40,7 +40,8 @@ object BackupCodec {
             "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
             "nightBelongsToPrevious" to s.settings.nightBelongsToPrevious, "autoBackupEnabled" to s.settings.autoBackupEnabled,
-            "recordScoringEnabled" to s.settings.recordScoringEnabled, "singleSlotScoreLimitEnabled" to s.settings.singleSlotScoreLimitEnabled),
+            "recordScoringEnabled" to s.settings.recordScoringEnabled, "singleSlotScoreLimitEnabled" to s.settings.singleSlotScoreLimitEnabled,
+            "priorityHighlight" to s.settings.priorityHighlight),
         "policies" to array(s.policies.map { obj("date" to it.date, "slot" to it.slot, "rule" to it.rule) }),
         "suppressions" to array(s.suppressions.map { obj("scopeKey" to it.scopeKey, "scopeType" to it.scopeType, "scopeValue" to it.scopeValue,
             "state" to it.state, "labelSnapshot" to it.labelSnapshot, "hiddenAt" to it.hiddenAt, "updatedAt" to it.updatedAt) }),
@@ -148,7 +149,8 @@ object BackupCodec {
             ModeSettings(widgetFontPercent = settings.int("widgetFontPercent"), widgetBaseSp = settings.int("widgetBaseSp"),
                 nightBelongsToPrevious = settings.bool("nightBelongsToPrevious"), autoBackupEnabled = settings.bool("autoBackupEnabled"),
                 recordScoringEnabled = if (legacy) false else settings.bool("recordScoringEnabled"),
-                singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled")), revision)
+                singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled"),
+                priorityHighlight = if (settings.has("priorityHighlight")) settings.text("priorityHighlight") else "GREEN"), revision)
         val enrichedBase = base.copy(completions = if (p.has("completions")) p.list("completions").map {
             NodeCompletionEntity(it.text("id"), it.text("nodeId"), it.text("name"), it.text("date"), it.nullText("completedAt"), it.text("createdAt"), it.text("sourcePath"))
         } else emptyList()).let { s ->
@@ -256,5 +258,6 @@ object BackupCodec {
         s.members.forEach { require(it.scopeKey in keys && it.memberType in listOf("NODE", "ARRANGEMENT", "COMPLETION") && it.memberId.isNotBlank()) }
         s.expansions.forEach { require(it.rowKey.isNotBlank()); Instant.parse(it.updatedAt) }
         require(s.settings.widgetFontPercent in SettingsStore.fontPercentages && s.settings.widgetBaseSp in 8..60)
+        require(s.settings.priorityHighlight in listOf("GREEN", "ORANGE")) { "优先高亮颜色无效" }
     }
 }

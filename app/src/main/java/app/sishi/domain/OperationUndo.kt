@@ -2,7 +2,8 @@ package app.sishi.domain
 
 import app.sishi.data.db.*
 
-data class OperationState(val nodes: List<NodeEntity>, val arrangements: List<ArrangementEntity>, val completions: List<NodeCompletionEntity>)
+data class OperationState(val nodes: List<NodeEntity>, val arrangements: List<ArrangementEntity>, val completions: List<NodeCompletionEntity>,
+    val recurrences: List<RecurrenceEntity> = emptyList())
 data class OperationUndo(val before: OperationState, val after: OperationState)
 
 fun <T> changedIds(before: List<T>, after: List<T>, id: (T) -> String): Set<String> {
@@ -17,7 +18,8 @@ fun canUndoOperation(undo: OperationUndo, current: OperationState): Boolean {
     }
     if (!unchanged(undo.before.nodes, undo.after.nodes, current.nodes) { it.id } ||
         !unchanged(undo.before.arrangements, undo.after.arrangements, current.arrangements) { it.id } ||
-        !unchanged(undo.before.completions, undo.after.completions, current.completions) { it.id }) return false
+        !unchanged(undo.before.completions, undo.after.completions, current.completions) { it.id } ||
+        !unchanged(undo.before.recurrences, undo.after.recurrences, current.recurrences) { it.id }) return false
     val nodes = changedIds(undo.before.nodes, undo.after.nodes) { it.id }
     // Refuse newly created dependents and changed sibling order instead of removing later work.
     if (current.nodes.any { it.parentId in nodes && it !in undo.after.nodes }) return false

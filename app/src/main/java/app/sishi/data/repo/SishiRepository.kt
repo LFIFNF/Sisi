@@ -254,7 +254,13 @@ class SishiRepository(
             val stillPriority = after.any { it.isPriority && it.completedAt == null && it.id != n.id &&
                 app.sishi.domain.rootOf(after, it.id)?.id == root.id }
             if (stillPriority) continue
-            app.sishi.domain.prioritySuccessor(after, n.id)?.let { dao.updateNodePriority(it, true) }
+            val successor = app.sishi.domain.prioritySuccessor(after, n.id) ?: continue
+            dao.updateNodePriority(successor, true)
+            // 重复规则交接：候选无规则时改挂；候选已有规则时保留双方（v0.4.26）
+            val rule = dao.recurrenceForNode(n.id)
+            if (rule != null && dao.recurrenceForNode(successor) == null) {
+                dao.upsertRecurrence(rule.copy(nodeId = successor))
+            }
         }
     }
 
@@ -335,7 +341,7 @@ class SishiRepository(
         val normalized = withSourceSnapshots(raw)
         dao.updateArrangements(normalized.arrangements.filter { it !in raw.arrangements })
         dao.saveCompletions(normalized.completions.filter { it !in raw.completions })
-        return OperationState(normalized.nodes, normalized.arrangements, normalized.completions)
+        return OperationState(normalized.nodes, normalized.arrangements, normalized.completions, dao.allRecurrences())
     }
 
     suspend fun addNodeUndoable(node: NodeEntity, first: Boolean): OperationUndo = guard {
@@ -360,9 +366,11 @@ class SishiRepository(
         val nodeIds = changedIds(undo.before.nodes, undo.after.nodes) { it.id }
         val arrIds = changedIds(undo.before.arrangements, undo.after.arrangements) { it.id }
         val eventIds = changedIds(undo.before.completions, undo.after.completions) { it.id }
+        val recurrenceIds = changedIds(undo.before.recurrences, undo.after.recurrences) { it.id }
         dao.deleteNodes(nodeIds.toList()); dao.insertNodes(undo.before.nodes.filter { it.id in nodeIds })
         dao.deleteArrangements(arrIds.toList()); dao.insertArrangements(undo.before.arrangements.filter { it.id in arrIds })
         dao.deleteCompletions(eventIds.toList()); dao.saveCompletions(undo.before.completions.filter { it.id in eventIds })
+        undo.before.recurrences.filter { it.id in recurrenceIds }.forEach { dao.upsertRecurrence(it) }
         true
     }
 
