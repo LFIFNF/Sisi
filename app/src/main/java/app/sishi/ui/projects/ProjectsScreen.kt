@@ -82,6 +82,7 @@ import app.sishi.domain.effectiveStatus
 import app.sishi.domain.isTrailingGroup
 import app.sishi.domain.manualTargets
 import app.sishi.domain.menuLabelFrom
+import app.sishi.domain.kindOrder
 import app.sishi.domain.nodeIdsBlockingRecurrence
 import app.sishi.domain.priorityAncestorIds
 import app.sishi.domain.projectStatus
@@ -318,6 +319,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             }
         }
         } else {
+            val orderedRecurrences = remember(recurrences) { app.sishi.domain.recurrenceDisplayOrder(recurrences) }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 16.dp)
@@ -332,8 +334,15 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         )
                     }
                 }
-                items(recurrences.size, key = { recurrences[it].id }) { index ->
-                    val r = recurrences[index]
+                items(orderedRecurrences.size, key = { orderedRecurrences[it].id }) { index ->
+                    val r = orderedRecurrences[index]
+                    // 方式分组分隔线（间隔→周→月→年）
+                    if (index > 0 && orderedRecurrences[index - 1].kindOrder() != r.kindOrder()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            color = Faint.copy(alpha = 0.4f)
+                        )
+                    }
                     val linked = r.nodeId?.let { id ->
                         val node = nodes.firstOrNull { it.id == id } ?: return@let null
                         // 有父级显示父节点名；顶层（parentId == null）显示自身

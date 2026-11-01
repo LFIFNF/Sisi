@@ -150,7 +150,7 @@ object BackupCodec {
                 nightBelongsToPrevious = settings.bool("nightBelongsToPrevious"), autoBackupEnabled = settings.bool("autoBackupEnabled"),
                 recordScoringEnabled = if (legacy) false else settings.bool("recordScoringEnabled"),
                 singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled"),
-                priorityHighlight = if (settings.has("priorityHighlight")) settings.text("priorityHighlight") else "GREEN"), revision)
+                priorityHighlight = if (settings.has("priorityHighlight")) settings.text("priorityHighlight") else "ORANGE"), revision)
         val enrichedBase = base.copy(completions = if (p.has("completions")) p.list("completions").map {
             NodeCompletionEntity(it.text("id"), it.text("nodeId"), it.text("name"), it.text("date"), it.nullText("completedAt"), it.text("createdAt"), it.text("sourcePath"))
         } else emptyList()).let { s ->

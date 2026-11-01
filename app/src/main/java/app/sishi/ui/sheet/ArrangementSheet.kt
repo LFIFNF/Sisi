@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -153,12 +154,28 @@ fun ArrangementSheet(
         }
     }
 
+    // v0.4.27 修复：内容区 verticalScroll 会消费下拖手势，导致从内容区下滑关闭时
+    // ModalBottomSheet 的 onDismissRequest 不触发、保存被跳过。这里在内容已到顶部且
+    // 继续下拖时直接走与点外部关闭相同的保存路径。
+    val sheetScrollState = rememberScrollState()
+    val topOverscroll = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                return if (available.y > 0 && !sheetScrollState.canScrollBackward && !saving) {
+                    close(save = true)
+                    available
+                } else androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+
     ModalBottomSheet(onDismissRequest = { close(save = true) }) {
         Column(
             modifier = Modifier
                 .fillMaxHeight(0.85f)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .nestedScroll(topOverscroll)
+                .verticalScroll(sheetScrollState)
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {

@@ -67,8 +67,8 @@ data class ModeSettings(
     val autoBackupEnabled: Boolean = false,
     @ColumnInfo(defaultValue = "0") val recordScoringEnabled: Boolean = false,
     @ColumnInfo(defaultValue = "0") val singleSlotScoreLimitEnabled: Boolean = false,
-    /** 优先高亮颜色：GREEN（默认）／ORANGE。 */
-    @ColumnInfo(defaultValue = "'GREEN'") val priorityHighlight: String = "GREEN"
+    /** 优先高亮颜色：GREEN／ORANGE（默认，v0.4.27 起）。 */
+    @ColumnInfo(defaultValue = "'GREEN'") val priorityHighlight: String = "ORANGE"
 )
 
 @Entity(tableName = "dataset_meta")

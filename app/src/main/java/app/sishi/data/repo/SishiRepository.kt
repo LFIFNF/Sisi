@@ -370,7 +370,9 @@ class SishiRepository(
         dao.deleteNodes(nodeIds.toList()); dao.insertNodes(undo.before.nodes.filter { it.id in nodeIds })
         dao.deleteArrangements(arrIds.toList()); dao.insertArrangements(undo.before.arrangements.filter { it.id in arrIds })
         dao.deleteCompletions(eventIds.toList()); dao.saveCompletions(undo.before.completions.filter { it.id in eventIds })
+        // 先撤销删除（before 有、after 无），再还原变更
         undo.before.recurrences.filter { it.id in recurrenceIds }.forEach { dao.upsertRecurrence(it) }
+        recurrenceIds.filter { id -> undo.before.recurrences.none { it.id == id } }.forEach { dao.deleteRecurrence(it) }
         true
     }
 
@@ -641,6 +643,21 @@ class SishiRepository(
             } else entity.copy(reminderWaitingSince = today.toString())
             dao.upsertRecurrence(toSave)
         }
+    }
+
+    /** 「设置重复」保存（可撤销，v0.4.27）。 */
+    suspend fun saveNodeRecurrenceUndoable(nodeId: String, entity: app.sishi.data.db.RecurrenceEntity): OperationUndo = guard {
+        val before = operationState()
+        saveRecurrence(entity.copy(nodeId = nodeId))
+        OperationUndo(before, operationState())
+    }
+
+    /** 「设置重复」清除（可撤销，v0.4.27）。 */
+    suspend fun clearNodeRecurrenceUndoable(nodeId: String): OperationUndo? = guard {
+        if (dao.recurrenceForNode(nodeId) == null) return@guard null
+        val before = operationState()
+        dao.deleteRecurrenceForNode(nodeId)
+        OperationUndo(before, operationState())
     }
 
     /** 保存安排时记录当前周期锚点，使该重复项到下一次重复日期前显示为已安排。 */

@@ -932,18 +932,6 @@ private fun DeveloperSettingsDialog(onBack: () -> Unit, onCloseEntry: () -> Unit
                     save(SettingsStore.DEFAULT_BASE_SP)
                     input = SettingsStore.DEFAULT_BASE_SP.toString()
                 }) { Text("恢复默认") }
-                Spacer(Modifier.height(12.dp))
-                Text("优先高亮颜色", style = MaterialTheme.typography.labelMedium)
-                val currentHighlight = SettingsStore.priorityHighlight(context)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    listOf("GREEN" to "深绿", "ORANGE" to "深橙").forEach { (value, label) ->
-                        TextButton(
-                            onClick = { SettingsStore.setPriorityHighlight(context, value) },
-                            colors = if (currentHighlight == value) ButtonDefaults.textButtonColors() else ButtonDefaults.textButtonColors(contentColor = app.sishi.ui.theme.Faint)
-                        ) { Text(label) }
-                    }
-                }
-                Text("作用于项目页与「选择项目」中的优先节点高亮。", style = MaterialTheme.typography.labelSmall)
                 app.sishi.ui.settings.LogControls()
                 app.sishi.ui.settings.DataControls(developer = true)
                 TextButton(onClick = onCloseEntry) { Text("关闭开发者入口") }

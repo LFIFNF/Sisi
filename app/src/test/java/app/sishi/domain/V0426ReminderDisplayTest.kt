@@ -74,12 +74,13 @@ class V0426ReminderDisplayTest {
         assertEquals("ORANGE", parsed.settings.priorityHighlight)
     }
 
-    @Test fun legacyBackupDefaultsPriorityHighlightToGreen() {
+    @Test fun legacyBackupDefaultsPriorityHighlightToOrange() {
+        // v0.4.27 起默认深橙
         val s = DataSnapshot(nodes = emptyList(), arrangements = emptyList(), spends = emptyList(), names = emptyList(),
-            settings = ModeSettings(priorityHighlight = "ORANGE"), revision = 0)
+            settings = ModeSettings(priorityHighlight = "GREEN"), revision = 0)
         val payload = BackupCodec.payload(s)
         payload.getJSONObject("modeSettings").remove("priorityHighlight")
-        assertEquals("GREEN", BackupCodec.parse(payload).settings.priorityHighlight)
+        assertEquals("ORANGE", BackupCodec.parse(payload).settings.priorityHighlight)
     }
 
     @Test fun invalidPriorityHighlightRejected() {

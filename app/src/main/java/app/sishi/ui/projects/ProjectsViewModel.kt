@@ -166,10 +166,12 @@ class ProjectsViewModel(
     fun recurrenceFor(nodeId: String): RecurrenceEntity? =
         recurrences.value.firstOrNull { it.nodeId == nodeId }
     suspend fun saveNodeRecurrence(nodeId: String, entity: RecurrenceEntity) {
-        repository.saveRecurrence(entity.copy(nodeId = nodeId))
+        val undo = repository.saveNodeRecurrenceUndoable(nodeId, entity)
+        notifyUndo("保存成功", undo)
     }
     suspend fun clearNodeRecurrence(nodeId: String) {
-        repository.deleteRecurrenceForNode(nodeId)
+        val undo = repository.clearNodeRecurrenceUndoable(nodeId) ?: return
+        notifyUndo("已清除重复", undo)
     }
     fun deleteRecurrence(id: String) {
         viewModelScope.launch { repository.deleteRecurrence(id) }

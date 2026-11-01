@@ -238,13 +238,36 @@ fun isRecurrenceUnchanged(existing: app.sishi.data.db.RecurrenceEntity, title: S
     return title.trim() == existing.title.trim() && config.effective() == existing.toConfig().effective()
 }
 
+/** 排序口径（v0.4.27）：方式分组顺序 间隔→周→月→年。 */
+fun app.sishi.data.db.RecurrenceEntity.kindOrder(): Int = when (toConfig().kind) {
+    RecurrenceKind.INTERVAL -> 0
+    RecurrenceKind.WEEKLY -> 1
+    RecurrenceKind.MONTHLY -> 2
+    RecurrenceKind.YEARLY -> 3
+}
+
+/** 排序口径（v0.4.27）：数值 = 间隔数／匹配日数／日期数／月份数。 */
+fun app.sishi.data.db.RecurrenceEntity.sortValue(): Int {
+    val c = toConfig()
+    return when (c.kind) {
+        RecurrenceKind.INTERVAL -> c.intervalCount
+        RecurrenceKind.WEEKLY -> c.weekdays.size
+        RecurrenceKind.MONTHLY -> c.monthDays.size
+        RecurrenceKind.YEARLY -> c.months.size
+    }
+}
+
+/** 项目页「重复」排序：方式分组（间隔→周→月→年），组内数值小在前，同值按更新时间旧在前。 */
+fun recurrenceDisplayOrder(all: List<app.sishi.data.db.RecurrenceEntity>): List<app.sishi.data.db.RecurrenceEntity> =
+    all.sortedWith(compareBy({ it.kindOrder() }, { it.sortValue() }, { it.updatedAt }))
+
 /**
  * 添加安排提醒：
  * - 排除本窗已隐藏、暂停提醒的重复，以及所属项目未在进行中的重复；
  * - 已安排项保留在列表末尾，直到下一个重复周期到期；
  * - 有锚点的重复仅在到期后显示；无锚点的新规则可立刻显示；
  * - 每个重复任务最多一条（nodeId / id 去重，保留较新）；
- * - 列表顺序：旧 → 新（updatedAt 升序，新建议在后）。
+ * - 列表顺序（v0.4.27）：未安排按数值大在前（同值 updatedAt 旧在前）；已安排沉底，组内 updatedAt 旧在前。
  */
 fun visibleRecurrenceReminders(
     all: List<app.sishi.data.db.RecurrenceEntity>,
@@ -268,6 +291,6 @@ fun visibleRecurrenceReminders(
     return best.values.sortedWith(
         compareBy<app.sishi.data.db.RecurrenceEntity> {
             it.isScheduledForCurrentCycle(consumedByArrangementIds, today)
-        }.thenBy { it.updatedAt }
+        }.thenByDescending { it.sortValue() }.thenBy { it.updatedAt }
     )
 }
