@@ -53,6 +53,7 @@ import app.sishi.domain.label
 import app.sishi.domain.isArrangementNameLockedBySelection
 import app.sishi.domain.visibleRecurrenceReminders
 import app.sishi.domain.isScheduledForCurrentCycle
+import app.sishi.domain.isIgnoredToday
 import app.sishi.domain.reminderDisplay
 import app.sishi.domain.reminderLabel
 import app.sishi.ui.theme.Accent
@@ -265,13 +266,15 @@ fun ArrangementSheet(
                                 }
                                 TextButton(enabled = !saving, onClick = {
                                     saving = true
+                                    saveError = null
                                     scope.launch {
                                         try {
                                             withContext(NonCancellable) { onReminderDismiss(r) }
                                         } catch (e: kotlinx.coroutines.CancellationException) {
                                             throw e
                                         } catch (e: Exception) {
-                                            saveError = e.message ?: "忽略提醒失败，请重试"
+                                            saveError = e.message ?: if (r.isIgnoredToday(logicalToday))
+                                                "取消忽略失败，请重试" else "忽略提醒失败，请重试"
                                         } finally {
                                             saving = false
                                         }

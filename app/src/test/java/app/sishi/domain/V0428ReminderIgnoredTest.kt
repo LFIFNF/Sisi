@@ -93,6 +93,61 @@ class V0428ReminderIgnoredTest {
         assertEquals(legacy, legacy.afterArrangementRemoved("2026-11-01", emptyList(), null))
     }
 
+    @Test fun toggleRestoresAllPriorCycleStateAndScheduledState() {
+        val states = listOf(
+            recurrence("waiting"),
+            recurrence("scheduled").copy(lastReminderAnchorDate = today.toString(),
+                reminderAnchorSource = "SCHEDULED", reminderWaitingSince = null),
+            recurrence("unknown").copy(reminderWaitingSince = null, reminderWaitingUnknown = true),
+            recurrence("reset").copy(reminderResetPending = true)
+        )
+        states.forEach { original ->
+            val ignored = original.ignoreReminder(today)
+            val restored = ignored.cancelIgnoredReminder(today)
+            assertEquals(original, restored)
+            assertEquals(original.isScheduledForCurrentCycle(setOf(original.id), today),
+                restored.isScheduledForCurrentCycle(setOf(original.id), today))
+            assertEquals(original.reminderLabel(setOf(original.id), today), restored.reminderLabel(setOf(original.id), today))
+        }
+    }
+
+    @Test fun legacyToggleAndConflictingSnapshot() {
+        val legacy = recurrence("legacy").ignoreReminder(today).copy(reminderIgnoreSnapshot = null)
+        val restored = legacy.cancelIgnoredReminder(today)
+        assertNull(restored.lastReminderAnchorDate)
+        assertEquals("DISMISSED", restored.reminderAnchorSource)
+        assertEquals(today.toString(), restored.reminderWaitingSince)
+        assertFalse(restored.isScheduledForCurrentCycle(setOf("legacy"), today))
+        val snapshot = IgnoreReminderSnapshot.decode(recurrence("r").ignoreReminder(today).reminderIgnoreSnapshot!!)
+        val conflicted = recurrence("r").ignoreReminder(today).copy(reminderIgnoreSnapshot = snapshot.copy(conflict = true).encode())
+        assertThrows(IllegalStateException::class.java) { conflicted.cancelIgnoredReminder(today) }
+        assertThrows(IllegalStateException::class.java) { legacy.cancelIgnoredReminder(today.plusDays(1)) }
+    }
+
+    @Test fun backupRoundTripKeepsSnapshotAndRejectsTampering() {
+        val rule = recurrence("r").ignoreReminder(today)
+        val data = DataSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), ModeSettings(), 0, recurrences = listOf(rule))
+        val restored = BackupCodec.parse(BackupCodec.payload(data)).recurrences.single()
+        assertEquals(recurrence("r"), restored.cancelIgnoredReminder(today))
+        assertThrows(Exception::class.java) {
+            BackupCodec.validate(data.copy(recurrences = listOf(rule.copy(reminderIgnoreSnapshot = "{}"))))
+        }
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(data.copy(recurrences = listOf(rule.copy(reminderWaitingSince = today.toString()))))
+        }
+    }
+
+    @Test fun undoComparisonAllowsOnlyMonotonicIgnoreConflict() {
+        val ignored = recurrence("r").ignoreReminder(today)
+        val conflict = ignored.invalidateIgnoreAfterDeletion()
+        assertTrue(sameRecurrenceExceptIgnoreConflict(ignored, conflict))
+        assertFalse(sameRecurrenceExceptIgnoreConflict(ignored, conflict.copy(intervalCount = 8)))
+        assertFalse(sameRecurrenceExceptIgnoreConflict(conflict, ignored))
+        val legacy = ignored.copy(reminderIgnoreSnapshot = null)
+        assertTrue(sameRecurrenceExceptIgnoreConflict(legacy, legacy.invalidateIgnoreAfterDeletion()))
+    }
+
     @Test fun projectIntervalOrderingConvertsUnitsButReminderOrderingDoesNot() {
         val day = recurrence("day", count = 8)
         val week = recurrence("week", count = 1, unit = "WEEK")

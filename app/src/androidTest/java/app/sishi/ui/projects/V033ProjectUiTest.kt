@@ -110,6 +110,57 @@ class V033ProjectUiTest {
         compose.onNodeWithText("等待任务（下次一定）").assertDoesNotExist()
     }
 
+    @Test fun clickingIgnoredReminderAgainRestoresOriginalLabel() {
+        val today = LocalDate.of(2026, 10, 28)
+        val waiting = RecurrenceEntity("waiting", "等待任务", null, "WEEKLY", 1, "DAY", "1", "", "",
+            "2026-10-01T10:00:00", "2026-10-01T10:00:00", reminderWaitingSince = "2026-10-18")
+        var clicks = 0
+        compose.setContent { SishiTheme {
+            var reminder by remember { mutableStateOf(waiting) }
+            ArrangementSheet(
+                initial = null, initialDate = today, nodes = emptyList(),
+                recurrences = listOf(reminder), logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, _, _, _, _, _, _ -> },
+                onReminderDismiss = {
+                    clicks++
+                    reminder = if (clicks % 2 == 1) it.copy(
+                        lastReminderAnchorDate = today.toString(),
+                        reminderAnchorSource = "IGNORED",
+                        reminderWaitingSince = null
+                    ) else waiting
+                },
+                onDismiss = {}
+            )
+        } }
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("等待任务（下次一定）").performScrollTo().assertExists()
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertExists()
+        compose.onNodeWithText("撤回").assertDoesNotExist()
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("等待任务（下次一定）").performScrollTo().assertExists()
+        compose.runOnIdle { assertEquals(3, clicks) }
+    }
+
+    @Test fun failedReminderUndoShowsCancelError() {
+        val today = LocalDate.of(2026, 10, 28)
+        val ignored = RecurrenceEntity("waiting", "等待任务", null, "INTERVAL", 3, "DAY", "", "", "",
+            "2026-10-01T10:00:00", "2026-10-01T10:00:00",
+            lastReminderAnchorDate = today.toString(), reminderAnchorSource = "IGNORED")
+        compose.setContent { SishiTheme {
+            ArrangementSheet(
+                initial = null, initialDate = today, nodes = emptyList(),
+                recurrences = listOf(ignored), logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, _, _, _, _, _, _ -> },
+                onReminderDismiss = { throw IllegalStateException() },
+                onDismiss = {}
+            )
+        } }
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("取消忽略失败，请重试").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("等待任务（下次一定）").performScrollTo().assertExists()
+    }
+
     @Test fun continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput() {
         var count = 0
         compose.setContent { SishiTheme {

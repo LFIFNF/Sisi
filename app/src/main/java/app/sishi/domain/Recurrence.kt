@@ -139,7 +139,8 @@ fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
 
 fun app.sishi.data.db.RecurrenceEntity.ignoreReminder(today: LocalDate): app.sishi.data.db.RecurrenceEntity =
     copy(lastReminderAnchorDate = today.toString(), reminderAnchorSource = ReminderAnchorSource.IGNORED.name,
-        reminderWaitingSince = null, reminderWaitingUnknown = false, reminderResetPending = false)
+        reminderWaitingSince = null, reminderWaitingUnknown = false, reminderResetPending = false,
+        reminderIgnoreSnapshot = IgnoreReminderSnapshot.capture(this, today).encode())
 
 fun app.sishi.data.db.RecurrenceEntity.isIgnoredToday(today: LocalDate): Boolean =
     reminderAnchorSource == ReminderAnchorSource.IGNORED.name && lastReminderAnchorDate == today.toString()

@@ -123,5 +123,6 @@ data class RecurrenceEntity(
     @ColumnInfo(defaultValue = "NULL") val reminderAnchorSource: String? = null,
     @ColumnInfo(defaultValue = "NULL") val reminderWaitingSince: String? = null,
     @ColumnInfo(defaultValue = "0") val reminderResetPending: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val reminderWaitingUnknown: Boolean = false
+    @ColumnInfo(defaultValue = "0") val reminderWaitingUnknown: Boolean = false,
+    @ColumnInfo(defaultValue = "NULL") val reminderIgnoreSnapshot: String? = null
 )

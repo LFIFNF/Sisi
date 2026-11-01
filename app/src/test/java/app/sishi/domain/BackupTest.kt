@@ -45,7 +45,7 @@ class BackupTest {
         val backup=BackupCodec.decode(file)
         assertEquals(data.recurrences,backup.data.recurrences)
         assertEquals(1,backup.manifest.getInt("recurrences"))
-        assertEquals(12,backup.manifest.getInt("schemaVersion"))
+        assertEquals(13,backup.manifest.getInt("schemaVersion"))
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))
@@ -86,7 +86,7 @@ class BackupTest {
         BackupCodec.encode(file,data,"test","manual","0.4.28",84)
         val decoded=BackupCodec.decode(file)
         assertEquals(1,decoded.manifest.getInt("formatVersion"))
-        assertEquals(12,decoded.manifest.getInt("schemaVersion"))
+        assertEquals(13,decoded.manifest.getInt("schemaVersion"))
         assertEquals(2,decoded.manifest.getInt("settingsVersion"))
         assertEquals(data,decoded.data)
         val manifest=decoded.manifest.put("schemaVersion",11)
@@ -97,6 +97,26 @@ class BackupTest {
             zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
         }
         assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+    }
+
+    @Test fun schemaTwelveIgnoredWithoutSnapshotRemainsReversible() = withFile { file ->
+        val rule=RecurrenceEntity("r","复习",null,"INTERVAL",2,"DAY","","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z",
+            lastReminderAnchorDate="2026-10-02", reminderAnchorSource="IGNORED")
+        val data=fixture().copy(recurrences=listOf(rule))
+        BackupCodec.encode(file,data,"test","manual","0.4.28",84)
+        val backup=BackupCodec.decode(file)
+        val payload=BackupCodec.payload(data)
+        payload.getJSONArray("recurrences").getJSONObject(0).remove("reminderIgnoreSnapshot")
+        val bytes=payload.toString().toByteArray(Charsets.UTF_8)
+        val manifest=backup.manifest.put("schemaVersion",12).put("payloadBytes",bytes.size).put("payloadSha256",BackupCodec.hash(bytes))
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
+        }
+        val restored=BackupCodec.decode(file).data.recurrences.single()
+        assertNull(restored.reminderIgnoreSnapshot)
+        assertEquals("2026-10-02", restored.cancelIgnoredReminder(LocalDate.parse("2026-10-02")).reminderWaitingSince)
     }
 
     @Test fun schemaElevenDecodesOldAnchorSources() = withFile { file ->

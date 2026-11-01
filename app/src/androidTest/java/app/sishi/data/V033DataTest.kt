@@ -202,7 +202,9 @@ class V033DataTest {
         assertEquals("IGNORED", ignored.reminderAnchorSource)
         assertEquals(today.toString(), ignored.lastReminderAnchorDate)
         repository.deleteArrangement(old.id)
-        assertEquals(ignored, s.snapshot(token).recurrences.single())
+        val afterRemoval = s.snapshot(token).recurrences.single()
+        assertEquals(ignored.lastReminderAnchorDate, afterRemoval.lastReminderAnchorDate)
+        assertTrue(IgnoreReminderSnapshot.decode(afterRemoval.reminderIgnoreSnapshot!!).conflict)
 
         val selected = old.copy(id = "selected")
         repository.atomic {
@@ -212,11 +214,13 @@ class V033DataTest {
         val scheduled = s.snapshot(token).recurrences.single()
         assertEquals("SCHEDULED", scheduled.reminderAnchorSource)
         assertEquals("任务（已安排）", scheduled.reminderLabel(setOf("r"), today))
-        repository.dismissRecurrenceReminder("r", today)
+        try {
+            repository.dismissRecurrenceReminder("r", today)
+            fail("安排变更后不能撤销忽略")
+        } catch (_: app.sishi.data.repo.DataOpException) { }
         val afterDismiss = s.snapshot(token)
         assertEquals(listOf(selected.id), afterDismiss.arrangements.map { it.id })
-        assertEquals("IGNORED", afterDismiss.recurrences.single().reminderAnchorSource)
-        assertEquals("任务（下次一定）", afterDismiss.recurrences.single().reminderLabel(setOf("r"), today))
+        assertEquals(scheduled, afterDismiss.recurrences.single())
     } }
 
     @Test fun ignoringMissingReminderReportsError() = runBlocking { isolated { s ->

@@ -12,14 +12,15 @@ fun <T> changedIds(before: List<T>, after: List<T>, id: (T) -> String): Set<Stri
 }
 
 fun canUndoOperation(undo: OperationUndo, current: OperationState): Boolean {
-    fun <T> unchanged(before: List<T>, after: List<T>, now: List<T>, id: (T) -> String): Boolean {
+    fun <T> unchanged(before: List<T>, after: List<T>, now: List<T>, id: (T) -> String,
+                      same: (T?, T?) -> Boolean = { a, b -> a == b }): Boolean {
         val ids = changedIds(before, after, id); val expected = after.associateBy(id); val actual = now.associateBy(id)
-        return ids.all { expected[it] == actual[it] }
+        return ids.all { same(expected[it], actual[it]) }
     }
-    if (!unchanged(undo.before.nodes, undo.after.nodes, current.nodes) { it.id } ||
-        !unchanged(undo.before.arrangements, undo.after.arrangements, current.arrangements) { it.id } ||
-        !unchanged(undo.before.completions, undo.after.completions, current.completions) { it.id } ||
-        !unchanged(undo.before.recurrences, undo.after.recurrences, current.recurrences) { it.id }) return false
+    if (!unchanged(undo.before.nodes, undo.after.nodes, current.nodes, { it.id }) ||
+        !unchanged(undo.before.arrangements, undo.after.arrangements, current.arrangements, { it.id }) ||
+        !unchanged(undo.before.completions, undo.after.completions, current.completions, { it.id }) ||
+        !unchanged(undo.before.recurrences, undo.after.recurrences, current.recurrences, { it.id }, ::sameRecurrenceExceptIgnoreConflict)) return false
     val nodes = changedIds(undo.before.nodes, undo.after.nodes) { it.id }
     // Refuse newly created dependents and changed sibling order instead of removing later work.
     if (current.nodes.any { it.parentId in nodes && it !in undo.after.nodes }) return false

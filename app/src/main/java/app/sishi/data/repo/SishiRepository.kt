@@ -191,7 +191,7 @@ class SishiRepository(
         check(dao.arrangementById(snapshot.arrangement.id) == null) { "安排已存在，无法撤销删除" }
         val id = snapshot.arrangement.sourceRecurrenceId
         if (id != null) {
-            check(dao.recurrence(id) == snapshot.recurrenceAfter) { "重复提醒已有后续修改，无法撤销删除" }
+            check(sameRecurrenceExceptIgnoreConflict(snapshot.recurrenceAfter, dao.recurrence(id))) { "重复提醒已有后续修改，无法撤销删除" }
         }
         dao.insertArrangement(snapshot.arrangement)
         snapshot.recurrenceBefore?.let { dao.upsertRecurrence(it) }
@@ -355,7 +355,10 @@ class SishiRepository(
         dao.deleteArrangements(arrIds.toList()); dao.insertArrangements(undo.before.arrangements.filter { it.id in arrIds })
         dao.deleteCompletions(eventIds.toList()); dao.saveCompletions(undo.before.completions.filter { it.id in eventIds })
         // 先撤销删除（before 有、after 无），再还原变更
-        undo.before.recurrences.filter { it.id in recurrenceIds }.forEach { dao.upsertRecurrence(it) }
+        undo.before.recurrences.filter { it.id in recurrenceIds }.forEach {
+            dao.upsertRecurrence(if (current.recurrences.none { currentRule -> currentRule.id == it.id })
+                it.invalidateIgnoreAfterDeletion() else it)
+        }
         recurrenceIds.filter { id -> undo.before.recurrences.none { it.id == id } }.forEach { dao.deleteRecurrence(it) }
         true
     }
@@ -496,7 +499,7 @@ class SishiRepository(
             val existingIds = dao.allArrangements().map { it.id }.toSet()
             val missing = snap.arrangements.filter { it.id !in existingIds }
             if (missing.isNotEmpty()) dao.insertArrangements(missing)
-            recurrencesToInsert.forEach { dao.upsertRecurrence(it) }
+            recurrencesToInsert.forEach { dao.upsertRecurrence(it.invalidateIgnoreAfterDeletion()) }
         }
         refreshWidget("撤销删除节点")
     
@@ -572,15 +575,21 @@ class SishiRepository(
 
     suspend fun snapshotRecurrences() = guardRead { dao.allRecurrences() }
 
-    /** 立即持久化忽略，日期须为调用方使用的逻辑日。 */
+    /** 日期须为调用方使用的逻辑日；同日再次点击撤销忽略。 */
     suspend fun dismissRecurrenceReminder(id: String, today: java.time.LocalDate): Unit = guard {
         val r = dao.recurrence(id) ?: error("重复规则已不存在")
         val consumed = dao.allArrangements().mapNotNull { it.sourceRecurrenceId }.toSet()
         val blocked = nodeIdsBlockingRecurrence(dao.allNodes())
+        val pending = r.reminderIgnoreSnapshot?.let(IgnoreReminderSnapshot::decode)
+        if (r.isIgnoredToday(today) || pending?.date == today.toString()) {
+            check(!r.isPaused && r.nodeId !in blocked) { "重复提醒已暂停，无法撤销忽略" }
+            dao.upsertRecurrence(r.cancelIgnoredReminder(today))
+            return@guard
+        }
         check(visibleRecurrenceReminders(listOf(r), emptySet(), consumed, today, blocked).isNotEmpty()) {
             "重复提醒已变化，请重新打开"
         }
-        if (!r.isIgnoredToday(today)) dao.upsertRecurrence(r.ignoreReminder(today))
+        dao.upsertRecurrence(r.ignoreReminder(today))
     }
 
     suspend fun dismissFixedReminders(ids: Set<String>): Unit = guard {
@@ -615,7 +624,8 @@ class SishiRepository(
                 reminderAnchorSource = existing.reminderAnchorSource,
                 reminderWaitingSince = waiting ?: existing.reminderWaitingSince,
                 reminderResetPending = existing.reminderResetPending,
-                reminderWaitingUnknown = existing.reminderWaitingUnknown
+                reminderWaitingUnknown = existing.reminderWaitingUnknown,
+                reminderIgnoreSnapshot = existing.reminderIgnoreSnapshot
             )
         }
         if (nid != null) {

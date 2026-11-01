@@ -7,6 +7,8 @@ import app.sishi.data.db.*
 import app.sishi.data.repo.SishiRepository
 import app.sishi.data.SettingsStore
 import app.sishi.domain.repairNodeCycles
+import app.sishi.domain.cancelIgnoredReminder
+import app.sishi.domain.ignoreReminder
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
@@ -100,6 +102,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
             val before = if (write) snapshotUnlocked(token.mode) else null
             val result = withContext(TransactionHeld()) { block() }
             if (write) maintainMetadata(token.mode, snapshotUnlocked(token.mode))
+            if (before != null) markIgnoreConflicts(db.sishiDao(), before, snapshotUnlocked(token.mode))
             val after = if (write) snapshotUnlocked(token.mode) else null
             contentChanged = write && before != null && after != null && before != after
             businessChanged = write && before != null && after != null &&
@@ -137,6 +140,75 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         val d = database(mode).sishiDao()
         return DataSnapshot(d.allNodes(), d.allArrangements(), d.allSpends(), d.allNameUses(), d.settings()!!, d.meta()!!.revision,
             d.policies(), d.suppressions(), d.suppressionMembers(), d.expansions(), d.completions(), d.allRecurrences())
+    }
+    private suspend fun markIgnoreConflicts(d: SishiDao, before: DataSnapshot, after: DataSnapshot) {
+        val old = before.recurrences.associateBy { it.id }
+        val oldBlocked = app.sishi.domain.nodeIdsBlockingRecurrence(before.nodes)
+        val newBlocked = app.sishi.domain.nodeIdsBlockingRecurrence(after.nodes)
+        fun arrangements(data: DataSnapshot, id: String) = data.arrangements
+            .filter { it.sourceRecurrenceId == id }
+            .map { listOf(it.id, it.date, it.reminderWaitingSinceBefore) }.toSet()
+        for (r in after.recurrences) {
+            val previous = old[r.id]
+            if (previous == null) {
+                if (r.reminderIgnoreSnapshot != null) {
+                    val snapshot = app.sishi.domain.IgnoreReminderSnapshot.decode(r.reminderIgnoreSnapshot)
+                    d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = snapshot.copy(conflict = true).encode()))
+                }
+                continue
+            }
+            val raw = previous.reminderIgnoreSnapshot
+            val wasIgnored = previous.reminderAnchorSource == "IGNORED" && previous.lastReminderAnchorDate != null
+            if (raw == null && !wasIgnored) {
+                val newSnapshot = r.reminderIgnoreSnapshot?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
+                if (newSnapshot != null && !newSnapshot.conflict &&
+                    (runCatching { previous.ignoreReminder(java.time.LocalDate.parse(newSnapshot.date)) }.getOrNull() != r ||
+                        arrangements(before, r.id) != arrangements(after, r.id) ||
+                        (previous.nodeId != null && (previous.nodeId in oldBlocked) != (previous.nodeId in newBlocked)))) {
+                    d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = newSnapshot.copy(conflict = true).encode()))
+                }
+                continue
+            }
+            val legacyUndo = raw == null && r.reminderIgnoreSnapshot == null &&
+                r == previous.copy(lastReminderAnchorDate = null, reminderAnchorSource = "DISMISSED",
+                    reminderWaitingSince = previous.lastReminderAnchorDate, reminderResetPending = false,
+                    reminderWaitingUnknown = false)
+            if (legacyUndo) {
+                check(
+                arrangements(before, r.id) == arrangements(after, r.id) &&
+                    (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
+                ) { "重复提醒已有后续修改，无法撤销忽略" }
+                continue
+            }
+            if (r.reminderIgnoreSnapshot != raw) {
+                val oldSnapshot = raw?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
+                val newSnapshot = r.reminderIgnoreSnapshot?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
+                val undo = oldSnapshot != null && !oldSnapshot.conflict &&
+                    runCatching { previous.cancelIgnoredReminder(java.time.LocalDate.parse(oldSnapshot.date)) }.getOrNull() == r
+                val safeUndo = undo &&
+                    arrangements(before, r.id) == arrangements(after, r.id) &&
+                    (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
+                check(!undo || safeUndo) { "重复提醒已有后续修改，无法撤销忽略" }
+                val newIgnore = newSnapshot != null && !newSnapshot.conflict &&
+                    (oldSnapshot == null || newSnapshot.date > oldSnapshot.date) &&
+                    runCatching { previous.ignoreReminder(java.time.LocalDate.parse(newSnapshot.date)) }.getOrNull() == r &&
+                    arrangements(before, r.id) == arrangements(after, r.id) &&
+                    (previous.nodeId == null || (previous.nodeId in oldBlocked) == (previous.nodeId in newBlocked))
+                if (safeUndo || newIgnore) continue
+                val snapshot = oldSnapshot ?: app.sishi.domain.IgnoreReminderSnapshot(
+                    previous.lastReminderAnchorDate!!, null, null, null, false, false, legacy = true)
+                d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = snapshot.copy(conflict = true).encode()))
+                continue
+            }
+            val relevantChange = previous.copy(reminderIgnoreSnapshot = null) != r.copy(reminderIgnoreSnapshot = null) ||
+                arrangements(before, r.id) != arrangements(after, r.id) ||
+                (previous.nodeId != null && (previous.nodeId in oldBlocked) != (previous.nodeId in newBlocked))
+            if (!relevantChange) continue
+            val snapshot = raw?.let(app.sishi.domain.IgnoreReminderSnapshot::decode)
+                ?: app.sishi.domain.IgnoreReminderSnapshot(
+                    previous.lastReminderAnchorDate!!, null, null, null, false, false, legacy = true)
+            d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = snapshot.copy(conflict = true).encode()))
+        }
     }
     private suspend fun maintainMetadata(mode: String, source: DataSnapshot? = null) {
         val d = database(mode).sishiDao()
