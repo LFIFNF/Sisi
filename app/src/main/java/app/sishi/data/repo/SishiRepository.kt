@@ -167,28 +167,12 @@ class SishiRepository(
             dao.deleteArrangements(listOf(id))
             val recurrenceId = removed?.sourceRecurrenceId
             val recurrence = recurrenceId?.let { dao.recurrence(it) }
-            // 仅当锚点正是被移除安排写入的日期时才回退，避免覆盖「提醒已被删除」产生的锚点
             if (removed != null && recurrence != null) {
                 val remaining = dao.allArrangements()
                     .filter { it.sourceRecurrenceId == recurrence.id }
                     .map { it.date }
-                val anchor = app.sishi.domain.anchorAfterArrangementRemoved(recurrence.lastReminderAnchorDate, removed.date, remaining)
-                val removedCurrent = recurrence.lastReminderAnchorDate == removed.date ||
-                    (recurrence.lastReminderAnchorDate == null && remaining.isEmpty())
-                val restore = removedCurrent && remaining.none { it == recurrence.lastReminderAnchorDate } &&
-                    recurrence.reminderAnchorSource != ReminderAnchorSource.DISMISSED.name
-                val source = if (removedCurrent && recurrence.reminderAnchorSource != ReminderAnchorSource.DISMISSED.name) {
-                    if (restore) ReminderAnchorSource.DISMISSED.name else ReminderAnchorSource.SCHEDULED.name
-                } else recurrence.reminderAnchorSource
-                if (anchor != recurrence.lastReminderAnchorDate || source != recurrence.reminderAnchorSource || restore) {
-                    dao.upsertRecurrence(recurrence.copy(
-                        lastReminderAnchorDate = anchor,
-                        reminderAnchorSource = source,
-                        reminderWaitingSince = if (restore) removed.reminderWaitingSinceBefore else recurrence.reminderWaitingSince,
-                        reminderWaitingUnknown = if (restore) removed.reminderWaitingSinceBefore == null else recurrence.reminderWaitingUnknown,
-                        reminderResetPending = if (restore) false else recurrence.reminderResetPending
-                    ))
-                }
+                val updated = recurrence.afterArrangementRemoved(removed.date, remaining, removed.reminderWaitingSinceBefore)
+                if (updated != recurrence) dao.upsertRecurrence(updated)
             }
         }
         refreshWidget("删除安排")
@@ -588,13 +572,24 @@ class SishiRepository(
 
     suspend fun snapshotRecurrences() = guardRead { dao.allRecurrences() }
 
+    /** 立即持久化忽略，日期须为调用方使用的逻辑日。 */
+    suspend fun dismissRecurrenceReminder(id: String, today: java.time.LocalDate): Unit = guard {
+        val r = dao.recurrence(id) ?: error("重复规则已不存在")
+        val consumed = dao.allArrangements().mapNotNull { it.sourceRecurrenceId }.toSet()
+        val blocked = nodeIdsBlockingRecurrence(dao.allNodes())
+        check(visibleRecurrenceReminders(listOf(r), emptySet(), consumed, today, blocked).isNotEmpty()) {
+            "重复提醒已变化，请重新打开"
+        }
+        if (!r.isIgnoredToday(today)) dao.upsertRecurrence(r.ignoreReminder(today))
+    }
+
     suspend fun dismissFixedReminders(ids: Set<String>): Unit = guard {
         val today = logicalToday(nightBelongsToPrevious = requireNotNull(dao.settings()).nightBelongsToPrevious)
         val consumed = dao.allArrangements().mapNotNull { it.sourceRecurrenceId }.toSet()
         ids.forEach { id ->
             val r = dao.recurrence(id)
             if (r != null && r.toConfig().kind != RecurrenceKind.INTERVAL && !r.isScheduledForCurrentCycle(consumed, today)) {
-                dao.upsertRecurrence(r.copy(reminderResetPending = true))
+                if (!r.isIgnoredToday(today)) dao.upsertRecurrence(r.copy(reminderResetPending = true))
             }
         }
     }
@@ -663,6 +658,10 @@ class SishiRepository(
     /** 保存安排时记录当前周期锚点，使该重复项到下一次重复日期前显示为已安排。 */
     suspend fun anchorIntervalReminder(id: String, anchorDate: java.time.LocalDate, source: ReminderAnchorSource): Unit = guard {
         val existing = dao.recurrence(id) ?: error("重复规则已不存在")
+        if (source == ReminderAnchorSource.IGNORED) {
+            dismissRecurrenceReminder(id, anchorDate)
+            return@guard
+        }
         dao.upsertRecurrence(
             existing.copy(
                 lastReminderAnchorDate = anchorDate.toString(),

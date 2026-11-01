@@ -7,13 +7,14 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class BackupTest {
     private fun fixture(today: LocalDate = LocalDate.of(2026,9,29)) = TestDataService.fixture(
         File("src/main/assets/v0.3-fixture.json").readText(), today, ModeSettings())
-    private fun withFile(block: (File) -> Unit) { val file=File.createTempFile("sishi-test", ".zip"); try { block(file) } finally { file.delete() } }
+    private fun withFile(block: (File) -> Unit) { val file=File("sishi-test-${UUID.randomUUID()}.zip"); try { block(file) } finally { file.delete() } }
     @Test fun fixtureCountsAndScoresMatchSpecification() {
         val s=fixture(); val groups=groupRecords(s.arrangements)
         assertEquals(4,s.nodes.size); assertEquals(15,s.arrangements.size)
@@ -44,7 +45,7 @@ class BackupTest {
         val backup=BackupCodec.decode(file)
         assertEquals(data.recurrences,backup.data.recurrences)
         assertEquals(1,backup.manifest.getInt("recurrences"))
-        assertEquals(11,backup.manifest.getInt("schemaVersion"))
+        assertEquals(12,backup.manifest.getInt("schemaVersion"))
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.validate(data.copy(recurrences=listOf(rule,rule.copy(id="r2"))))
@@ -77,6 +78,46 @@ class BackupTest {
             BackupCodec.validate(data.copy(recurrences=listOf(rule.copy(reminderWaitingSince="not-a-date"))))
         }
     }
+    @Test fun schemaTwelveEncodesAndRestoresIgnoredState() = withFile { file ->
+        val rule=RecurrenceEntity("r","复习",null,"INTERVAL",2,"DAY","","","",
+            "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z",
+            lastReminderAnchorDate="2026-10-02", reminderAnchorSource="IGNORED")
+        val data=fixture().copy(recurrences=listOf(rule))
+        BackupCodec.encode(file,data,"test","manual","0.4.28",84)
+        val decoded=BackupCodec.decode(file)
+        assertEquals(1,decoded.manifest.getInt("formatVersion"))
+        assertEquals(12,decoded.manifest.getInt("schemaVersion"))
+        assertEquals(2,decoded.manifest.getInt("settingsVersion"))
+        assertEquals(data,decoded.data)
+        val manifest=decoded.manifest.put("schemaVersion",11)
+        val bytes=BackupCodec.payload(decoded.data).toString().toByteArray(Charsets.UTF_8)
+        manifest.put("payloadBytes",bytes.size).put("payloadSha256",BackupCodec.hash(bytes))
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
+        }
+        assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(file) }
+    }
+
+    @Test fun schemaElevenDecodesOldAnchorSources() = withFile { file ->
+        val rules=listOf(null, "SCHEDULED", "DISMISSED").mapIndexed { i, source ->
+            RecurrenceEntity("r$i","复习",null,"INTERVAL",2,"DAY","","","",
+                "2026-10-01T00:00:00Z","2026-10-02T00:00:00Z",
+                lastReminderAnchorDate="2026-10-02", reminderAnchorSource=source)
+        }
+        val data=fixture().copy(recurrences=rules)
+        BackupCodec.encode(file,data,"test","manual","0.4.27",83)
+        val backup=BackupCodec.decode(file)
+        val manifest=backup.manifest.put("schemaVersion",11)
+        val bytes=BackupCodec.payload(data).toString().toByteArray(Charsets.UTF_8)
+        manifest.put("payloadBytes",bytes.size).put("payloadSha256",BackupCodec.hash(bytes))
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString().toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("payload.json")); zip.write(bytes); zip.closeEntry()
+        }
+        assertEquals(data,BackupCodec.decode(file).data)
+    }
+
     @Test fun backupPreservesArrangementWaitingSnapshot() = withFile { file ->
         val data=fixture().let { s -> s.copy(arrangements=s.arrangements.mapIndexed { i, a ->
             if (i == 0) a.copy(reminderWaitingSinceBefore="2026-09-10") else a

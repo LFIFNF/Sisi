@@ -67,7 +67,7 @@ class ArrangementSheetDismissTest {
                         recurrences = recurrences,
                         logicalToday = today,
                         defaultSlot = Slot.Morning,
-                        onSave = { _, title, _, _, nodeId, record, recurrenceId, _ ->
+                        onSave = { _, title, _, _, nodeId, record, recurrenceId ->
                             saves++
                             if (failSave) error("测试保存失败")
                             savedTitle = title
@@ -195,8 +195,8 @@ class ArrangementSheetDismissTest {
                         ArrangementSheet(
                             initial = null, initialDate = today, nodes = listOf(node),
                             recurrences = emptyList(), logicalToday = today, defaultSlot = Slot.Morning,
-                            onSave = { date, title, slot, score, nodeId, record, recurrenceId, dismissed ->
-                                vm.saveArrangement(date, title, slot, score, nodeId, record, recurrenceId, dismissed)
+                            onSave = { date, title, slot, score, nodeId, record, recurrenceId ->
+                                vm.saveArrangement(date, title, slot, score, nodeId, record, recurrenceId)
                             },
                             onDismiss = { vm.dismissSheet(); closed = true }
                         )

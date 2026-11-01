@@ -37,7 +37,7 @@ class V033ProjectUiTest {
                 initial = null, initialDate = today, nodes = emptyList(),
                 recurrences = listOf(waiting, scheduled), consumedRecurrenceIds = setOf("scheduled"),
                 logicalToday = today, defaultSlot = Slot.Morning,
-                onSave = { _, _, _, _, _, _, _, _ -> }, onDismiss = {}
+                onSave = { _, _, _, _, _, _, _ -> }, onDismiss = {}
             )
         } }
         fun textColor(label: String): androidx.compose.ui.graphics.Color {
@@ -54,29 +54,60 @@ class V033ProjectUiTest {
         compose.onNodeWithText("已排任务", useUnmergedTree = true).assertExists()
     }
 
-    @Test fun fixedReminderUndoKeepsDaysAndClosingCommitsDismissal() {
+    @Test fun dismissingFixedReminderRemainsSelectableWithoutUndoOrTitleSuffix() {
         val today = LocalDate.of(2026, 10, 28)
         val waiting = RecurrenceEntity("waiting", "等待任务", null, "WEEKLY", 1, "DAY", "1", "", "",
             "2026-10-01T10:00:00", "2026-10-01T10:00:00", reminderWaitingSince = "2026-10-18")
-        var dismissed = emptySet<String>()
+        var dismissed: String? = null
         var closed = false
+        var savedTitle: String? = null
+        var savedRecurrenceId: String? = null
         compose.setContent { SishiTheme {
+            var reminders by remember { mutableStateOf(listOf(waiting)) }
             ArrangementSheet(
                 initial = null, initialDate = today, nodes = emptyList(),
-                recurrences = listOf(waiting), logicalToday = today, defaultSlot = Slot.Morning,
-                onSave = { _, _, _, _, _, _, _, _ -> },
-                onFixedRemindersDismissed = { dismissed = it },
+                recurrences = reminders, logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, title, _, _, _, _, recurrenceId ->
+                    savedTitle = title
+                    savedRecurrenceId = recurrenceId
+                },
+                onReminderDismiss = {
+                    dismissed = it.id
+                    reminders = listOf(it.copy(lastReminderAnchorDate = today.toString(),
+                        reminderAnchorSource = "IGNORED", reminderWaitingSince = null))
+                },
                 onDismiss = { closed = true }
             )
         } }
         compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertExists()
         compose.onNodeWithText("×").performScrollTo().performClick()
-        compose.onNodeWithText("撤回").performScrollTo().performClick()
-        compose.onNodeWithText("等待任务（已过10天）").performScrollTo().assertExists()
-        compose.onNodeWithText("×").performScrollTo().performClick()
-        compose.onNodeWithText("关闭且不保存").performScrollTo().performClick()
+        compose.waitUntil(5000) { dismissed == "waiting" }
+        compose.onNodeWithText("撤回").assertDoesNotExist()
+        compose.onNodeWithText("等待任务（下次一定）").performScrollTo().performClick()
+        Espresso.pressBack()
         compose.waitUntil(5000) { closed }
-        assertEquals(setOf("waiting"), dismissed)
+        assertEquals("waiting", dismissed)
+        assertEquals("等待任务", savedTitle)
+        assertEquals("waiting", savedRecurrenceId)
+    }
+
+    @Test fun failedReminderDismissalShowsErrorAndKeepsReminder() {
+        val today = LocalDate.of(2026, 10, 28)
+        val reminder = RecurrenceEntity("waiting", "等待任务", null, "INTERVAL", 1, "DAY", "", "", "",
+            "2026-10-01T10:00:00", "2026-10-01T10:00:00")
+        compose.setContent { SishiTheme {
+            ArrangementSheet(
+                initial = null, initialDate = today, nodes = emptyList(),
+                recurrences = listOf(reminder), logicalToday = today, defaultSlot = Slot.Morning,
+                onSave = { _, _, _, _, _, _, _ -> },
+                onReminderDismiss = { error("测试忽略失败") },
+                onDismiss = {}
+            )
+        } }
+        compose.onNodeWithText("×").performScrollTo().performClick()
+        compose.onNodeWithText("测试忽略失败").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("等待任务").performScrollTo().assertExists()
+        compose.onNodeWithText("等待任务（下次一定）").assertDoesNotExist()
     }
 
     @Test fun continueKeepsSheetAndShowsClickableUndoWithoutClearingNextInput() {
@@ -131,7 +162,7 @@ class V033ProjectUiTest {
                 blockedRecurrenceNodeIds = emptySet(),
                 logicalToday = LocalDate.parse(old.date),
                 defaultSlot = Slot.Morning,
-                onSave = { _, _, _, score, _, _, _, _ -> saved = score }, onDismiss = { closed = true; visible = false })
+                onSave = { _, _, _, score, _, _, _ -> saved = score }, onDismiss = { closed = true; visible = false })
         } }
         compose.onNodeWithText("+6").assertDoesNotExist()
         (1..5).forEach { compose.onNodeWithText("+$it").assertExists() }

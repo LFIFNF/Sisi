@@ -8,7 +8,7 @@ import java.time.LocalDate
  */
 enum class RecurrenceKind { INTERVAL, WEEKLY, MONTHLY, YEARLY }
 
-enum class ReminderAnchorSource { SCHEDULED, DISMISSED }
+enum class ReminderAnchorSource { SCHEDULED, DISMISSED, IGNORED }
 
 enum class IntervalUnit(val storage: String, val label: String) {
     DAY("DAY", "日"),
@@ -114,7 +114,7 @@ fun app.sishi.data.db.RecurrenceEntity.nextReminderDate(): LocalDate? {
 /**
  * 移除一条由重复提醒产生的安排后，提醒锚点应变为多少。
  * 仅当锚点正是被移除安排写入的日期时回退（回退为剩余安排的最晚日期，没有则无锚点）；
- * 其他锚点（如「提醒已被删除」产生的）保持不变。
+ * 其他锚点（如忽略提醒产生的）由调用方保留。
  */
 fun anchorAfterArrangementRemoved(currentAnchor: String?, removedDate: String, remainingDates: List<String>): String? =
     if (currentAnchor == removedDate) remainingDates.maxOrNull() else currentAnchor
@@ -122,7 +122,7 @@ fun anchorAfterArrangementRemoved(currentAnchor: String?, removedDate: String, r
 fun app.sishi.data.db.RecurrenceEntity.hasScheduledAnchor(consumedByArrangementIds: Set<String>): Boolean =
     when (reminderAnchorSource) {
         ReminderAnchorSource.SCHEDULED.name -> true
-        ReminderAnchorSource.DISMISSED.name -> false
+        ReminderAnchorSource.DISMISSED.name, ReminderAnchorSource.IGNORED.name -> false
         null -> id in consumedByArrangementIds
         else -> error("重复提醒锚点来源无效：$reminderAnchorSource")
     }
@@ -137,6 +137,30 @@ fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
     return today.isBefore(next)
 }
 
+fun app.sishi.data.db.RecurrenceEntity.ignoreReminder(today: LocalDate): app.sishi.data.db.RecurrenceEntity =
+    copy(lastReminderAnchorDate = today.toString(), reminderAnchorSource = ReminderAnchorSource.IGNORED.name,
+        reminderWaitingSince = null, reminderWaitingUnknown = false, reminderResetPending = false)
+
+fun app.sishi.data.db.RecurrenceEntity.isIgnoredToday(today: LocalDate): Boolean =
+    reminderAnchorSource == ReminderAnchorSource.IGNORED.name && lastReminderAnchorDate == today.toString()
+
+fun app.sishi.data.db.RecurrenceEntity.afterArrangementRemoved(
+    removedDate: String, remainingDates: List<String>, waitingBefore: String?
+): app.sishi.data.db.RecurrenceEntity {
+    if (reminderAnchorSource == ReminderAnchorSource.IGNORED.name) return this
+    val anchor = anchorAfterArrangementRemoved(lastReminderAnchorDate, removedDate, remainingDates)
+    val removedCurrent = lastReminderAnchorDate == removedDate || (lastReminderAnchorDate == null && remainingDates.isEmpty())
+    val restore = removedCurrent && remainingDates.none { it == lastReminderAnchorDate } &&
+        reminderAnchorSource != ReminderAnchorSource.DISMISSED.name
+    val source = if (removedCurrent && reminderAnchorSource != ReminderAnchorSource.DISMISSED.name) {
+        if (restore) ReminderAnchorSource.DISMISSED.name else ReminderAnchorSource.SCHEDULED.name
+    } else reminderAnchorSource
+    return copy(lastReminderAnchorDate = anchor, reminderAnchorSource = source,
+        reminderWaitingSince = if (restore) waitingBefore else reminderWaitingSince,
+        reminderWaitingUnknown = if (restore) waitingBefore == null else reminderWaitingUnknown,
+        reminderResetPending = if (restore) false else reminderResetPending)
+}
+
 fun app.sishi.data.db.RecurrenceEntity.reminderWaitingDate(today: LocalDate): LocalDate? {
     if (reminderResetPending || reminderWaitingUnknown) return null
     val start = reminderWaitingSince?.let(LocalDate::parse) ?: nextReminderDate()
@@ -145,6 +169,7 @@ fun app.sishi.data.db.RecurrenceEntity.reminderWaitingDate(today: LocalDate): Lo
 
 fun app.sishi.data.db.RecurrenceEntity.reminderLabel(consumedByArrangementIds: Set<String>, today: LocalDate): String {
     if (isScheduledForCurrentCycle(consumedByArrangementIds, today)) return "$title（已安排）"
+    if (isIgnoredToday(today)) return "$title（下次一定）"
     val start = reminderWaitingDate(today) ?: return title
     val days = java.time.temporal.ChronoUnit.DAYS.between(start, today)
     return if (days > 0) "$title（已过${days}天）" else title
@@ -211,9 +236,9 @@ fun app.sishi.data.db.RecurrenceEntity.reminderStatus(
         reminderAnchorSource == ReminderAnchorSource.SCHEDULED.name &&
             reminderWaitingSince?.let { !LocalDate.parse(it).isAfter(today) } == true -> "已添加提醒"
         next != null && today.isBefore(next) ->
-            "${if (scheduled) "已安排" else "提醒已被删除"}，下次将在${next.monthValue}月${next.dayOfMonth}日添加提醒"
+            "${if (scheduled) "已安排" else "提醒已被忽略"}，下次将在${next.monthValue}月${next.dayOfMonth}日添加提醒"
         scheduled && next == null -> "已安排"
-        reminderAnchorSource == ReminderAnchorSource.DISMISSED.name && next == null -> "提醒已被删除"
+        reminderAnchorSource in setOf(ReminderAnchorSource.DISMISSED.name, ReminderAnchorSource.IGNORED.name) && next == null -> "提醒已被忽略"
         else -> "已添加提醒"
     }
 }
@@ -257,17 +282,29 @@ fun app.sishi.data.db.RecurrenceEntity.sortValue(): Int {
     }
 }
 
-/** 项目页「重复」排序：方式分组（间隔→周→月→年），组内数值小在前，同值按更新时间旧在前。 */
+private fun app.sishi.data.db.RecurrenceEntity.projectSortValue(): Int {
+    val config = toConfig()
+    if (config.kind != RecurrenceKind.INTERVAL) return sortValue()
+    val days = when (config.intervalUnit) {
+        IntervalUnit.DAY -> 1
+        IntervalUnit.WEEK -> 7
+        IntervalUnit.MONTH -> 30
+        IntervalUnit.YEAR -> 365
+    }
+    return config.intervalCount * days
+}
+
+/** 项目页间隔按日数近似换算；其他类型仍按选中项数排序。 */
 fun recurrenceDisplayOrder(all: List<app.sishi.data.db.RecurrenceEntity>): List<app.sishi.data.db.RecurrenceEntity> =
-    all.sortedWith(compareBy({ it.kindOrder() }, { it.sortValue() }, { it.updatedAt }))
+    all.sortedWith(compareBy({ it.kindOrder() }, { it.projectSortValue() }, { it.updatedAt }))
 
 /**
  * 添加安排提醒：
  * - 排除本窗已隐藏、暂停提醒的重复，以及所属项目未在进行中的重复；
- * - 已安排项保留在列表末尾，直到下一个重复周期到期；
+ * - 当日忽略项显示在普通项后，已安排项排在最后；
  * - 有锚点的重复仅在到期后显示；无锚点的新规则可立刻显示；
  * - 每个重复任务最多一条（nodeId / id 去重，保留较新）；
- * - 列表顺序（v0.4.27）：未安排按数值大在前（同值 updatedAt 旧在前）；已安排沉底，组内 updatedAt 旧在前。
+ * - 组内按数值大在前，同值 updatedAt 旧在前。
  */
 fun visibleRecurrenceReminders(
     all: List<app.sishi.data.db.RecurrenceEntity>,
@@ -281,7 +318,7 @@ fun visibleRecurrenceReminders(
         val next = r.nextReminderDate()
         val scheduled = r.isScheduledForCurrentCycle(consumedByArrangementIds, today)
         val waiting = r.reminderWaitingUnknown || r.reminderWaitingSince?.let { !LocalDate.parse(it).isAfter(today) } == true
-        scheduled || waiting || next == null || !today.isBefore(next)
+        scheduled || r.isIgnoredToday(today) || waiting || next == null || !today.isBefore(next)
     }
     val best = linkedMapOf<String, app.sishi.data.db.RecurrenceEntity>()
     for (r in filtered.sortedByDescending { it.updatedAt }) {
@@ -290,7 +327,11 @@ fun visibleRecurrenceReminders(
     }
     return best.values.sortedWith(
         compareBy<app.sishi.data.db.RecurrenceEntity> {
-            it.isScheduledForCurrentCycle(consumedByArrangementIds, today)
+            when {
+                it.isScheduledForCurrentCycle(consumedByArrangementIds, today) -> 2
+                it.isIgnoredToday(today) -> 1
+                else -> 0
+            }
         }.thenByDescending { it.sortValue() }.thenBy { it.updatedAt }
     )
 }

@@ -28,9 +28,9 @@ class ReminderAnchorSourceTest {
     fun dismissedSourceOverridesOldArrangementsAndUnknownUsesLegacyBehavior() {
         val dismissed = recurrence.copy(reminderAnchorSource = ReminderAnchorSource.DISMISSED.name)
         assertFalse(dismissed.isScheduledForCurrentCycle(setOf("r"), anchor.plusDays(1)))
-        assertEquals("提醒已被删除，下次将在10月30日添加提醒", dismissed.reminderStatus(setOf("r"), anchor.plusDays(1), false))
+        assertEquals("提醒已被忽略，下次将在10月30日添加提醒", dismissed.reminderStatus(setOf("r"), anchor.plusDays(1), false))
         assertTrue(visibleRecurrenceReminders(listOf(dismissed), emptySet(), setOf("r"), anchor.plusDays(1)).isEmpty())
-        assertEquals("提醒已被删除", dismissed.copy(lastReminderAnchorDate = null).reminderStatus(emptySet(), anchor, false))
+        assertEquals("提醒已被忽略", dismissed.copy(lastReminderAnchorDate = null).reminderStatus(emptySet(), anchor, false))
         assertTrue(recurrence.isScheduledForCurrentCycle(setOf("r"), anchor.plusDays(1)))
         assertFalse(recurrence.isScheduledForCurrentCycle(emptySet(), anchor.plusDays(1)))
         assertEquals("已暂停提醒", dismissed.copy(isPaused = true).reminderStatus(emptySet(), anchor, false))

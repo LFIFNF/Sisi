@@ -119,7 +119,7 @@ data class RecurrenceEntity(
     /** 重复提醒周期锚点日（ISO）；安排后用于计算下一次提醒日期 */
     @ColumnInfo(defaultValue = "NULL") val lastReminderAnchorDate: String? = null,
     @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
-    /** 锚点来源：SCHEDULED、DISMISSED；null 表示旧数据来源未知。 */
+    /** 锚点来源：SCHEDULED、DISMISSED（旧数据）、IGNORED；null 表示旧数据来源未知。 */
     @ColumnInfo(defaultValue = "NULL") val reminderAnchorSource: String? = null,
     @ColumnInfo(defaultValue = "NULL") val reminderWaitingSince: String? = null,
     @ColumnInfo(defaultValue = "0") val reminderResetPending: Boolean = false,

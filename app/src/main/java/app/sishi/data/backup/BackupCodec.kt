@@ -53,7 +53,7 @@ object BackupCodec {
         require(mode in listOf("normal", "test"))
         val bytes = payload(data).toString().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_PAYLOAD) { "数据超过备份大小上限" }
-        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 11, "settingsVersion" to 2,
+        val manifest = obj("magic" to "sishi-backup", "formatVersion" to 1, "schemaVersion" to 12, "settingsVersion" to 2,
             "appVersionName" to version, "appVersionCode" to code, "backupId" to UUID.randomUUID().toString(),
             "mode" to mode, "kind" to kind, "createdAt" to Instant.now().toString(), "revision" to data.revision,
             "payloadBytes" to bytes.size, "payloadSha256" to hash(bytes), "nodes" to data.nodes.size,
@@ -89,7 +89,7 @@ object BackupCodec {
         require(entries.size == 2) { "备份文件不完整" }
         val manifest = JSONObject(String(entries.getValue("manifest.json"), Charsets.UTF_8))
         require(manifest.getString("magic") == "sishi-backup" && manifest.getInt("formatVersion") == 1 &&
-            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2, 10 to 2, 11 to 2)) { "不支持的备份版本" }
+            (manifest.getInt("schemaVersion") to manifest.getInt("settingsVersion")) in listOf(3 to 1, 4 to 2, 5 to 2, 6 to 2, 7 to 2, 8 to 2, 9 to 2, 10 to 2, 11 to 2, 12 to 2)) { "不支持的备份版本" }
         require(manifest.getString("mode") in listOf("normal", "test"))
         require(manifest.getString("kind") in listOf("manual", "auto", "before_mode_switch", "before_restore"))
         UUID.fromString(manifest.getString("backupId")); Instant.parse(manifest.getString("createdAt"))
@@ -110,6 +110,11 @@ object BackupCodec {
             }) { "缺少提醒计时字段" }
         }
         val data = parse(payload, manifest.getLong("revision"), legacy)
+        if (manifest.getInt("schemaVersion") < 12) {
+            require(data.recurrences.none { it.reminderAnchorSource == app.sishi.domain.ReminderAnchorSource.IGNORED.name }) {
+                "旧版本备份不能包含新的忽略状态"
+            }
+        }
         if (!legacy) require(data.policies.size == manifest.getInt("policies") && data.suppressions.size == manifest.getInt("suppressions") &&
             data.members.size == manifest.getInt("members") && data.expansions.size == manifest.getInt("expansions")) { "元数据数量不匹配" }
         if (manifest.has("recurrences")) {
@@ -230,6 +235,9 @@ object BackupCodec {
             require(recurrence.intervalUnit in app.sishi.domain.IntervalUnit.entries.map { it.storage }) { "重复间隔单位无效" }
             require(recurrence.reminderAnchorSource == null || recurrence.reminderAnchorSource in app.sishi.domain.ReminderAnchorSource.entries.map { it.name }) {
                 "重复提醒锚点来源无效"
+            }
+            if (recurrence.reminderAnchorSource == app.sishi.domain.ReminderAnchorSource.IGNORED.name) {
+                date(requireNotNull(recurrence.lastReminderAnchorDate) { "忽略提醒缺少锚点日期" })
             }
             recurrence.nodeId?.let { require(it in nodes) { "重复规则来源项目不存在" } }
             val weekdays = intSet(recurrence.weekdays, 1..7)

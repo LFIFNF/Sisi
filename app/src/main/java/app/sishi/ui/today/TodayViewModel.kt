@@ -140,7 +140,7 @@ class TodayViewModel(
     }
 
     /** 添加 / 编辑保存（编辑时日期 = 当前选中日，与 Web 一致）。成功弹「保存成功」+ 撤销。 */
-    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String? = null, dismissedFixedIds: Set<String> = emptySet()) {
+    suspend fun saveArrangement(date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String? = null) {
         val now = LocalDateTime.now().toString()
         val captured = sheetState
         when (val s = captured) {
@@ -163,7 +163,6 @@ class TodayViewModel(
                     if (sourceRecurrenceId != null) {
                         repository.anchorIntervalReminder(sourceRecurrenceId, date, app.sishi.domain.ReminderAnchorSource.SCHEDULED)
                     }
-                    repository.dismissFixedReminders(dismissedFixedIds)
                 }
                 shellVm.emitSnackbar("保存成功") {
                     viewModelScope.launch { repository.deleteArrangement(entity.id) }
@@ -319,10 +318,8 @@ class TodayViewModel(
         viewModelScope.launch { repository.deleteRecurrence(id) }
     }
 
-    suspend fun dismissIntervalReminder(id: String, today: java.time.LocalDate) =
-        repository.anchorIntervalReminder(id, today, app.sishi.domain.ReminderAnchorSource.DISMISSED)
-
-    suspend fun dismissFixedReminders(ids: Set<String>) = repository.dismissFixedReminders(ids)
+    suspend fun dismissRecurrenceReminder(id: String, today: LocalDate) =
+        repository.dismissRecurrenceReminder(id, today)
 
     suspend fun restartVisibleReminders() = repository.restartVisibleReminders()
 }

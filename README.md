@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 RemoteViews；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.27`、`versionCode` 为 `83`，尚未发布。
-- **当前：v0.4.27** — 修复添加安排下滑关闭未保存；设置重复可撤销提示；重复页分组排序；提醒数值大在前；优先高亮默认深橙。详见 [v0.4.27 需求描述](docs/v0.4/v0.4.27-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.28`、`versionCode` 为 `84`，尚未发布。
+- **当前：v0.4.28** — 重复提醒支持「下次一定」，项目重复页间隔按天数排序。详见 [v0.4.28 需求描述](docs/v0.4/v0.4.28-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

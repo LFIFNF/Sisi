@@ -179,10 +179,52 @@ class V033DataTest {
         val removed = s.snapshot(token).recurrences.single()
         assertEquals("DISMISSED", removed.reminderAnchorSource)
         assertNull(removed.lastReminderAnchorDate)
-        assertEquals("提醒已被删除", removed.reminderStatus(emptySet(), LocalDate.parse(date), false))
+        assertEquals("提醒已被忽略", removed.reminderStatus(emptySet(), LocalDate.parse(date), false))
         repository.anchorIntervalReminder("r", LocalDate.parse(date), ReminderAnchorSource.DISMISSED)
-        assertEquals("提醒已被删除，下次将在10月10日添加提醒",
+        assertEquals("提醒已被忽略，下次将在10月10日添加提醒",
             s.snapshot(token).recurrences.single().reminderStatus(emptySet(), LocalDate.parse(date), false))
+    } }
+
+    @Test fun ignoredReminderIsCommittedAndOldArrangementDeletionDoesNotEraseIt() = runBlocking { isolated { s ->
+        val token = s.state.value
+        val repository = s.repository(token)
+        val today = logicalToday(nightBelongsToPrevious = s.settings.value.nightBelongsToPrevious)
+        val recurrence = RecurrenceEntity("r", "任务", null, "WEEKLY", 1, "DAY", "1", "", "", stamp, stamp,
+            lastReminderAnchorDate = today.minusDays(8).toString(), reminderAnchorSource = "SCHEDULED",
+            reminderWaitingSince = today.minusDays(7).toString())
+        val old = a("old", today.toString()).copy(nodeId = null, sourceRecurrenceId = "r")
+        s.transaction(token) {
+            s.database(token.mode).sishiDao().upsertRecurrence(recurrence)
+            s.database(token.mode).sishiDao().insertArrangement(old)
+        }
+        repository.dismissRecurrenceReminder("r", today)
+        val ignored = s.snapshot(token).recurrences.single()
+        assertEquals("IGNORED", ignored.reminderAnchorSource)
+        assertEquals(today.toString(), ignored.lastReminderAnchorDate)
+        repository.deleteArrangement(old.id)
+        assertEquals(ignored, s.snapshot(token).recurrences.single())
+
+        val selected = old.copy(id = "selected")
+        repository.atomic {
+            repository.addArrangement(selected)
+            repository.anchorIntervalReminder("r", today, ReminderAnchorSource.SCHEDULED)
+        }
+        val scheduled = s.snapshot(token).recurrences.single()
+        assertEquals("SCHEDULED", scheduled.reminderAnchorSource)
+        assertEquals("任务（已安排）", scheduled.reminderLabel(setOf("r"), today))
+        repository.dismissRecurrenceReminder("r", today)
+        val afterDismiss = s.snapshot(token)
+        assertEquals(listOf(selected.id), afterDismiss.arrangements.map { it.id })
+        assertEquals("IGNORED", afterDismiss.recurrences.single().reminderAnchorSource)
+        assertEquals("任务（下次一定）", afterDismiss.recurrences.single().reminderLabel(setOf("r"), today))
+    } }
+
+    @Test fun ignoringMissingReminderReportsError() = runBlocking { isolated { s ->
+        val repository = s.repository(s.state.value)
+        try {
+            repository.dismissRecurrenceReminder("missing", LocalDate.parse(date))
+            fail("missing reminder must report an error")
+        } catch (_: app.sishi.data.repo.DataOpException) {}
     } }
 
     @Test fun missingRecurrenceRollsBackArrangementTransaction() = runBlocking { isolated { s ->
