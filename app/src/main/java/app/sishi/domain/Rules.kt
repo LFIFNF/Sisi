@@ -71,6 +71,23 @@ fun descendantIds(nodes: List<NodeEntity>, id: String): List<String> {
     return result
 }
 
+/** 含优先子孙、需要祖先高亮的节点 id；顶层主题不因子孙高亮（其高亮只来自自身标记）。 */
+fun priorityAncestorIds(nodes: List<NodeEntity>): Set<String> {
+    val byId = nodes.associateBy { it.id }
+    val result = mutableSetOf<String>()
+    for (n in nodes) {
+        if (!n.isPriority) continue
+        val seen = mutableSetOf(n.id)
+        var cur = n.parentId?.let { byId[it] }
+        while (cur != null && seen.add(cur.id)) {
+            if (cur.parentId == null) break // 顶层主题不高亮
+            result += cur.id
+            cur = byId[cur.parentId]
+        }
+    }
+    return result
+}
+
 /** 写入前检查完整父链，包括已完成节点；拒绝缺失目标和已有环。 */
 fun canMoveNode(nodes: List<NodeEntity>, nodeId: String, parentId: String?): Boolean {
     val byId = nodes.associateBy { it.id }

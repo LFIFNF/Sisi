@@ -21,7 +21,8 @@ object BackupCodec {
     private fun array(values: List<JSONObject>) = JSONArray().apply { values.forEach { put(it) } }
     fun payload(s: DataSnapshot): JSONObject = obj(
         "nodes" to array(s.nodes.map { obj("id" to it.id, "parentId" to it.parentId, "name" to it.name, "collapsed" to it.collapsed,
-            "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex, "status" to it.status) }),
+            "completedAt" to it.completedAt, "createdAt" to it.createdAt, "sortIndex" to it.sortIndex, "status" to it.status,
+            "isPriority" to it.isPriority) }),
         "arrangements" to array(s.arrangements.map { obj("id" to it.id, "date" to it.date, "slot" to it.slot, "title" to it.title,
             "nodeId" to it.nodeId, "score" to it.score, "completedAt" to it.completedAt, "createdAt" to it.createdAt,
             "isProgress" to it.isProgress, "record" to it.record, "sourcePath" to it.sourcePath,
@@ -137,7 +138,8 @@ object BackupCodec {
         val settings = p.getJSONObject("modeSettings")
         val base = DataSnapshot(
             p.list("nodes").map { NodeEntity(it.text("id"), it.nullText("parentId"), it.text("name"), it.int("collapsed"), it.nullText("completedAt"), it.text("createdAt"), it.int("sortIndex"),
-                if (it.has("status")) it.text("status") else "ACTIVE") },
+                if (it.has("status")) it.text("status") else "ACTIVE",
+                if (it.has("isPriority")) it.bool("isPriority") else false) },
             p.list("arrangements").map { ArrangementEntity(it.text("id"), it.text("date"), it.text("slot"), it.text("title"), it.nullText("nodeId"),
                 if (it.get("score") == JSONObject.NULL) null else it.int("score"), it.nullText("completedAt"), it.text("createdAt"), it.int("isProgress"), it.text("record"), if (it.has("sourcePath")) it.text("sourcePath") else "", if (it.has("sourceRecurrenceId") && it.get("sourceRecurrenceId") != org.json.JSONObject.NULL) it.nullText("sourceRecurrenceId") else null,
                 if (it.has("reminderWaitingSinceBefore")) it.nullText("reminderWaitingSinceBefore") else null) },

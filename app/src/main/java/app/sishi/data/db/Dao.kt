@@ -63,6 +63,9 @@ interface SishiDao {
     @Query("UPDATE node SET collapsed = :collapsed WHERE id = :id")
     suspend fun updateNodeCollapsed(id: String, collapsed: Int): Int
 
+    @Query("UPDATE node SET isPriority = :priority WHERE id = :id")
+    suspend fun updateNodePriority(id: String, priority: Boolean): Int
+
     @Update
     suspend fun updateNodes(nodes: List<NodeEntity>)
 

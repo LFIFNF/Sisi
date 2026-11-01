@@ -390,6 +390,11 @@ class SishiRepository(
         dao.updateNodeCollapsed(nodeId, collapsed) > 0
     }
 
+    /** 优先进行标记：仅作展示，不参与业务计算。 */
+    suspend fun setNodePriority(nodeId: String, priority: Boolean): Boolean = guard {
+        dao.updateNodePriority(nodeId, priority) > 0
+    }
+
     /**
      * 快速编辑：把 targetId 移动到 newParentId 下，排在 beforeId 之前（beforeId=null 表示末尾）。
      * 同层兄弟重排 sortIndex；不允许把节点移到自己或其子孙下。

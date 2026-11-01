@@ -83,6 +83,7 @@ import app.sishi.domain.isTrailingGroup
 import app.sishi.domain.manualTargets
 import app.sishi.domain.menuLabelFrom
 import app.sishi.domain.nodeIdsBlockingRecurrence
+import app.sishi.domain.priorityAncestorIds
 import app.sishi.domain.projectStatus
 import app.sishi.domain.topicDisplayOrder
 import androidx.compose.material3.HorizontalDivider
@@ -192,6 +193,8 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
 
         // 树（只展示未完成节点）
         val visible = remember(nodes) { flattenVisible(nodes) }
+        // 含优先子孙的祖先（不含顶层主题），用于名称高亮
+        val priorityAncestors = remember(nodes) { priorityAncestorIds(nodes) }
         // Keep rowY only for currently visible rows (avoid drop onto collapsed ghosts).
         LaunchedEffect(visible.map { it.first.id }) {
             val ids = visible.map { it.first.id }.toSet()
@@ -238,6 +241,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
                         node = node,
                         depth = depth,
                         hasChildren = hasChildren,
+                        isPriorityAncestor = node.id in priorityAncestors,
                         onToggle = { vm.toggleCollapsed(it) },
                         onPick = { vm.onMenuEditNode(it) },
                         onLongClick = {
@@ -409,7 +413,10 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
             }
         } else emptyList()
         ActionMenuSheet(
-            actions = listOf(MenuAction("标记完成") { vm.markComplete(node.id) }) + statusActions + listOf(
+            actions = listOf(
+                MenuAction("标记完成") { vm.markComplete(node.id) },
+                MenuAction(if (node.isPriority) "取消优先" else "优先进行") { vm.togglePriority(node) }
+            ) + statusActions + listOf(
                 MenuAction("改名") { vm.onMenuEdit(node) },
                 MenuAction("删除", danger = true) { vm.onMenuDelete(node) }
             ),
@@ -481,6 +488,7 @@ private fun ProjectNodeRowFlat(
     node: NodeEntity,
     depth: Int,
     hasChildren: Boolean,
+    isPriorityAncestor: Boolean,
     onToggle: (NodeEntity) -> Unit,
     onPick: (NodeEntity) -> Unit,
     onLongClick: (NodeEntity) -> Unit,
@@ -559,7 +567,8 @@ private fun ProjectNodeRowFlat(
                     text = if (node.parentId == null && node.projectStatus() != app.sishi.domain.ProjectStatus.ACTIVE)
                         "${node.name}（${node.projectStatus().label}）" else node.name,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Fg,
+                    color = if (node.isPriority || isPriorityAncestor) Accent else Fg,
+                    fontWeight = if (node.isPriority) androidx.compose.ui.text.font.FontWeight.Bold else null,
                     modifier = Modifier.weight(1f)
                 )
             }

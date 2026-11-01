@@ -16,7 +16,9 @@ data class NodeEntity(
     val createdAt: String,               // ISO-8601
     val sortIndex: Int,                  // 同级顺序
     /** 项目状态（ProjectStatus 名称）；仅顶层主题有意义，子级随主题。 */
-    @ColumnInfo(defaultValue = "'ACTIVE'") val status: String = "ACTIVE"
+    @ColumnInfo(defaultValue = "'ACTIVE'") val status: String = "ACTIVE",
+    /** 优先进行标记；仅作展示，不参与业务计算。 */
+    @ColumnInfo(defaultValue = "0") val isPriority: Boolean = false
 )
 
 /** 某日某时段的安排。 */

@@ -222,6 +222,19 @@ class ProjectsViewModel(
             repository.updateNodeCollapsed(node.id, if (node.collapsed == 1) 0 else 1)
         }
     }
+    /** 优先进行／取消优先。 */
+    fun togglePriority(node: NodeEntity) {
+        menuTarget = null
+        viewModelScope.launch {
+            try {
+                repository.setNodePriority(node.id, !node.isPriority)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                shellVm.emitSnackbar(e.message ?: "操作失败，请重试")
+            }
+        }
+    }
     /** 添加主题 / 子级 / 同级。添加同级、子级都必须用快照里的 parentId。成功弹「保存成功」+ 撤销。 */
     fun saveAddNode(parentId: String?, name: String, insertFirst: Boolean = false) {
         viewModelScope.launch {
