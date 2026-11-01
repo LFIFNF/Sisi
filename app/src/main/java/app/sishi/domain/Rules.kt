@@ -88,6 +88,77 @@ fun priorityAncestorIds(nodes: List<NodeEntity>): Set<String> {
     return result
 }
 
+/**
+ * 「优先进行」完成后的接续候选（v0.4.25）。
+ * [nodes] 为完成后的最新列表；[completedId] 为刚完成、原带优先标记的节点。
+ * 候选须未完成、与 N 同顶层主题、非顶层主题本身。顺序：同级（向后优先，向前兜底）→
+ * 下一个父级子树的最内层（每层取 sortIndex 最后的未完成子级）→ 最近未完成祖先（不含顶层）。
+ */
+fun prioritySuccessor(nodes: List<NodeEntity>, completedId: String): String? {
+    val byId = nodes.associateBy { it.id }
+    val target = byId[completedId] ?: return null
+    val children = nodes.groupBy { it.parentId }
+    fun rootOf(n: NodeEntity): NodeEntity {
+        val seen = mutableSetOf(n.id)
+        var cur = n
+        while (true) {
+            val p = cur.parentId?.let { byId[it] } ?: return cur
+            if (!seen.add(p.id)) return cur
+            cur = p
+        }
+    }
+    val root = rootOf(target)
+    fun inTopic(n: NodeEntity) = rootOf(n).id == root.id
+    fun openChildren(id: String) = children[id].orEmpty().filter { it.completedAt == null }.sortedBy { it.sortIndex }
+    /** 最内层：每层取 sortIndex 最后的未完成子级直到叶子；无未完成子级时返回自身。 */
+    fun innermost(n: NodeEntity): NodeEntity {
+        var cur = n
+        val seen = mutableSetOf(n.id)
+        while (true) {
+            val next = openChildren(cur.id).lastOrNull() ?: return cur
+            if (!seen.add(next.id)) return cur
+            cur = next
+        }
+    }
+    // 1. 同级：向后优先，向前兜底
+    val siblings = children[target.parentId].orEmpty().sortedBy { it.sortIndex }
+    val idx = siblings.indexOfFirst { it.id == completedId }
+    if (idx >= 0) {
+        siblings.drop(idx + 1).firstOrNull { it.completedAt == null && inTopic(it) }?.let { return it.id }
+        siblings.take(idx).lastOrNull { it.completedAt == null && inTopic(it) }?.let { return it.id }
+    }
+    // 2. 下一个父级：沿父级链自近及远，取每个祖先的下一个兄弟，进入后取最内层未完成节点
+    run {
+        val seen = mutableSetOf(target.id)
+        var cur = target
+        while (true) {
+            val p = cur.parentId?.let { byId[it] } ?: break
+            if (!seen.add(p.id) || p.parentId == null) break // 到顶层主题即止
+            val aunts = children[p.parentId].orEmpty().sortedBy { it.sortIndex }
+            val pIdx = aunts.indexOfFirst { it.id == p.id }
+            if (pIdx >= 0) {
+                for (next in aunts.drop(pIdx + 1)) {
+                    if (!inTopic(next)) continue
+                    val leaf = innermost(next)
+                    if (leaf.completedAt == null) return leaf.id
+                }
+            }
+            cur = p
+        }
+    }
+    // 3. 上一个父级：最近未完成祖先（不含顶层主题）
+    run {
+        val seen = mutableSetOf(target.id)
+        var cur = target.parentId?.let { byId[it] }
+        while (cur != null && seen.add(cur.id)) {
+            if (cur.parentId == null) break // 顶层主题不作候选
+            if (cur.completedAt == null) return cur.id
+            cur = byId[cur.parentId]
+        }
+    }
+    return null
+}
+
 /** 写入前检查完整父链，包括已完成节点；拒绝缺失目标和已有环。 */
 fun canMoveNode(nodes: List<NodeEntity>, nodeId: String, parentId: String?): Boolean {
     val byId = nodes.associateBy { it.id }

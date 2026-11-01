@@ -214,7 +214,7 @@ class SishiRepository(
     }
 
     /** 从今日完成一条安排（挂项目的整棵进历史；临时只打标）。 */
-    suspend fun completeArrangementFromDay(arrangementId: String): Unit = guard { 
+    suspend fun completeArrangementFromDay(arrangementId: String): Unit = guard {
         db.withTransaction {
             val nodes = dao.allNodes()
             val arrangements = dao.allArrangements()
@@ -222,20 +222,40 @@ class SishiRepository(
             // 必须传入该安排的日期作为 at，否则 completedAt 会被写成 null（等于没完成）
             val at = arrangements.firstOrNull { it.id == arrangementId }?.date
             apply(plan, at)
+            succeedPriority(plan.nodeIdsToComplete)
         }
         refreshWidget("完成安排")
-    
+
     }
 
     /** 项目页「标记完成」= completeNode(menu.id, selectedDate ?: logicalToday())。 */
-    suspend fun completeNode(nodeId: String, at: String): Unit = guard { 
+    suspend fun completeNode(nodeId: String, at: String): Unit = guard {
         db.withTransaction {
             val nodes = dao.allNodes()
             val arrangements = dao.allArrangements()
             apply(completeNodePlan(nodes, arrangements, nodeId, at), at)
+            succeedPriority(listOf(nodeId))
         }
         refreshWidget("完成节点")
-    
+
+    }
+
+    /**
+     * 「优先进行」接续（v0.4.25）：刚完成的节点原带优先标记、且其主题内已无其他未完成优先节点时，
+     * 按规则自动标记下一个节点。须在完成写库之后、同一事务内调用。
+     */
+    private suspend fun succeedPriority(completedNodeIds: List<String>) {
+        if (completedNodeIds.isEmpty()) return
+        // 完成后的列表：completedAt 已由 apply 写入；isPriority 不受完成影响
+        val after = dao.allNodes()
+        val completed = after.filter { it.id in completedNodeIds && it.isPriority }
+        for (n in completed) {
+            val root = app.sishi.domain.rootOf(after, n.id) ?: continue
+            val stillPriority = after.any { it.isPriority && it.completedAt == null && it.id != n.id &&
+                app.sishi.domain.rootOf(after, it.id)?.id == root.id }
+            if (stillPriority) continue
+            app.sishi.domain.prioritySuccessor(after, n.id)?.let { dao.updateNodePriority(it, true) }
+        }
     }
 
     private suspend fun apply(plan: CompletePlan, at: String? = null) {
