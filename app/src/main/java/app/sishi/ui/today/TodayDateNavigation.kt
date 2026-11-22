@@ -37,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -66,8 +68,8 @@ import app.sishi.ui.theme.Paper
 import app.sishi.ui.theme.TodaySoft
 import app.sishi.ui.theme.Serif
 import java.time.LocalDate
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 /** 今日栏高亮样式：与桌面小部件一致（深灰底 + 浅黄字）。 */
 internal val WidgetHlBg = Color(0xFF423D36)
@@ -112,6 +114,9 @@ internal fun TodayDateNavigation(
     var dateScrollRequest by remember { mutableIntStateOf(0) }
     var lastPositionedDate by remember { mutableStateOf(selectedDate) }
     var lastDateRequest by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    var listFollowing by remember { mutableIntStateOf(0) }
+    var stripFollowing by remember { mutableIntStateOf(0) }
 
     fun visibleStripDate(): LocalDate = range.date(stripState.firstVisibleItemIndex)
 
@@ -124,34 +129,39 @@ internal fun TodayDateNavigation(
         if (!range.contains(selectedDate)) range = TodayDateRange(selectedDate)
         val stripIndex = range.dayIndex(selectedDate)
         val taskIndex = range.taskIndex(selectedDate, slot)
-        if (stripState.firstVisibleItemIndex != stripIndex || stripState.firstVisibleItemScrollOffset != 0) {
+        if (stripFollowing > 0 || stripState.firstVisibleItemIndex != stripIndex || stripState.firstVisibleItemScrollOffset != 0) {
             stripState.requestScrollToItem(stripIndex)
         }
-        if (listState.firstVisibleItemIndex != taskIndex || listState.firstVisibleItemScrollOffset != 0) {
+        if (listFollowing > 0 || listState.firstVisibleItemIndex != taskIndex || listState.firstVisibleItemScrollOffset != 0) {
             listState.requestScrollToItem(taskIndex)
         }
         if (slot != null) shellVm.consumeDeepLinkSlot()
     }
 
-    // Ignore the initial idle emission. Moving the follower on its next measure does not
-    // create a new drag/fling, so it cannot send the original viewport back.
-    LaunchedEffect(listState, stripState) {
-        snapshotFlow { listState.isScrollInProgress }.drop(1).filter { !it }.collect {
-            if (!stripState.isScrollInProgress) {
-                val date = range.taskDate(listState.firstVisibleItemIndex)
-                val target = range.dayIndex(date)
-                if (stripState.firstVisibleItemIndex != target || stripState.firstVisibleItemScrollOffset != 0) {
-                    stripState.requestScrollToItem(target)
+    OnTodayUserScrollSettled(listState, { listFollowing > 0 }) {
+        val target = range.dayIndex(range.taskDate(listState.firstVisibleItemIndex))
+        if ((stripFollowing > 0 || !stripState.isScrollInProgress) &&
+            (stripState.firstVisibleItemIndex != target || stripState.firstVisibleItemScrollOffset != 0)
+        ) {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                stripFollowing++
+                try {
+                    stripState.animateScrollToItem(target)
+                } finally {
+                    stripFollowing--
                 }
             }
         }
     }
-    LaunchedEffect(stripState, listState) {
-        snapshotFlow { stripState.isScrollInProgress }.drop(1).filter { !it }.collect {
-            if (!listState.isScrollInProgress) {
-                val date = visibleStripDate()
-                if (range.taskDate(listState.firstVisibleItemIndex) != date) {
-                    listState.requestScrollToItem(range.taskIndex(date))
+    OnTodayUserScrollSettled(stripState, { stripFollowing > 0 }) {
+        val date = visibleStripDate()
+        if ((listFollowing > 0 || !listState.isScrollInProgress) && range.taskDate(listState.firstVisibleItemIndex) != date) {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                listFollowing++
+                try {
+                    listState.animateScrollToItem(range.taskIndex(date))
+                } finally {
+                    listFollowing--
                 }
             }
         }
@@ -228,6 +238,23 @@ internal fun TodayDateNavigation(
         )
     }
 
+}
+
+@Composable
+private fun OnTodayUserScrollSettled(state: LazyListState, following: () -> Boolean, onSettled: () -> Unit) {
+    val isFollowing by rememberUpdatedState(following)
+    val settled by rememberUpdatedState(onSettled)
+    LaunchedEffect(state) {
+        var userScroll = false
+        snapshotFlow { state.isScrollInProgress to isFollowing() }.collect { (scrolling, fromAnimation) ->
+            if (scrolling) {
+                if (!fromAnimation) userScroll = true
+            } else if (userScroll) {
+                userScroll = false
+                if (!fromAnimation) settled()
+            }
+        }
+    }
 }
 
 /** 月份方块：正方形 + 圆角，固定在日期栏最左侧（不随横滑移动）。 */

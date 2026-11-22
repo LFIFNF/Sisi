@@ -17,6 +17,35 @@ import org.junit.Test
 class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun todayTaskListAnimatesWhenFollowingTheDateStrip() {
+        val list = compose.onNodeWithTag("today-task-list")
+        val strip = compose.onNodeWithTag("today-date-strip")
+        fun listDay() = list.fetchSemanticsNode().config[TodayViewportDate]
+        fun stripDay() = strip.fetchSemanticsNode().config[TodayViewportDate]
+        val start = listDay()
+        val observed = mutableSetOf<java.time.LocalDate>()
+        var arrived = false
+        compose.mainClock.autoAdvance = false
+        try {
+            strip.performTouchInput { swipeLeft(durationMillis = 600) }
+            for (frame in 0 until 120) {
+                compose.mainClock.advanceTimeBy(32)
+                val current = listDay()
+                observed += current
+                if (current > start && current == stripDay()) {
+                    arrived = true
+                    break
+                }
+            }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        val end = stripDay()
+        org.junit.Assert.assertTrue("task list reached the strip", arrived)
+        org.junit.Assert.assertTrue("task list passed through an intermediate day", observed.any { it > start && it < end })
+        assertEquals(end, listDay())
+    }
+
     @Test fun todayListsStayAlignedPastFormerPagingBoundariesInBothDirections() {
         val list = compose.onNodeWithTag("today-task-list")
         val strip = compose.onNodeWithTag("today-date-strip")

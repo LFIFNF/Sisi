@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 RemoteViews；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.35`、`versionCode` 为 `91`，尚未发布。
-- **当前：v0.4.35**。完成第 4 阶段的日期导航、项目页、安排表单与仓库职责拆分。详见 [v0.4.35 需求描述](docs/v0.4/v0.4.35-需求描述.md)，更早变更见[文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.36`、`versionCode` 为 `92`，尚未发布。
+- **当前：v0.4.36**。恢复今日页双向联动动画，清理小部件刷新占位并统一开发验证入口。详见 [v0.4.36 需求描述](docs/v0.4/v0.4.36-需求描述.md)，更早变更见[文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

@@ -24,7 +24,6 @@ import app.sishi.domain.completeNodePlan
 import app.sishi.domain.deleteNodePlan
 import app.sishi.domain.rememberName
 import app.sishi.domain.SpendError
-import app.sishi.widget.TodayWidgetUpdater
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
@@ -166,7 +165,6 @@ class SishiRepository(
             apply(plan, at)
             succeedPriority(plan.nodeIdsToComplete)
         }
-        refreshWidget("完成安排")
 
     }
 
@@ -178,7 +176,6 @@ class SishiRepository(
             apply(completeNodePlan(nodes, arrangements, nodeId, at), at)
             succeedPriority(listOf(nodeId))
         }
-        refreshWidget("完成节点")
 
     }
 
@@ -263,7 +260,6 @@ class SishiRepository(
                 )
             }
         }
-        refreshWidget("取消完成")
     
     }
 
@@ -385,7 +381,6 @@ class SishiRepository(
             }
             snap
         }
-        refreshWidget("删除节点")
         return@guard snapshot
     
     }
@@ -417,7 +412,6 @@ class SishiRepository(
             if (missing.isNotEmpty()) dao.insertArrangements(missing)
             recurrencesToInsert.forEach { dao.upsertRecurrence(it.invalidateIgnoreAfterDeletion()) }
         }
-        refreshWidget("撤销删除节点")
     
     }
 
@@ -465,12 +459,6 @@ class SishiRepository(
         dao.deleteNameUse(name)
     
     }
-
-    // ---------- 小部件 ----------
-    private fun refreshWidget(reason: String) {
-        // The outer session transaction refreshes once, only after a successful commit.
-    }
-
 
     // ---------- 重复提醒 ----------
 
