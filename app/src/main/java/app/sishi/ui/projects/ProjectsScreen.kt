@@ -118,7 +118,7 @@ private fun flattenVisible(nodes: List<NodeEntity>): List<Pair<NodeEntity, Int>>
 }
 
 @Composable
-fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
+fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel, menu: @Composable () -> Unit) {
     val vm: ProjectsViewModel = viewModel { ProjectsViewModel(container.repository, shellVm) }
     val nodes by vm.nodes.collectAsState()
     val recurrences by vm.recurrences.collectAsState()
@@ -148,7 +148,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMe
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏：项目标题 + 添加主题
-        MainPageHeader(onOpenMenu) {
+        MainPageHeader(menu) {
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {
                 if (vm.segment == 0) vm.onMenuAddTopic() else vm.openAddRecurrence()

@@ -44,14 +44,14 @@ import app.sishi.ui.theme.TabularNumbers
 import java.time.LocalDate
 
 @Composable
-fun PointsScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
+fun PointsScreen(container: AppContainer, shellVm: AppShellViewModel, menu: @Composable () -> Unit) {
     val vm: PointsViewModel = viewModel { PointsViewModel(container.repository, shellVm) }
     val state by vm.state.collectAsState()
     val haptic = LocalHapticFeedback.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏
-        MainPageHeader(onOpenMenu) {
+        MainPageHeader(menu) {
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { vm.showAddSpend() }) {
                 Icon(Icons.Outlined.Add, contentDescription = "记一笔支出", tint = Accent)

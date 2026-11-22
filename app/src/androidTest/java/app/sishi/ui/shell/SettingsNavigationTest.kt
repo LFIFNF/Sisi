@@ -2,6 +2,8 @@ package app.sishi.ui.shell
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import android.view.KeyEvent
+import androidx.test.platform.app.InstrumentationRegistry
 import app.sishi.MainActivity
 import app.sishi.data.SettingsStore
 import org.junit.Assert.assertEquals
@@ -11,8 +13,8 @@ import org.junit.Test
 class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun drawerAlignsAcrossTabsAndPagesReturnToTheActiveTab() {
-        val menu = compose.onNodeWithContentDescription("打开侧栏")
+    @Test fun menuAlignsAcrossTabsAndPagesReturnToTheActiveTab() {
+        val menu = compose.onNodeWithContentDescription("打开菜单")
         val origin = menu.getUnclippedBoundsInRoot()
         for (tab in listOf("积分", "项目", "历史", "今日")) {
             compose.onNodeWithText(tab).performClick()
@@ -20,7 +22,7 @@ class SettingsNavigationTest {
             menu.performClick()
             compose.onNodeWithText("设置").assertIsDisplayed()
             compose.onNodeWithText("备份").assertIsDisplayed()
-            compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             compose.onNodeWithText(tab).assertIsSelected()
         }
         compose.onNodeWithText("历史").performClick()
@@ -39,7 +41,7 @@ class SettingsNavigationTest {
     @Test fun developerEntryAppearsAfterFiveClicksAndCanBeHiddenAgain() {
         val wasEnabled = SettingsStore.developerEnabled(compose.activity)
         try {
-            val menu = compose.onNodeWithContentDescription("打开侧栏")
+            val menu = compose.onNodeWithContentDescription("打开菜单")
             menu.performClick()
             if (wasEnabled) {
                 compose.onNodeWithText("开发者选项").performClick()

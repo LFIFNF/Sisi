@@ -120,7 +120,7 @@ private fun dateFromKey(key: String): LocalDate =
     LocalDate.parse(key.substringAfter('_').substringBefore('_'))
 
 @Composable
-fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
+fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel, menu: @Composable () -> Unit) {
     val vm: TodayViewModel = viewModel { TodayViewModel(container.repository, shellVm) }
     val state by vm.state.collectAsState()
     val updatedState by rememberUpdatedState(state)
@@ -412,7 +412,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu:
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        MainPageHeader(onOpenMenu) {
+        MainPageHeader(menu) {
             Spacer(Modifier.weight(1f))
             // 「今天」依据月份框右侧日期条左缘可见日（与月份框同一套 visibleStripDate）
             val stripLeftDay = visibleStripDate()

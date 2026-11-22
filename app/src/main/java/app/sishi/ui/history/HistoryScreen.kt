@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(container: AppContainer, onOpenMenu: () -> Unit) {
+fun HistoryScreen(container: AppContainer, menu: @Composable () -> Unit) {
     val vm: HistoryViewModel = viewModel { HistoryViewModel(container.repository) }
     val state by vm.state.collectAsState()
     val context = LocalContext.current
@@ -68,7 +68,7 @@ fun HistoryScreen(container: AppContainer, onOpenMenu: () -> Unit) {
                 TextButton(onClick = { vm.recycle = false }) { Text("返回") }
             }
         } else {
-            app.sishi.ui.shell.MainPageHeader(onOpenMenu) {
+            app.sishi.ui.shell.MainPageHeader(menu) {
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { vm.recycle = true }) { Icon(Icons.Outlined.Delete, "历史回收站") }
             }

@@ -2,9 +2,7 @@ package app.sishi.ui.shell
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -12,11 +10,6 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -38,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -79,8 +71,7 @@ fun AppShell(container: AppContainer, shellVm: AppShellViewModel) {
     val settings by container.session.settings.collectAsState()
     var developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    val drawer = rememberDrawerState(DrawerValue.Closed)
-    val openMenu: () -> Unit = { scope.launch { drawer.open() } }
+    val menu: @Composable () -> Unit = { MainPageMenu(developerEnabled) { page = it } }
 
     LaunchedEffect(shellVm, settings.nightBelongsToPrevious) {
         if (shellVm.nightBelongsToPrevious.value != settings.nightBelongsToPrevious) {
@@ -110,73 +101,50 @@ fun AppShell(container: AppContainer, shellVm: AppShellViewModel) {
     androidx.compose.runtime.CompositionLocalProvider(LocalActionSnackbarHostState provides snackbarHostState) {
         Box(Modifier.fillMaxSize()) {
             // Keep the tab tree measured at the same size so list windows and scroll positions survive.
-            ModalNavigationDrawer(
+            Scaffold(
                 modifier = Modifier.layout { measurable, constraints ->
                     val main = measurable.measure(constraints)
                     layout(main.width, main.height) { if (page == null) main.placeRelative(0, 0) }
                 },
-                drawerState = drawer,
-                gesturesEnabled = page == null && (drawer.isOpen || drawer.targetValue == DrawerValue.Open),
-                drawerContent = {
-                    ModalDrawerSheet {
-                        Spacer(Modifier.height(12.dp))
-                        if (page == null) {
-                            SettingsPage.entries.filter { it != SettingsPage.Developer || developerEnabled }.forEach { destination ->
-                                NavigationDrawerItem(
-                                    label = { Text(destination.title) },
-                                    selected = false,
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                    onClick = {
-                                        page = destination
-                                        scope.launch { drawer.snapTo(DrawerValue.Closed) }
+                containerColor = Bg,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    NavigationBar(containerColor = Paper) {
+                        TabItem.entries.forEach { item ->
+                            NavigationBarItem(
+                                selected = currentRoute == item.route,
+                                onClick = {
+                                    navController.navigate(item.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                )
-                            }
+                                },
+                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                label = { Text(item.label) }
+                            )
                         }
                     }
                 }
-            ) {
-                Scaffold(
-                    containerColor = Bg,
-                    snackbarHost = { SnackbarHost(snackbarHostState) },
-                    bottomBar = {
-                        NavigationBar(containerColor = Paper) {
-                            TabItem.entries.forEach { item ->
-                                NavigationBarItem(
-                                    selected = currentRoute == item.route,
-                                    onClick = {
-                                        navController.navigate(item.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(item.icon, contentDescription = item.label) },
-                                    label = { Text(item.label) }
-                                )
+            ) { padding ->
+                NavHost(
+                    navController = navController,
+                    startDestination = TabItem.Today.route,
+                    modifier = Modifier.padding(padding)
+                ) {
+                    TabItem.entries.forEach { tab ->
+                        composable(tab.route) {
+                            when (tab) {
+                                TabItem.Today -> TodayScreen(container, shellVm, menu)
+                                TabItem.Points -> PointsScreen(container, shellVm, menu)
+                                TabItem.Projects -> ProjectsScreen(container, shellVm, menu)
+                                TabItem.History -> HistoryScreen(container, menu)
                             }
-                        }
-                    }
-                ) { padding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = TabItem.Today.route,
-                        modifier = Modifier.padding(padding)
-                    ) {
-                        TabItem.entries.forEach { tab ->
-                            composable(tab.route) {
-                                when (tab) {
-                                    TabItem.Today -> TodayScreen(container, shellVm, openMenu)
-                                    TabItem.Points -> PointsScreen(container, shellVm, openMenu)
-                                    TabItem.Projects -> ProjectsScreen(container, shellVm, openMenu)
-                                    TabItem.History -> HistoryScreen(container, openMenu)
-                                }
-                                // Register alongside the destination so an overlay closes before NavHost pops the tab.
-                                BackHandler(enabled = page != null || drawer.isOpen) {
-                                    if (page != null) page = null else scope.launch { drawer.close() }
-                                }
+                            // Register alongside the destination so an overlay closes before NavHost pops the tab.
+                            BackHandler(enabled = page != null) {
+                                page = null
                             }
                         }
                     }
