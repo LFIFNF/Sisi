@@ -13,7 +13,11 @@ import app.sishi.domain.*
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -110,6 +114,43 @@ class V0428IgnoreToggleDataTest {
             try { repo.dismissRecurrenceReminder("r", today); fail("应拒绝覆盖后续安排") }
             catch (_: DataOpException) { }
             assertEquals(changed, session.snapshot(token))
+        }
+    }
+
+    @Test fun undoWaitingForAnotherWriteSeesTheCommittedConflict() = runBlocking {
+        isolated { session, _, _ ->
+            val token = session.state.value
+            val dao = session.database().sishiDao()
+            val repo = session.repository(token)
+            session.transaction(token) {
+                dao.upsertRecurrence(rule())
+                dao.insertArrangement(arrangement("a"))
+            }
+            repo.dismissRecurrenceReminder("r", today)
+            coroutineScope {
+                val edited = CompletableDeferred<Unit>()
+                val commit = CompletableDeferred<Unit>()
+                val writer = async {
+                    session.transaction(token) {
+                        dao.updateArrangement(arrangement("a").copy(date = today.toString()))
+                        edited.complete(Unit)
+                        commit.await()
+                    }
+                }
+                edited.await()
+                val undo = async(start = CoroutineStart.UNDISPATCHED) {
+                    runCatching { repo.dismissRecurrenceReminder("r", today) }
+                }
+                val waitedForWriter = !undo.isCompleted
+                commit.complete(Unit)
+                writer.await()
+                assertTrue(waitedForWriter)
+                assertTrue(undo.await().exceptionOrNull() is DataOpException)
+            }
+            val committed = session.snapshot(token)
+            assertEquals(today.toString(), committed.arrangements.single().date)
+            assertTrue(IgnoreReminderSnapshot.decode(requireNotNull(committed.recurrences.single().reminderIgnoreSnapshot)).conflict)
+            assertEquals(committed, session.data.value)
         }
     }
 

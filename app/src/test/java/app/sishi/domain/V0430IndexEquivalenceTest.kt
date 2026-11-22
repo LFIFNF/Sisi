@@ -3,7 +3,6 @@ package app.sishi.domain
 import app.sishi.data.db.ArrangementEntity
 import app.sishi.data.db.NodeEntity
 import app.sishi.data.db.RecurrenceEntity
-import app.sishi.data.session.recurrenceArrangementIndex
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.random.Random

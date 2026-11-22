@@ -582,16 +582,7 @@ class SishiRepository(
         val r = dao.recurrence(id) ?: error("重复规则已不存在")
         val consumed = dao.allArrangements().mapNotNull { it.sourceRecurrenceId }.toSet()
         val blocked = nodeIdsBlockingRecurrence(dao.allNodes())
-        val pending = r.reminderIgnoreSnapshot?.let(IgnoreReminderSnapshot::decode)
-        if (r.isIgnoredToday(today) || pending?.date == today.toString()) {
-            check(!r.isPaused && r.nodeId !in blocked) { "重复提醒已暂停，无法撤销忽略" }
-            dao.upsertRecurrence(r.cancelIgnoredReminder(today))
-            return@guard
-        }
-        check(visibleRecurrenceReminders(listOf(r), emptySet(), consumed, today, blocked).isNotEmpty()) {
-            "重复提醒已变化，请重新打开"
-        }
-        dao.upsertRecurrence(r.ignoreReminder(today))
+        dao.upsertRecurrence(r.toggleReminderIgnore(today, consumed, blocked))
     }
 
     suspend fun dismissFixedReminders(ids: Set<String>): Unit = guard {
@@ -612,7 +603,7 @@ class SishiRepository(
         val rows = dao.allRecurrences()
         val visibleIds = visibleRecurrenceReminders(rows, emptySet(), consumed, today, blocked).map { it.id }.toSet()
         rows.filter { it.reminderResetPending && it.id in visibleIds && !it.isScheduledForCurrentCycle(consumed, today) }
-            .forEach { dao.upsertRecurrence(it.copy(reminderWaitingSince = today.toString(), reminderWaitingUnknown = false, reminderResetPending = false)) }
+            .forEach { dao.upsertRecurrence(it.restartReminderWaiting(today)) }
     }
 
     suspend fun saveRecurrence(entity: app.sishi.data.db.RecurrenceEntity): Unit = guard {
@@ -674,15 +665,7 @@ class SishiRepository(
             dismissRecurrenceReminder(id, anchorDate)
             return@guard
         }
-        dao.upsertRecurrence(
-            existing.copy(
-                lastReminderAnchorDate = anchorDate.toString(),
-                reminderAnchorSource = source.name,
-                reminderWaitingSince = null,
-                reminderWaitingUnknown = false,
-                reminderResetPending = false
-            )
-        )
+        dao.upsertRecurrence(existing.updateReminderAnchor(anchorDate, source))
     }
 
     suspend fun setRecurrencePaused(id: String, paused: Boolean): Unit = guard {
@@ -694,14 +677,7 @@ class SishiRepository(
             }
         }
         val today = logicalToday(nightBelongsToPrevious = requireNotNull(dao.settings()).nightBelongsToPrevious)
-        val next = existing.nextReminderDate()
-        val restart = if (next != null && next.isAfter(today)) next else today
-        dao.upsertRecurrence(existing.copy(
-            isPaused = paused,
-            reminderWaitingSince = if (!paused && existing.isPaused) restart.toString() else existing.reminderWaitingSince,
-            reminderWaitingUnknown = if (!paused && existing.isPaused) false else existing.reminderWaitingUnknown,
-            reminderResetPending = if (!paused && existing.isPaused) false else existing.reminderResetPending
-        ))
+        dao.upsertRecurrence(existing.changeReminderPause(paused, today))
     }
 
     private suspend fun restartNewlyAvailableRecurrences(before: List<NodeEntity>, after: List<NodeEntity>) {
@@ -711,9 +687,7 @@ class SishiRepository(
         if (becameAvailable.isEmpty()) return
         val today = logicalToday(nightBelongsToPrevious = requireNotNull(dao.settings()).nightBelongsToPrevious)
         dao.allRecurrences().filter { it.nodeId in becameAvailable && !it.isPaused }.forEach { r ->
-            val next = r.nextReminderDate()
-            val restart = if (next != null && next.isAfter(today)) next else today
-            dao.upsertRecurrence(r.copy(reminderWaitingSince = restart.toString(), reminderWaitingUnknown = false, reminderResetPending = false))
+            dao.upsertRecurrence(r.restartAvailableReminder(today))
         }
     }
 

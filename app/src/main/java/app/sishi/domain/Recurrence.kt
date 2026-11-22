@@ -137,31 +137,6 @@ fun app.sishi.data.db.RecurrenceEntity.isScheduledForCurrentCycle(
     return today.isBefore(next)
 }
 
-fun app.sishi.data.db.RecurrenceEntity.ignoreReminder(today: LocalDate): app.sishi.data.db.RecurrenceEntity =
-    copy(lastReminderAnchorDate = today.toString(), reminderAnchorSource = ReminderAnchorSource.IGNORED.name,
-        reminderWaitingSince = null, reminderWaitingUnknown = false, reminderResetPending = false,
-        reminderIgnoreSnapshot = IgnoreReminderSnapshot.capture(this, today).encode())
-
-fun app.sishi.data.db.RecurrenceEntity.isIgnoredToday(today: LocalDate): Boolean =
-    reminderAnchorSource == ReminderAnchorSource.IGNORED.name && lastReminderAnchorDate == today.toString()
-
-fun app.sishi.data.db.RecurrenceEntity.afterArrangementRemoved(
-    removedDate: String, remainingDates: List<String>, waitingBefore: String?
-): app.sishi.data.db.RecurrenceEntity {
-    if (reminderAnchorSource == ReminderAnchorSource.IGNORED.name) return this
-    val anchor = anchorAfterArrangementRemoved(lastReminderAnchorDate, removedDate, remainingDates)
-    val removedCurrent = lastReminderAnchorDate == removedDate || (lastReminderAnchorDate == null && remainingDates.isEmpty())
-    val restore = removedCurrent && remainingDates.none { it == lastReminderAnchorDate } &&
-        reminderAnchorSource != ReminderAnchorSource.DISMISSED.name
-    val source = if (removedCurrent && reminderAnchorSource != ReminderAnchorSource.DISMISSED.name) {
-        if (restore) ReminderAnchorSource.DISMISSED.name else ReminderAnchorSource.SCHEDULED.name
-    } else reminderAnchorSource
-    return copy(lastReminderAnchorDate = anchor, reminderAnchorSource = source,
-        reminderWaitingSince = if (restore) waitingBefore else reminderWaitingSince,
-        reminderWaitingUnknown = if (restore) waitingBefore == null else reminderWaitingUnknown,
-        reminderResetPending = if (restore) false else reminderResetPending)
-}
-
 fun app.sishi.data.db.RecurrenceEntity.reminderWaitingDate(today: LocalDate): LocalDate? {
     if (reminderResetPending || reminderWaitingUnknown) return null
     val start = reminderWaitingSince?.let(LocalDate::parse) ?: nextReminderDate()
