@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
@@ -35,15 +34,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,303 +66,95 @@ import app.sishi.ui.theme.Paper
 import app.sishi.ui.theme.TodaySoft
 import app.sishi.ui.theme.Serif
 import java.time.LocalDate
-import java.time.YearMonth
-import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
-
-/** 列表无限拼接：窗口上限（天）。 */
-private const val LIST_MAX_DAYS = 730L
-
-/** 列表无限拼接：每次拼接的步长（天）。 */
-private const val LIST_PAGE_DAYS = 14L
-
-private const val STRIP_PAGE_DAYS = 45L
-
-private const val STRIP_MAX_DAYS = 730L
 
 /** 今日栏高亮样式：与桌面小部件一致（深灰底 + 浅黄字）。 */
 internal val WidgetHlBg = Color(0xFF423D36)
 internal val WidgetHlFg = Color(0xFFF0E2B0)
+internal val TodayViewportDate = SemanticsPropertyKey<LocalDate>("TodayViewportDate")
 
-/** 从 LazyColumn item key 解析日期（key 形如 h_2026-09-18 / s_2026-09-18_Morning）。 */
-private fun dateFromKey(key: String): LocalDate =
-    LocalDate.parse(key.substringAfter('_').substringBefore('_'))
+private const val DATE_RANGE_RADIUS_DAYS = 100_000L
+
+/** A lazy calendar with stable indices for ordinary scrolling and long-distance jumps. */
+internal class TodayDateRange(center: LocalDate) {
+    private val firstDay = (center.toEpochDay() - DATE_RANGE_RADIUS_DAYS).coerceAtLeast(LocalDate.MIN.toEpochDay())
+    private val lastDay = (center.toEpochDay() + DATE_RANGE_RADIUS_DAYS).coerceAtMost(LocalDate.MAX.toEpochDay())
+    val dayCount = (lastDay - firstDay + 1).toInt()
+    val taskItemCount = dayCount * ITEMS_PER_DAY
+
+    fun contains(date: LocalDate): Boolean = date.toEpochDay() in firstDay..lastDay
+
+    fun date(dayIndex: Int): LocalDate = LocalDate.ofEpochDay(firstDay + dayIndex)
+    fun dayIndex(date: LocalDate): Int = (date.toEpochDay() - firstDay).toInt()
+    fun taskDate(itemIndex: Int): LocalDate = date(itemIndex / ITEMS_PER_DAY)
+    fun taskIndex(date: LocalDate, slot: Slot? = null): Int =
+        dayIndex(date) * ITEMS_PER_DAY + (slot?.let { it.ordinal + 1 } ?: 0)
+
+    companion object {
+        val ITEMS_PER_DAY = Slot.entries.size + 2
+    }
+}
 
 @Composable
 internal fun TodayDateNavigation(
     state: TodayViewModel.UiState,
     shellVm: AppShellViewModel,
     menu: @Composable () -> Unit,
-    content: @Composable (LazyListState, List<LocalDate>) -> Unit
+    content: @Composable (LazyListState, TodayDateRange) -> Unit
 ) {
-    val updatedState by rememberUpdatedState(state)
+    val selectedDate by shellVm.selectedDate.collectAsState()
     val deepLinkSlot by shellVm.deepLinkSlot.collectAsState()
-    // Start on the selected day and do not restore a stale viewport from the previous app process.
-    val listState = remember {
-        LazyListState(firstVisibleItemIndex = (LIST_PAGE_DAYS * (Slot.entries.size + 2)).toInt())
-    }
-    val stripState = remember {
-        LazyListState(firstVisibleItemIndex = STRIP_PAGE_DAYS.toInt())
-    }
-    // 双向滚动同步：程序滚动计数器（>0 表示正在被代码滚动，用户滑动检测需跳过）
-    val programmatic = remember { AtomicInteger(0) }
+    var range by remember { mutableStateOf(TodayDateRange(selectedDate)) }
+    val listState = remember { LazyListState(firstVisibleItemIndex = range.taskIndex(selectedDate, deepLinkSlot)) }
+    val stripState = remember { LazyListState(firstVisibleItemIndex = range.dayIndex(selectedDate)) }
     var showMonthPicker by remember { mutableStateOf(false) }
-    var todayScrollRequest by remember { mutableStateOf(0) }
+    var dateScrollRequest by remember { mutableIntStateOf(0) }
+    var lastPositionedDate by remember { mutableStateOf(selectedDate) }
+    var lastDateRequest by remember { mutableIntStateOf(0) }
 
-    // ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----
-    var stripStart by remember { mutableStateOf(state.today.minusDays(STRIP_PAGE_DAYS)) }
-    var stripEnd by remember { mutableStateOf(state.today.plusDays(STRIP_PAGE_DAYS)) }
-    val stripDates = remember(stripStart, stripEnd) {
-        buildList {
-            var d = stripStart
-            while (!d.isAfter(stripEnd)) {
-                add(d)
-                d = d.plusDays(1)
-            }
+    fun visibleStripDate(): LocalDate = range.date(stripState.firstVisibleItemIndex)
+
+    // One explicit request positions both lists, including the slot for a widget deep link.
+    LaunchedEffect(selectedDate, dateScrollRequest, deepLinkSlot) {
+        val slot = deepLinkSlot
+        if (slot == null && lastPositionedDate == selectedDate && lastDateRequest == dateScrollRequest) return@LaunchedEffect
+        lastPositionedDate = selectedDate
+        lastDateRequest = dateScrollRequest
+        if (!range.contains(selectedDate)) range = TodayDateRange(selectedDate)
+        val stripIndex = range.dayIndex(selectedDate)
+        val taskIndex = range.taskIndex(selectedDate, slot)
+        if (stripState.firstVisibleItemIndex != stripIndex || stripState.firstVisibleItemScrollOffset != 0) {
+            stripState.requestScrollToItem(stripIndex)
         }
-    }
-    var displayMonth by remember { mutableStateOf(YearMonth.from(state.selectedDate)) }
-    val stripPaging = remember { mutableStateOf(false) }
-
-    fun ensureStripContains(date: LocalDate) {
-        if (date.isBefore(stripStart)) {
-            stripStart = date.minusDays(STRIP_PAGE_DAYS)
-            if (stripStart.plusDays(STRIP_MAX_DAYS).isBefore(stripEnd)) {
-                stripEnd = stripStart.plusDays(STRIP_MAX_DAYS)
-            }
-        } else if (date.isAfter(stripEnd)) {
-            stripEnd = date.plusDays(STRIP_PAGE_DAYS)
-            if (stripEnd.minusDays(STRIP_MAX_DAYS).isAfter(stripStart)) {
-                stripStart = stripEnd.minusDays(STRIP_MAX_DAYS)
-            }
+        if (listState.firstVisibleItemIndex != taskIndex || listState.firstVisibleItemScrollOffset != 0) {
+            listState.requestScrollToItem(taskIndex)
         }
+        if (slot != null) shellVm.consumeDeepLinkSlot()
     }
 
-    // ---- 任务列表：与日期条同级可扩展，不再卡在约 30 天窗口 ----
-    var windowStart by remember { mutableStateOf(state.selectedDate.minusDays(LIST_PAGE_DAYS)) }
-    var windowEnd by remember { mutableStateOf(state.selectedDate.plusDays(LIST_PAGE_DAYS)) }
-    val listDates = remember(windowStart, windowEnd) {
-        buildList {
-            var d = windowStart
-            while (!d.isAfter(windowEnd)) {
-                add(d)
-                d = d.plusDays(1)
-            }
-        }
-    }
-    val listPaging = remember { mutableStateOf(false) }
-
-    fun ensureListContains(date: LocalDate) {
-        if (date.isBefore(windowStart)) {
-            windowStart = date.minusDays(LIST_PAGE_DAYS)
-            if (windowStart.plusDays(LIST_MAX_DAYS).isBefore(windowEnd)) {
-                windowEnd = windowStart.plusDays(LIST_MAX_DAYS)
-            }
-        } else if (date.isAfter(windowEnd)) {
-            windowEnd = date.plusDays(LIST_PAGE_DAYS)
-            if (windowEnd.minusDays(LIST_MAX_DAYS).isAfter(windowStart)) {
-                windowStart = windowEnd.minusDays(LIST_MAX_DAYS)
-            }
-        }
-    }
-
-    fun dateKeyIndex(date: LocalDate): Int =
-        java.time.temporal.ChronoUnit.DAYS.between(windowStart, date).toInt().coerceAtLeast(0) *
-            (Slot.entries.size + 2)
-    fun visibleListDate(): LocalDate? {
-        val key = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String ?: return null
-        return runCatching { dateFromKey(key) }.getOrNull()
-    }
-
-    fun visibleStripDate(): LocalDate? =
-        stripDates.getOrNull(stripState.firstVisibleItemIndex)
-
-    // 选中日：两边扩展并带动画对齐（点击 / 选月 /「今天」）
-    LaunchedEffect(state.selectedDate, todayScrollRequest) {
-        ensureStripContains(state.selectedDate)
-        ensureListContains(state.selectedDate)
-        displayMonth = YearMonth.from(state.selectedDate)
-        val stripIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, state.selectedDate).toInt().coerceAtLeast(0)
-        val listIdx = dateKeyIndex(state.selectedDate)
-        programmatic.incrementAndGet()
-        try {
-            stripState.animateScrollToItem(stripIdx)
-            listState.animateScrollToItem(listIdx.coerceAtLeast(0))
-        } finally {
-            programmatic.decrementAndGet()
-        }
-    }
-
-    // 日期条边缘扩展
-    LaunchedEffect(stripState, stripStart, stripEnd) {
-        snapshotFlow {
-            val info = stripState.layoutInfo
-            Triple(
-                info.visibleItemsInfo.firstOrNull()?.index,
-                info.visibleItemsInfo.lastOrNull()?.index,
-                stripDates.size
-            )
-        }.collect { (first, last, size) ->
-            if (stripPaging.value || programmatic.get() != 0 || first == null || last == null || size == 0) return@collect
-            when {
-                first <= 2 -> {
-                    val keep = stripDates.getOrNull(first) ?: return@collect
-                    stripPaging.value = true
-                    programmatic.incrementAndGet()
-                    try {
-                        stripStart = stripStart.minusDays(STRIP_PAGE_DAYS)
-                        if (stripStart.plusDays(STRIP_MAX_DAYS).isBefore(stripEnd)) {
-                            stripEnd = stripStart.plusDays(STRIP_MAX_DAYS)
-                        }
-                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt().coerceAtLeast(0)
-                        stripState.scrollToItem(newIdx)
-                    } finally {
-                        programmatic.decrementAndGet()
-                        stripPaging.value = false
-                    }
-                }
-                last >= size - 3 -> {
-                    val keep = stripDates.getOrNull(first) ?: return@collect
-                    stripPaging.value = true
-                    programmatic.incrementAndGet()
-                    try {
-                        stripEnd = stripEnd.plusDays(STRIP_PAGE_DAYS)
-                        if (stripEnd.minusDays(STRIP_MAX_DAYS).isAfter(stripStart)) {
-                            stripStart = stripEnd.minusDays(STRIP_MAX_DAYS)
-                        }
-                        val newIdx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, keep).toInt().coerceAtLeast(0)
-                        stripState.scrollToItem(newIdx)
-                    } finally {
-                        programmatic.decrementAndGet()
-                        stripPaging.value = false
-                    }
+    // Ignore the initial idle emission. Moving the follower on its next measure does not
+    // create a new drag/fling, so it cannot send the original viewport back.
+    LaunchedEffect(listState, stripState) {
+        snapshotFlow { listState.isScrollInProgress }.drop(1).filter { !it }.collect {
+            if (!stripState.isScrollInProgress) {
+                val date = range.taskDate(listState.firstVisibleItemIndex)
+                val target = range.dayIndex(date)
+                if (stripState.firstVisibleItemIndex != target || stripState.firstVisibleItemScrollOffset != 0) {
+                    stripState.requestScrollToItem(target)
                 }
             }
         }
     }
-
-    // 月份框：基于左缘日期（1 号贴左边 / 1 号离开左边）
-    // 月份框年月 = 日期条上紧挨其右侧（当前左缘可见）那一天的年月
-    LaunchedEffect(stripState, stripDates) {
-        snapshotFlow {
-            stripDates.getOrNull(stripState.firstVisibleItemIndex)
-        }.collect { leftDate ->
-            if (leftDate == null) return@collect
-            val month = monthFromStripLeft(leftDate)
-            if (month != displayMonth) displayMonth = month
-        }
-    }
-
-    // 任务列表边缘扩展（可滑到任意已扩展日期，上限与日期条同级）
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val info = listState.layoutInfo
-            val first = info.visibleItemsInfo.firstOrNull()?.key as? String
-            val last = info.visibleItemsInfo.lastOrNull()?.key as? String
-            first to last
-        }.collect { keys ->
-            if (listPaging.value || programmatic.get() != 0) return@collect
-            val firstKey = keys.first ?: return@collect
-            val lastKey = keys.second ?: firstKey
-            val firstDate = dateFromKey(firstKey)
-            val lastDate = dateFromKey(lastKey)
-            when {
-                !firstDate.isAfter(windowStart.plusDays(1)) -> {
-                    listPaging.value = true
-                    programmatic.incrementAndGet()
-                    try {
-                        windowStart = windowStart.minusDays(LIST_PAGE_DAYS)
-                        if (windowStart.plusDays(LIST_MAX_DAYS).isBefore(windowEnd)) {
-                            windowEnd = windowStart.plusDays(LIST_MAX_DAYS)
-                        }
-                        listState.scrollToItem(dateKeyIndex(firstDate).coerceAtLeast(0))
-                    } finally {
-                        programmatic.decrementAndGet()
-                        listPaging.value = false
-                    }
-                }
-                !lastDate.isBefore(windowEnd.minusDays(1)) -> {
-                    listPaging.value = true
-                    programmatic.incrementAndGet()
-                    try {
-                        windowEnd = windowEnd.plusDays(LIST_PAGE_DAYS)
-                        if (windowEnd.minusDays(LIST_MAX_DAYS).isAfter(windowStart)) {
-                            windowStart = windowEnd.minusDays(LIST_MAX_DAYS)
-                        }
-                        listState.scrollToItem(dateKeyIndex(firstDate).coerceAtLeast(0))
-                    } finally {
-                        programmatic.decrementAndGet()
-                        listPaging.value = false
-                    }
+    LaunchedEffect(stripState, listState) {
+        snapshotFlow { stripState.isScrollInProgress }.drop(1).filter { !it }.collect {
+            if (!listState.isScrollInProgress) {
+                val date = visibleStripDate()
+                if (range.taskDate(listState.firstVisibleItemIndex) != date) {
+                    listState.requestScrollToItem(range.taskIndex(date))
                 }
             }
         }
-    }
-
-    // 小部件深链：滚到目标日时段
-    LaunchedEffect(deepLinkSlot) {
-        val slot = deepLinkSlot ?: return@LaunchedEffect
-        val s = updatedState
-        val sel = s.selectedDate
-        ensureListContains(sel)
-        val dayIdx = dateKeyIndex(sel)
-        val nonEmptyBefore = Slot.entries
-            .filter { it.ordinal < slot.ordinal }
-            .count { s.arrangementsOf(sel, it).isNotEmpty() }
-        programmatic.incrementAndGet()
-        try {
-            listState.animateScrollToItem(dayIdx + 1 + nonEmptyBefore)
-        } finally {
-            programmatic.decrementAndGet()
-        }
-        shellVm.consumeDeepLinkSlot()
-    }
-
-    // ---- 双向跟随：停下后带动画对齐；忽略程序滚动与分页，避免回弹闪烁 ----
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.isScrollInProgress }
-            .distinctUntilChanged()
-            .collect { inProgress ->
-                if (inProgress) return@collect
-                delay(48)
-                if (programmatic.get() != 0 || listPaging.value || stripPaging.value) return@collect
-                if (listState.isScrollInProgress || stripState.isScrollInProgress) return@collect
-                val d = visibleListDate() ?: return@collect
-                val stripDate = visibleStripDate()
-                if (stripDate == d && stripState.firstVisibleItemScrollOffset == 0) return@collect
-                programmatic.incrementAndGet()
-                try {
-                    ensureStripContains(d)
-                    val idx = java.time.temporal.ChronoUnit.DAYS.between(stripStart, d).toInt().coerceAtLeast(0)
-                    stripState.animateScrollToItem(idx)
-                } finally {
-                    programmatic.decrementAndGet()
-                }
-            }
-    }
-
-    LaunchedEffect(stripState) {
-        snapshotFlow { stripState.isScrollInProgress }
-            .distinctUntilChanged()
-            .collect { inProgress ->
-                if (inProgress) return@collect
-                delay(48)
-                if (programmatic.get() != 0 || listPaging.value || stripPaging.value) return@collect
-                if (listState.isScrollInProgress || stripState.isScrollInProgress) return@collect
-                val d = visibleStripDate() ?: return@collect
-                val listDate = visibleListDate()
-                if (listDate == d) return@collect
-                programmatic.incrementAndGet()
-                try {
-                    ensureListContains(d)
-                    val listIdx = dateKeyIndex(d).coerceAtLeast(0)
-                    listState.animateScrollToItem(listIdx)
-                } finally {
-                    programmatic.decrementAndGet()
-                }
-            }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -372,10 +166,10 @@ internal fun TodayDateNavigation(
                 modifier = Modifier.width(112.dp).height(48.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                if (stripLeftDay != null && stripLeftDay != state.today) {
+                if (stripLeftDay != state.today) {
                     TextButton(onClick = {
                         shellVm.selectDate(state.today)
-                        todayScrollRequest++
+                        dateScrollRequest++
                     }) {
                         Text("回到今天", color = Accent)
                     }
@@ -389,41 +183,45 @@ internal fun TodayDateNavigation(
             verticalAlignment = Alignment.CenterVertically
         ) {
             MonthBlock(
-                date = displayMonth.atDay(1), onClick = { showMonthPicker = true })
+                date = monthFromStripLeft(visibleStripDate()).atDay(1), onClick = { showMonthPicker = true })
             Spacer(Modifier.width(8.dp))
             LazyRow(
                 state = stripState,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("today-date-strip")
+                    .semantics { this[TodayViewportDate] = visibleStripDate() },
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                stripDates.forEach { d ->
-                    item(key = "s_$d") {
-                        DayCell(
-                            date = d,
-                            today = state.today,
-                            selected = d == state.selectedDate,
-                            isToday = d == state.today,
-                            statuses = state.statusesOf(d),
-                            modifier = Modifier.width(48.dp),
-                            onClick = { shellVm.selectDate(d) }
-                        )
-                    }
+                items(range.dayCount, key = { "s_${range.date(it)}" }) { index ->
+                    val d = range.date(index)
+                    DayCell(
+                        date = d,
+                        today = state.today,
+                        selected = d == selectedDate,
+                        isToday = d == state.today,
+                        statuses = state.statusesOf(d),
+                        modifier = Modifier.width(48.dp),
+                        onClick = {
+                            shellVm.selectDate(d)
+                            dateScrollRequest++
+                        }
+                    )
                 }
             }
         }
 
         Spacer(Modifier.height(2.dp))
 
-        content(listState, listDates)
+        content(listState, range)
     }
 
     // 月份选择框：点击日期栏左侧月份方块弹出（风格与本体一致）
     if (showMonthPicker) {
         MonthPickerSheet(
-            selected = state.selectedDate,
+            selected = selectedDate,
             today = state.today,
             onPick = { d ->
                 shellVm.selectDate(d)
+                dateScrollRequest++
                 showMonthPicker = false
             },
             onDismiss = { showMonthPicker = false }

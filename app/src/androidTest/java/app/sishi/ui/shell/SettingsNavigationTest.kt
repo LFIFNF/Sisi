@@ -9,12 +9,38 @@ import app.sishi.data.SettingsStore
 import app.sishi.domain.dayLabelPlain
 import app.sishi.domain.dayLabelSelected
 import app.sishi.domain.logicalToday
+import app.sishi.ui.today.TodayViewportDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun todayListsStayAlignedPastFormerPagingBoundariesInBothDirections() {
+        val list = compose.onNodeWithTag("today-task-list")
+        val strip = compose.onNodeWithTag("today-date-strip")
+        fun listDay() = list.fetchSemanticsNode().config[TodayViewportDate]
+        fun stripDay() = strip.fetchSemanticsNode().config[TodayViewportDate]
+
+        val initial = listDay()
+        assertEquals(initial, stripDay())
+        repeat(8) {
+            list.performTouchInput { swipeUp() }
+            org.junit.Assert.assertTrue(listDay() > initial)
+            assertEquals(listDay(), stripDay())
+        }
+        val afterList = listDay()
+
+        repeat(12) { strip.performTouchInput { swipeLeft() } }
+        val afterStrip = stripDay()
+        org.junit.Assert.assertTrue(afterStrip > afterList.plusDays(45))
+        assertEquals(afterStrip, listDay())
+
+        list.performTouchInput { swipeDown() }
+        org.junit.Assert.assertTrue(listDay() < afterStrip)
+        assertEquals(listDay(), stripDay())
+    }
 
     @Test fun todayDateSelectionSurvivesSettingsAndCanReturnToToday() {
         val today = logicalToday(nightBelongsToPrevious = SettingsStore.nightBelongsToPrevious(compose.activity))

@@ -35,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -89,45 +91,48 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel, menu: @Comp
         }
     }
 
-    TodayDateNavigation(state, shellVm, menu) { listState, listDates ->
+    TodayDateNavigation(state, shellVm, menu) { listState, range ->
         // 多天任务列表：每天一个区块，四个时段始终显示
         val activeNodes = remember(state.nodes) { state.nodes }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("today-task-list")
+                .semantics { this[TodayViewportDate] = range.taskDate(listState.firstVisibleItemIndex) },
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
-            listDates.forEachIndexed { i, d ->
-                item(key = "h_$d") {
-                    DayHeader(
-                        date = d,
-                        today = state.today,
-                        selected = d == state.selectedDate
-                    )
+            items(
+                count = range.taskItemCount,
+                key = { index ->
+                    val date = range.taskDate(index)
+                    val part = index % TodayDateRange.ITEMS_PER_DAY
+                    when (part) {
+                        0 -> "h_$date"
+                        TodayDateRange.ITEMS_PER_DAY - 1 -> "v_$date"
+                        else -> "s_${date}_${Slot.entries[part - 1]}"
+                    }
                 }
-                Slot.entries.forEach { slot ->
-                    item(key = "s_${d}_${slot}") {
+            ) { index ->
+                val date = range.taskDate(index)
+                when (val part = index % TodayDateRange.ITEMS_PER_DAY) {
+                    0 -> DayHeader(date, state.today, date == state.selectedDate)
+                    TodayDateRange.ITEMS_PER_DAY - 1 -> HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
+                        color = Muted.copy(alpha = 0.15f)
+                    )
+                    else -> {
+                        val slot = Slot.entries[part - 1]
                         SlotSection(
                             slot = slot,
-                            arrangements = state.arrangementsOf(d, slot),
+                            arrangements = state.arrangementsOf(date, slot),
                             nodes = activeNodes,
-                            // 当前时段高亮：使用高亮目标的日期和时段
-                            highlight = (state.highlightTarget == (d to slot)),
+                            highlight = state.highlightTarget == (date to slot),
                             onClick = { vm.showEdit(it) },
-                            onEmptyClick = { vm.showAdd(d, slot) },
+                            onEmptyClick = { vm.showAdd(date, slot) },
                             onLongClick = { arr, bounds ->
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 menuAnchor = bounds
                                 vm.openMenu(arr)
                             }
-                        )
-                    }
-                }
-                if (i < listDates.lastIndex) {
-                    item(key = "v_$d") {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
-                            color = Muted.copy(alpha = 0.15f)
                         )
                     }
                 }
