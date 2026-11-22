@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,12 +83,12 @@ fun ArrangementSheet(
     onSave: suspend (date: LocalDate, title: String, slot: Slot, score: Int?, nodeId: String?, record: String, sourceRecurrenceId: String?) -> Unit,
     onReminderDismiss: suspend (RecurrenceEntity) -> Unit = { error("未配置忽略提醒操作") },
     onReminderWindowOpened: suspend () -> Unit = {},
+    recordScoringEnabled: Boolean = false,
+    singleSlotScoreLimitEnabled: Boolean = false,
+    onToggleCollapsed: (String, Int) -> Unit = { _, _ -> },
     onDelete: (() -> Unit)? = null, // 编辑态显示「删除」
     onDismiss: () -> Unit
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val session = (context.applicationContext as app.sishi.SishiApp).container.session
-    val settings by session.settings.collectAsState()
     val isEdit = initial != null
     val reminderNodeIndex = remember(nodes) { NodeIndex(nodes) }
     var date by remember { mutableStateOf(initialDate) }
@@ -98,7 +97,7 @@ fun ArrangementSheet(
     var slot by remember { mutableStateOf(initial?.let { Slot.fromStorage(it.slot) } ?: defaultSlot) }
     var scoreText by remember { mutableStateOf(initial?.score?.toString() ?: "") }
     var nodeId by remember { mutableStateOf(initial?.nodeId) }
-    val scoreEnabled = !settings.recordScoringEnabled || record.isNotBlank()
+    val scoreEnabled = !recordScoringEnabled || record.isNotBlank()
     androidx.compose.runtime.LaunchedEffect(scoreEnabled) {
         if (!scoreEnabled) scoreText = initial?.score?.toString() ?: ""
     }
@@ -220,7 +219,7 @@ fun ArrangementSheet(
                     if (scoreEnabled && scoreText.isNotBlank()) TextButton(onClick = { scoreText = "" }) { Text("清除评分") }
                 }
             Text(
-                "计分规则以该时段首次评分为准；当前默认：${if (settings.singleSlotScoreLimitEnabled) "最高分计分" else "相加计分"}",
+                "计分规则以该时段首次评分为准；当前默认：${if (singleSlotScoreLimitEnabled) "最高分计分" else "相加计分"}",
                 style = MaterialTheme.typography.labelSmall
             )
             }
@@ -305,13 +304,7 @@ fun ArrangementSheet(
                         title = node.name
                         selectedRecurrenceId = null
                     },
-                    onToggleCollapsed = { node ->
-                        // node.collapsed already the desired value (ProjectTreeList local override)
-                        scope.launch {
-                            val repo = (context.applicationContext as app.sishi.SishiApp).container.repository
-                            repo.updateNodeCollapsed(node.id, node.collapsed)
-                        }
-                    }
+                    onToggleCollapsed = { node -> onToggleCollapsed(node.id, node.collapsed) }
                 )
             }
 

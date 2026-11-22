@@ -321,5 +321,9 @@ class TodayViewModel(
     suspend fun dismissRecurrenceReminder(id: String, today: LocalDate) =
         repository.dismissRecurrenceReminder(id, today)
 
+    fun setArrangementNodeCollapsed(nodeId: String, collapsed: Int) {
+        viewModelScope.launch { repository.updateNodeCollapsed(nodeId, collapsed) }
+    }
+
     suspend fun restartVisibleReminders() = repository.restartVisibleReminders()
 }

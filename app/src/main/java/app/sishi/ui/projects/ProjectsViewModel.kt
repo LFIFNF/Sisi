@@ -163,8 +163,6 @@ class ProjectsViewModel(
     fun openEditRecurrence(entity: RecurrenceEntity) {
         sheet = Sheet.EditRecurrence(entity)
     }
-    fun recurrenceFor(nodeId: String): RecurrenceEntity? =
-        recurrences.value.firstOrNull { it.nodeId == nodeId }
     suspend fun clearNodeRecurrence(nodeId: String) {
         val undo = repository.clearNodeRecurrenceUndoable(nodeId) ?: return
         notifyUndo("已清除重复", undo)

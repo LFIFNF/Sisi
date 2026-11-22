@@ -6,12 +6,28 @@ import android.view.KeyEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import app.sishi.MainActivity
 import app.sishi.data.SettingsStore
+import app.sishi.domain.dayLabelPlain
+import app.sishi.domain.dayLabelSelected
+import app.sishi.domain.logicalToday
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun todayDateSelectionSurvivesSettingsAndCanReturnToToday() {
+        val today = logicalToday(nightBelongsToPrevious = SettingsStore.nightBelongsToPrevious(compose.activity))
+        val next = today.plusDays(1)
+        compose.onNodeWithText(dayLabelPlain(next)).performClick()
+        compose.onNodeWithText(dayLabelSelected(next)).assertIsDisplayed()
+        compose.onNodeWithContentDescription("打开菜单").performClick()
+        compose.onNodeWithText("设置").performClick()
+        compose.onNodeWithContentDescription("返回").performClick()
+        compose.onNodeWithText(dayLabelSelected(next)).assertIsDisplayed()
+        compose.onNodeWithText("回到今天").performClick()
+        compose.onNodeWithText(dayLabelSelected(today)).assertIsDisplayed()
+    }
 
     @Test fun menuAlignsAcrossTabsAndPagesReturnToTheActiveTab() {
         val menu = compose.onNodeWithContentDescription("打开菜单")
