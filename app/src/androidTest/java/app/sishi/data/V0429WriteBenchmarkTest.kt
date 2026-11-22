@@ -2,6 +2,7 @@ package app.sishi.data
 
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import android.os.Debug
 import android.os.SystemClock
 import android.util.Log
 import androidx.room.Room
@@ -67,17 +68,21 @@ class V0429WriteBenchmarkTest {
                 suspend fun measure(name: String, operation: suspend (Int) -> Unit) {
                     val times = mutableListOf<Long>()
                     val reads = mutableListOf<Int>()
+                    val allocated = mutableListOf<Long?>()
                     repeat(4) { sample ->
                         snapshotReads.set(0)
+                        val before = Debug.getRuntimeStat("art.gc.bytes-allocated")?.toLongOrNull()
                         val start = SystemClock.elapsedRealtimeNanos()
                         operation(sample)
                         val elapsed = SystemClock.elapsedRealtimeNanos() - start
                         if (sample > 0) {
                             times.add(elapsed / 1_000_000)
                             reads.add(snapshotReads.get())
+                            val after = Debug.getRuntimeStat("art.gc.bytes-allocated")?.toLongOrNull()
+                            allocated.add(if (after != null && before != null) after - before else null)
                         }
                     }
-                    val result = "size=$size action=$name warmup=1 samples=3 elapsed_ms=$times snapshots=$reads"
+                    val result = "size=$size action=$name warmup=1 samples=3 elapsed_ms=$times snapshots=$reads allocated_bytes=$allocated"
                     Log.i("SishiWriteBenchmark", result)
                     println("SISHI_BENCHMARK $result")
                 }

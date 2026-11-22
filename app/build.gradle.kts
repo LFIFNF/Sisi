@@ -13,8 +13,8 @@ android {
         applicationId = "app.sishi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 92
-        versionName = "0.4.36"
+        versionCode = 93
+        versionName = "0.4.37"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

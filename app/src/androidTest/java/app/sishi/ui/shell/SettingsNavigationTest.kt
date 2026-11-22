@@ -17,6 +17,35 @@ import org.junit.Test
 class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun draggingTheTaskListTakesOverAnInFlightFollowAnimation() {
+        val list = compose.onNodeWithTag("today-task-list")
+        val strip = compose.onNodeWithTag("today-date-strip")
+        fun listDay() = list.fetchSemanticsNode().config[TodayViewportDate]
+        fun stripDay() = strip.fetchSemanticsNode().config[TodayViewportDate]
+        val start = listDay()
+        var interruptedTarget: java.time.LocalDate? = null
+        compose.mainClock.autoAdvance = false
+        try {
+            strip.performTouchInput { swipeLeft(durationMillis = 600) }
+            repeat(120) {
+                if (interruptedTarget == null) {
+                    compose.mainClock.advanceTimeBy(16)
+                    val current = listDay()
+                    val target = stripDay()
+                    if (current > start && current < target) {
+                        interruptedTarget = target
+                        list.performTouchInput { swipeDown(durationMillis = 300) }
+                    }
+                }
+            }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        val originalTarget = requireNotNull(interruptedTarget) { "未捕获动画中间日期" }
+        org.junit.Assert.assertTrue("用户下滑应覆盖原跟随目标", listDay() < originalTarget)
+        assertEquals(listDay(), stripDay())
+    }
+
     @Test fun todayTaskListAnimatesWhenFollowingTheDateStrip() {
         val list = compose.onNodeWithTag("today-task-list")
         val strip = compose.onNodeWithTag("today-date-strip")

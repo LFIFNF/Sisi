@@ -9,9 +9,42 @@ import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 class BackupTest {
+    @Test fun historicalExporterSampleRoundTripsAndRejectsTampering() = withFile { old ->
+        requireNotNull(javaClass.getResourceAsStream("/backups/v0.4.27-export.sishi-backup")).use { input ->
+            old.outputStream().use { input.copyTo(it) }
+        }
+        val decoded = BackupCodec.decode(old)
+        assertEquals("0.4.27", decoded.manifest.getString("appVersionName"))
+        assertEquals(11L, decoded.data.revision)
+        assertTrue(decoded.data.settings.nightBelongsToPrevious)
+        assertFalse(decoded.data.settings.advanceSlotHighlight)
+        val record = decoded.data.arrangements.single()
+        assertEquals("historical-arrangement", record.id)
+        assertEquals("第一行\n第二行", record.record)
+        withFile { current ->
+            BackupCodec.encode(current, decoded.data, "test", "manual", "0.4.37", 93L)
+            assertEquals(decoded.data, BackupCodec.decode(current).data)
+        }
+        ZipFile(old).use { archive ->
+            withFile { changed ->
+                ZipOutputStream(changed.outputStream()).use { zip ->
+                    for (name in listOf("manifest.json", "payload.json")) {
+                        zip.putNextEntry(ZipEntry(name))
+                        val bytes = archive.getInputStream(archive.getEntry(name)).use { it.readBytes() }
+                        if (name == "payload.json") bytes[0] = ' '.code.toByte()
+                        zip.write(bytes)
+                        zip.closeEntry()
+                    }
+                }
+                assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(changed) }
+            }
+        }
+    }
+
     private fun fixture(today: LocalDate = LocalDate.of(2026,9,29)) = TestDataService.fixture(
         File("src/main/assets/v0.3-fixture.json").readText(), today, ModeSettings())
     private fun withFile(block: (File) -> Unit) { val file=File("sishi-test-${UUID.randomUUID()}.zip"); try { block(file) } finally { file.delete() } }
