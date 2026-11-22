@@ -54,25 +54,35 @@ fun todaySourceLabel(a: ArrangementEntity, nodes: List<NodeEntity>): String {
 /** Idempotent backfill, also used for legacy restores and in-memory projection fixtures. */
 fun withSourceSnapshots(s: DataSnapshot): DataSnapshot {
     val nodesById = s.nodes.associateBy { it.id }
-    val arrangements = s.arrangements.map { a ->
-        val path = if (a.nodeId == null) "" else if (a.sourcePath.isEmpty() || !a.hasHistory())
-            encodeSource(sourceChain(nodesById, a.nodeId)).ifEmpty { a.sourcePath } else a.sourcePath
-        if (path == a.sourcePath) a else a.copy(sourcePath = path)
-    }
-    val events = s.completions.associateBy { it.id }.toMutableMap()
+    val arrangements = withArrangementSources(s.arrangements, nodesById)
+    return s.copy(arrangements = arrangements, completions = withCompletionEvents(s.completions, nodesById))
+}
+
+internal fun withArrangementSources(
+    arrangements: List<ArrangementEntity>, nodesById: Map<String, NodeEntity>
+): List<ArrangementEntity> = arrangements.map { a ->
+    val path = if (a.nodeId == null) "" else if (a.sourcePath.isEmpty() || !a.hasHistory())
+        encodeSource(sourceChain(nodesById, a.nodeId)).ifEmpty { a.sourcePath } else a.sourcePath
+    if (path == a.sourcePath) a else a.copy(sourcePath = path)
+}
+
+internal fun withCompletionEvents(
+    completions: List<NodeCompletionEntity>, nodesById: Map<String, NodeEntity>
+): List<NodeCompletionEntity> {
+    val events = completions.associateBy { it.id }.toMutableMap()
     // An active node owns its current completion; deleted nodes retain their event.
     events.replaceAll { _, e ->
         val n = nodesById[e.nodeId]
         if (n != null && e.completedAt != null && n.completedAt != e.date) e.copy(completedAt = null) else e
     }
-    s.nodes.filter { it.completedAt != null }.forEach { n ->
+    nodesById.values.filter { it.completedAt != null }.forEach { n ->
         val date = n.completedAt!!
         val id = historyKey("completion", n.id, date)
         if (events[id] == null) events[id] = NodeCompletionEntity(id, n.id, n.name, date, date,
             n.createdAt, encodeSource(sourceChain(nodesById, n.id)))
         // Do not reactivate a deliberately cancelled event while its node was unchanged.
     }
-    return s.copy(arrangements = arrangements, completions = events.values.sortedWith(compareBy<NodeCompletionEntity> { it.date }.thenBy { it.id }))
+    return events.values.sortedWith(compareBy<NodeCompletionEntity> { it.date }.thenBy { it.id })
 }
 
 /** Positive choices are UI policy; legacy scores remain valid data. */

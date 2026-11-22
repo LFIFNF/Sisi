@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 当前工程只有一个 `app` 模块，使用 Kotlin、Jetpack Compose、Room 和 RemoteViews；未发现 Web 应用或服务端源码。
-- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.30`、`versionCode` 为 `86`，尚未发布。
-- **当前：v0.4.30** — 减少项目树与重复提醒的重复索引和关联计算。详见 [v0.4.30 需求描述](docs/v0.4/v0.4.30-需求描述.md)；更早变更见 [文档索引](docs/README.md)。
+- [应用构建配置](app/build.gradle.kts)中的 `versionName` 为 `0.4.31`、`versionCode` 为 `87`，尚未发布。
+- **当前：v0.4.31**。修复日志导出兼容问题，补充完整 Room 迁移测试，并缩小事务元数据维护范围。详见 [v0.4.31 需求描述](docs/v0.4/v0.4.31-需求描述.md)，更早变更见[文档索引](docs/README.md)。
 - 本机已配置 [VS Code Android 模拟器任务](docs/VSCode-Android.md)，可按 `Ctrl+Shift+B` 构建并运行。
 
 ## 环境与构建

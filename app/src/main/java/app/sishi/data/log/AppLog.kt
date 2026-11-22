@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -53,7 +54,7 @@ object AppLog {
         val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         val header = buildString {
             appendLine("四时日志")
-            appendLine("版本: ${info?.versionName} (${info?.longVersionCode})")
+            appendLine("版本: ${info?.versionName} (${info?.let { PackageInfoCompat.getLongVersionCode(it) }})")
             appendLine("设备: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("导出时间: ${LocalDateTime.now().format(timeFormat)}")
             appendLine()

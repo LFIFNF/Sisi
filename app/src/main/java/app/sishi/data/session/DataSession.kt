@@ -6,7 +6,6 @@ import androidx.room.withTransaction
 import app.sishi.data.db.*
 import app.sishi.data.repo.SishiRepository
 import app.sishi.data.SettingsStore
-import app.sishi.domain.repairNodeCycles
 import app.sishi.domain.cancelIgnoredReminder
 import app.sishi.domain.ignoreReminder
 import kotlinx.coroutines.*
@@ -47,6 +46,7 @@ internal fun recurrenceArrangementIndex(arrangements: List<ArrangementEntity>): 
 
 class DataSession(val context: Context, private val databaseProvider: (String) -> SishiDatabase = { SishiDatabase.forMode(context, it) }) {
     private val mutex = Mutex()
+    private val maintainedModes = mutableSetOf<String>()
     private val modeFile = AtomicFile(File(context.noBackupFilesDir, "active-mode"))
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val state = MutableStateFlow(Session(readMode()))
@@ -70,7 +70,10 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         // Blocking init on IO keeps AppContainer construction fail-fast; work is off the main thread.
         runBlocking(Dispatchers.IO) {
             initialize(state.value.mode)
-            database().withTransaction { maintainMetadata(state.value.mode) }
+            val mode = state.value.mode
+            val db = database(mode)
+            db.withTransaction { maintainMetadata(db.sishiDao(), snapshotUnlocked(mode)) }
+            maintainedModes.add(mode)
             settings.value = database().sishiDao().settings()!!
             _data.value = snapshotUnlocked(state.value.mode)
         }
@@ -112,8 +115,11 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
         val result = db.withTransaction {
             val before = if (write) snapshotUnlocked(token.mode) else null
             val result = withContext(TransactionHeld()) { block() }
-            if (write) maintainMetadata(token.mode, snapshotUnlocked(token.mode))
-            if (before != null) markIgnoreConflicts(db.sishiDao(), before, snapshotUnlocked(token.mode))
+            if (before != null) {
+                val dao = db.sishiDao()
+                maintainMetadata(dao, snapshotUnlocked(token.mode), before.takeIf { token.mode in maintainedModes })
+                markIgnoreConflicts(dao, before, snapshotUnlocked(token.mode))
+            }
             val after = if (write) snapshotUnlocked(token.mode) else null
             val contentChanged = write && before != null && after != null && before != after
             businessChanged = write && before != null && after != null &&
@@ -127,6 +133,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
             }
             result
         }
+        if (write) maintainedModes.add(token.mode)
         published?.let { snap ->
             _data.value = snap
             if (businessChanged) {
@@ -226,27 +233,6 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
             d.upsertRecurrence(r.copy(reminderIgnoreSnapshot = snapshot.copy(conflict = true).encode()))
         }
     }
-    private suspend fun maintainMetadata(mode: String, source: DataSnapshot? = null) {
-        val d = database(mode).sishiDao()
-        val current = source ?: snapshotUnlocked(mode)
-        val repaired = repairNodeCycles(current.nodes)
-        val nodeFixes = repaired.filterIndexed { index, node -> node != current.nodes[index] }
-        if (nodeFixes.isNotEmpty()) d.updateNodes(nodeFixes)
-        val enriched = app.sishi.domain.withSourceSnapshots(current.copy(nodes = repaired))
-        val oldArrangements = current.arrangements.associateBy { it.id }
-        val changed = enriched.arrangements.filter { row -> oldArrangements[row.id] != row }
-        if (changed.isNotEmpty()) d.updateArrangements(changed)
-        val oldEvents = current.completions.associateBy { it.id }
-        val events = enriched.completions.filter { row -> oldEvents[row.id] != row }
-        if (events.isNotEmpty()) d.saveCompletions(events)
-        val arrangements = enriched.arrangements
-        d.insertPolicies(app.sishi.domain.initialScorePolicies(arrangements, d.settings()!!.singleSlotScoreLimitEnabled))
-        val rules = enriched.suppressions
-        if (rules.isNotEmpty()) {
-            val membershipIndex = app.sishi.domain.HistoryMembershipIndex(repaired, arrangements, enriched.completions)
-            d.insertMembers(rules.flatMap(membershipIndex::matchingMembers))
-        }
-    }
     /** UI-only write (e.g. collapsed): no maintainMetadata / revision / widget / shared snapshot. */
     suspend fun <T> writeUi(token: Session, block: suspend () -> T): T = access(token) {
         withContext(NonCancellable) {
@@ -290,9 +276,10 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
             dao.insertPolicies(data.policies)
             dao.saveSuppressions(data.suppressions); dao.insertMembers(data.members); dao.saveExpansions(data.expansions)
             dao.saveCompletions(data.completions)
-            maintainMetadata(token.mode)
+            maintainMetadata(dao, snapshotUnlocked(token.mode))
             beforeCommit()
         }
+        maintainedModes.add(token.mode)
         settings.value = data.settings
         state.value = Session(token.mode)
         _data.value = snapshotUnlocked(token.mode)
