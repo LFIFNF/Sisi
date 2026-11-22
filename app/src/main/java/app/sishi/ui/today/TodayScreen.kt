@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,19 +34,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import kotlin.math.roundToInt
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,7 +53,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -70,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.sishi.data.SettingsStore
 import app.sishi.data.db.ArrangementEntity
 import app.sishi.di.AppContainer
 import app.sishi.domain.Slot
@@ -88,6 +78,7 @@ import app.sishi.domain.shortDate
 import app.sishi.domain.slotStatus
 import app.sishi.domain.weekdayCn
 import app.sishi.ui.shell.AppShellViewModel
+import app.sishi.ui.shell.MainPageHeader
 import app.sishi.ui.sheet.ActionMenuSheet
 import app.sishi.ui.sheet.ArrangementSheet
 import app.sishi.ui.sheet.MenuAction
@@ -103,7 +94,6 @@ import app.sishi.ui.theme.Spend
 import app.sishi.ui.theme.TabularNumbers
 import app.sishi.ui.theme.TodaySoft
 import app.sishi.ui.theme.Serif
-import app.sishi.widget.TodayWidgetUpdater
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.concurrent.atomic.AtomicInteger
@@ -130,7 +120,7 @@ private fun dateFromKey(key: String): LocalDate =
     LocalDate.parse(key.substringAfter('_').substringBefore('_'))
 
 @Composable
-fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
+fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
     val vm: TodayViewModel = viewModel { TodayViewModel(container.repository, shellVm) }
     val state by vm.state.collectAsState()
     val updatedState by rememberUpdatedState(state)
@@ -146,11 +136,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     // 双向滚动同步：程序滚动计数器（>0 表示正在被代码滚动，用户滑动检测需跳过）
     val programmatic = remember { AtomicInteger(0) }
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
-    var showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showMonthPicker by remember { mutableStateOf(false) }
     var menuAnchor by remember { mutableStateOf(IntRect.Zero) }
-    var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
     var todayScrollRequest by remember { mutableStateOf(0) }
 
     // ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----
@@ -425,18 +412,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 顶栏：四时 + 非今日「回到今天」按钮（添加入口移到任务列表的日期行）
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "四时",
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = Serif),
-                modifier = Modifier
-                    .clickable { showSettings = true }
-                    .padding(vertical = 4.dp)
-            )
+        MainPageHeader(onOpenMenu) {
             Spacer(Modifier.weight(1f))
             // 「今天」依据月份框右侧日期条左缘可见日（与月份框同一套 visibleStripDate）
             val stripLeftDay = visibleStripDate()
@@ -624,23 +600,6 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
         )
     }
 
-    // 设置窗口：左上角「四时」弹出
-    if (showSettings) {
-        SettingsDialog(
-            fontLevel = fontLevel,
-            onChange = { level ->
-                fontLevel = level
-                SettingsStore.setWidgetFontLevel(context, level)
-                TodayWidgetUpdater.refresh(context, "字号变化")
-            },
-            onNightChange = { v ->
-                SettingsStore.setNightBelongsToPrevious(context, v)
-                TodayWidgetUpdater.refresh(context, "夜时段归属变化")
-                shellVm.onNightOwnershipChanged(v)
-            },
-            onDismiss = { showSettings = false }
-        )
-    }
 }
 
 /** 月份方块：正方形 + 圆角，固定在日期栏最左侧（不随横滑移动）。 */
@@ -771,160 +730,6 @@ private fun MonthPickerSheet(
             }
         }
     }
-}
-
-@Composable
-private fun SettingsDialog(
-    fontLevel: Int,
-    onChange: (Int) -> Unit,
-    onNightChange: (Boolean) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    var developerEnabled by remember { mutableStateOf(SettingsStore.developerEnabled(context)) }
-    var titleClicks by remember { mutableStateOf(0) }
-    var showDeveloper by remember { mutableStateOf(false) }
-    var showBackup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    val dataSession = (context.applicationContext as app.sishi.SishiApp).container.session
-    val modeSettings by dataSession.settings.collectAsState()
-    if (showBackup) {
-        AlertDialog(onDismissRequest = { showBackup = false }, title = { Text("备份与恢复") },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { app.sishi.ui.settings.DataControls() } },
-            confirmButton = { TextButton(onClick = { showBackup = false }) { Text("返回设置") } })
-        return
-    }
-    if (showDeveloper) {
-        DeveloperSettingsDialog(
-            onBack = { showDeveloper = false },
-            onCloseEntry = {
-                SettingsStore.setDeveloperEnabled(context, false)
-                developerEnabled = false
-                titleClicks = 0
-                showDeveloper = false
-            }
-        )
-        return
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text("设置", modifier = Modifier.clickable {
-                if (!developerEnabled) {
-                    titleClicks++
-                    if (titleClicks >= 5) {
-                        SettingsStore.setDeveloperEnabled(context, true)
-                        developerEnabled = true
-                    }
-                }
-            })
-        },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    text = "小部件字体大小",
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Text("${fontLevel}%")
-                Slider(
-                    value = SettingsStore.fontPercentages.indexOf(fontLevel).coerceAtLeast(0).toFloat(),
-                    onValueChange = { value ->
-                        val percent = SettingsStore.fontPercentages[value.roundToInt().coerceIn(0, 4)]
-                        if (percent != fontLevel) onChange(percent)
-                    },
-                    valueRange = 0f..4f,
-                    steps = 3
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    SettingsStore.fontPercentages.forEach {
-                        Text("$it%", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("时段提前一小时高亮")
-                    Switch(checked = modeSettings.advanceSlotHighlight, onCheckedChange = {
-                        SettingsStore.setAdvanceSlotHighlight(context, it)
-                    })
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("夜时段归属前一天")
-                    Switch(checked = modeSettings.nightBelongsToPrevious, onCheckedChange = onNightChange)
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "选中即生效并刷新桌面小部件。小部件尺寸可在桌面长按调整。",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Faint
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("记录评分模式", Modifier.weight(1f))
-                    Switch(checked = modeSettings.recordScoringEnabled, onCheckedChange = { enabled ->
-                        SettingsStore.setRecordScoring(context, enabled)
-                    })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("单时段分数限制", Modifier.weight(1f))
-                    Switch(checked = modeSettings.singleSlotScoreLimitEnabled, onCheckedChange = { enabled ->
-                        SettingsStore.setSlotScoreLimit(context, enabled)
-                    })
-                }
-                Text("新时段首次评分时启用最高分计分；已评分时段沿用原规则。", style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = { showBackup = true }) { Text("备份与恢复") }
-                if (developerEnabled) {
-                    TextButton(onClick = { showDeveloper = true }) { Text("开发者入口") }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("完成") }
-        }
-    )
-}
-
-@Composable
-private fun DeveloperSettingsDialog(onBack: () -> Unit, onCloseEntry: () -> Unit) {
-    val context = LocalContext.current
-    var input by remember { mutableStateOf(SettingsStore.widgetBaseSp(context).toString()) }
-    val base = input.toIntOrNull()
-    val valid = base != null && base in 8..60
-    fun save(value: Int) {
-        SettingsStore.setWidgetBaseSp(context, value)
-        TodayWidgetUpdater.refresh(context, "基准字号变化")
-    }
-    AlertDialog(
-        onDismissRequest = onBack,
-        title = { Text("开发者设置") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    label = { Text("小部件 100% 基准字号（sp）") },
-                    supportingText = {
-                        Text(if (valid) "任务标题字号，8–60 sp，步长 1 sp" else "请输入 8–60 的整数")
-                    },
-                    isError = !valid,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text("其余文字按比例调整，当前百分比保持不变。", style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = {
-                    save(SettingsStore.DEFAULT_BASE_SP)
-                    input = SettingsStore.DEFAULT_BASE_SP.toString()
-                }) { Text("恢复默认") }
-                app.sishi.ui.settings.LogControls()
-                app.sishi.ui.settings.DataControls(developer = true)
-                TextButton(onClick = onCloseEntry) { Text("关闭开发者入口") }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = valid, onClick = { base?.let { save(it) }; onBack() }) { Text("保存") }
-        },
-        dismissButton = { TextButton(onClick = onBack) { Text("返回") } }
-    )
 }
 
 /**

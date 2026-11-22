@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sishi.di.AppContainer
 import app.sishi.ui.shell.AppShellViewModel
+import app.sishi.ui.shell.MainPageHeader
 import app.sishi.ui.sheet.ActionMenuSheet
 import app.sishi.ui.sheet.MenuAction
 import app.sishi.ui.sheet.SpendSheet
@@ -43,21 +44,14 @@ import app.sishi.ui.theme.TabularNumbers
 import java.time.LocalDate
 
 @Composable
-fun PointsScreen(container: AppContainer, shellVm: AppShellViewModel) {
+fun PointsScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
     val vm: PointsViewModel = viewModel { PointsViewModel(container.repository, shellVm) }
     val state by vm.state.collectAsState()
     val haptic = LocalHapticFeedback.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "积分",
-                style = MaterialTheme.typography.titleLarge
-            )
+        MainPageHeader(onOpenMenu) {
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { vm.showAddSpend() }) {
                 Icon(Icons.Outlined.Add, contentDescription = "记一笔支出", tint = Accent)

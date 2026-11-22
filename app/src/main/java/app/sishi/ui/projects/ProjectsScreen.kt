@@ -72,6 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.sishi.data.db.NodeEntity
 import app.sishi.di.AppContainer
 import app.sishi.ui.shell.AppShellViewModel
+import app.sishi.ui.shell.MainPageHeader
 import app.sishi.ui.sheet.ActionMenuSheet
 import app.sishi.ui.sheet.MenuAction
 import app.sishi.ui.sheet.NodeEditSheet
@@ -117,7 +118,7 @@ private fun flattenVisible(nodes: List<NodeEntity>): List<Pair<NodeEntity, Int>>
 }
 
 @Composable
-fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
+fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel, onOpenMenu: () -> Unit) {
     val vm: ProjectsViewModel = viewModel { ProjectsViewModel(container.repository, shellVm) }
     val nodes by vm.nodes.collectAsState()
     val recurrences by vm.recurrences.collectAsState()
@@ -147,14 +148,7 @@ fun ProjectsScreen(container: AppContainer, shellVm: AppShellViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶栏：项目标题 + 添加主题
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "项目",
-                style = MaterialTheme.typography.titleLarge
-            )
+        MainPageHeader(onOpenMenu) {
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {
                 if (vm.segment == 0) vm.onMenuAddTopic() else vm.openAddRecurrence()

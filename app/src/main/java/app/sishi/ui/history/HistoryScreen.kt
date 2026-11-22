@@ -1,4 +1,4 @@
-﻿package app.sishi.ui.history
+package app.sishi.ui.history
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(container: AppContainer) {
+fun HistoryScreen(container: AppContainer, onOpenMenu: () -> Unit) {
     val vm: HistoryViewModel = viewModel { HistoryViewModel(container.repository) }
     val state by vm.state.collectAsState()
     val context = LocalContext.current
@@ -60,10 +60,18 @@ fun HistoryScreen(container: AppContainer) {
     val roots = if (vm.segment == 0) state.projection.projects else state.projection.dates
     val rows = remember(roots, expanded) { flattenHistory(roots, expanded) }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (vm.recycle) "历史回收站" else "历史", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (vm.recycle) TextButton(onClick = { vm.recycle = false }) { Text("返回") }
-            else IconButton(onClick = { vm.recycle = true }) { Icon(Icons.Outlined.Delete, "历史回收站") }
+        if (vm.recycle) {
+            androidx.activity.compose.BackHandler { vm.recycle = false }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("历史回收站", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.recycle = false }) { Text("返回") }
+            }
+        } else {
+            app.sishi.ui.shell.MainPageHeader(onOpenMenu) {
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { vm.recycle = true }) { Icon(Icons.Outlined.Delete, "历史回收站") }
+            }
         }
         if (vm.message.isNotBlank()) TextButton(onClick = { vm.message = "" }) { Text(vm.message) }
         if (snapshot == null) { LinearProgressIndicator(Modifier.fillMaxWidth()); return@Column }
