@@ -63,12 +63,13 @@ data class ModeSettings(
     @PrimaryKey val id: Int = 1,
     val widgetFontPercent: Int = 100,
     val widgetBaseSp: Int = 27,
-    val nightBelongsToPrevious: Boolean = true,
+    val nightBelongsToPrevious: Boolean = false,
     val autoBackupEnabled: Boolean = false,
     @ColumnInfo(defaultValue = "0") val recordScoringEnabled: Boolean = false,
     @ColumnInfo(defaultValue = "0") val singleSlotScoreLimitEnabled: Boolean = false,
     /** 优先高亮颜色：GREEN／ORANGE（默认，v0.4.27 起）。 */
-    @ColumnInfo(defaultValue = "'GREEN'") val priorityHighlight: String = "ORANGE"
+    @ColumnInfo(defaultValue = "'GREEN'") val priorityHighlight: String = "ORANGE",
+    @ColumnInfo(defaultValue = "0") val advanceSlotHighlight: Boolean = false
 )
 
 @Entity(tableName = "dataset_meta")

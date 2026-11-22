@@ -35,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -152,7 +151,6 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
     var showMonthPicker by remember { mutableStateOf(false) }
     var menuAnchor by remember { mutableStateOf(IntRect.Zero) }
     var fontLevel by remember { mutableStateOf(SettingsStore.widgetFontLevel(context)) }
-    var nightPrev by remember { mutableStateOf(SettingsStore.nightBelongsToPrevious(context)) }
     var todayScrollRequest by remember { mutableStateOf(0) }
 
     // ---- 日期横滑条：可跨月扩展；月份框按 1 号位置滞后切换 ----
@@ -509,8 +507,8 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                             slot = slot,
                             arrangements = state.arrangementsOf(d, slot),
                             nodes = activeNodes,
-                            // 当前时段高亮：仅逻辑今天的区块里、当前时段才铺深灰底浅黄字
-                            highlight = (d == state.today && slot == state.currentSlot),
+                            // 当前时段高亮：使用高亮目标的日期和时段
+                            highlight = (state.highlightTarget == (d to slot)),
                             onClick = { vm.showEdit(it) },
                             onEmptyClick = { vm.showAdd(d, slot) },
                             onLongClick = { arr, bounds ->
@@ -635,9 +633,7 @@ fun TodayScreen(container: AppContainer, shellVm: AppShellViewModel) {
                 SettingsStore.setWidgetFontLevel(context, level)
                 TodayWidgetUpdater.refresh(context, "字号变化")
             },
-            nightPrev = nightPrev,
             onNightChange = { v ->
-                nightPrev = v
                 SettingsStore.setNightBelongsToPrevious(context, v)
                 TodayWidgetUpdater.refresh(context, "夜时段归属变化")
                 shellVm.onNightOwnershipChanged(v)
@@ -781,7 +777,6 @@ private fun MonthPickerSheet(
 private fun SettingsDialog(
     fontLevel: Int,
     onChange: (Int) -> Unit,
-    nightPrev: Boolean,
     onNightChange: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -845,31 +840,18 @@ private fun SettingsDialog(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "「夜」时段（0:00–5:59）归属",
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = nightPrev,
-                        onClick = { onNightChange(true) }
-                    )
-                    Text("前一天")
-                    Spacer(Modifier.width(16.dp))
-                    RadioButton(
-                        selected = !nightPrev,
-                        onClick = { onNightChange(false) }
-                    )
-                    Text("当天")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("时段提前一小时高亮")
+                    Switch(checked = modeSettings.advanceSlotHighlight, onCheckedChange = {
+                        SettingsStore.setAdvanceSlotHighlight(context, it)
+                    })
                 }
-                Text(
-                    text = "凌晨时 App 与桌面小部件显示的「今天」和当前时段高亮会随此设置变化。",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Faint
-                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("夜时段归属前一天")
+                    Switch(checked = modeSettings.nightBelongsToPrevious, onCheckedChange = onNightChange)
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = "选中即生效并刷新桌面小部件。小部件尺寸可在桌面长按调整。",

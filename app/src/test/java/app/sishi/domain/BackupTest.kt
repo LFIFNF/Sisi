@@ -29,7 +29,7 @@ class BackupTest {
         }
     }
     @Test fun fullBackupRoundTripPreservesEveryFieldAndMultilineBody() = withFile { file ->
-        val s=fixture().copy(revision=42,settings=ModeSettings(widgetFontPercent=125,autoBackupEnabled=true))
+        val s=fixture().copy(revision=42,settings=ModeSettings(widgetFontPercent=125,autoBackupEnabled=true,advanceSlotHighlight=true))
         BackupCodec.encode(file,s,"test","manual","0.3",45)
         val read=BackupCodec.decode(file)
         assertEquals(s,read.data); assertEquals("test",read.manifest.getString("mode"))

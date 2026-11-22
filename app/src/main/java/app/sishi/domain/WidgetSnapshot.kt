@@ -24,7 +24,7 @@ data class TodayWidgetSnapshot(
     val dayScore: Int,
     val cells: List<SlotCell>, // 长度 4，顺序 早午晚夜
     val nextLabel: String,        // 次日 "19日"；无任务时也保留日期，展示「暂无安排」
-    val nextCells: List<SlotCell>, // 次日有任务的时段（current 恒 false，按 早午晚夜 顺序）
+    val nextCells: List<SlotCell>, // 次日有任务的时段（按 早午晚夜 顺序）
 )
 
 /**
@@ -36,7 +36,8 @@ data class TodayWidgetSnapshot(
 fun buildWidgetSnapshot(
     date: LocalDate,
     arrangements: List<ArrangementEntity>,
-    now: ZonedDateTime = ZonedDateTime.now()
+    now: ZonedDateTime = ZonedDateTime.now(),
+    highlightTarget: Pair<LocalDate, Slot> = date to currentSlot(now)
 ): TodayWidgetSnapshot {
     val iso = date.toString()
     val today = arrangements.filter { it.date == iso }.sortedBy { it.createdAt }
@@ -51,7 +52,7 @@ fun buildWidgetSnapshot(
                     done = it.completedAt != null
                 )
             },
-            current = slot == currentSlot(now)
+            current = highlightTarget == (date to slot)
         )
     }
 
@@ -69,7 +70,7 @@ fun buildWidgetSnapshot(
                     done = it.completedAt != null
                 )
             },
-            current = false // 次日不标「当前时段」
+            current = highlightTarget == (next to slot)
         )
     }
 

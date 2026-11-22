@@ -7,6 +7,7 @@ import android.content.ComponentName
 import app.sishi.data.log.AppLog
 import app.sishi.SishiApp
 import app.sishi.domain.buildWidgetSnapshot
+import app.sishi.domain.slotHighlight
 import app.sishi.domain.logicalToday
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -80,7 +81,9 @@ object TodayWidgetUpdater {
                 val settings = requireNotNull(dao.settings()) { "小部件数据设置尚未初始化" }
                 val now = ZonedDateTime.now()
                 val date = logicalToday(now, settings.nightBelongsToPrevious)
-                val snapshot = buildWidgetSnapshot(date, arrangements, now)
+                val target = slotHighlight(now, settings.nightBelongsToPrevious, settings.advanceSlotHighlight)
+                val snapshot = buildWidgetSnapshot(date, arrangements, now, target)
+                TodayWidgetScheduler.scheduleNext(context)
                 val fontScale = context.resources.configuration.fontScale
                 val densityDpi = context.resources.displayMetrics.densityDpi
                 widgetIds.forEach { widgetId ->

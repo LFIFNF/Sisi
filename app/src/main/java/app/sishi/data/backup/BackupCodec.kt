@@ -40,6 +40,7 @@ object BackupCodec {
             "reminderIgnoreSnapshot" to it.reminderIgnoreSnapshot,
             "createdAt" to it.createdAt, "updatedAt" to it.updatedAt) }),
         "modeSettings" to obj("widgetFontPercent" to s.settings.widgetFontPercent, "widgetBaseSp" to s.settings.widgetBaseSp,
+            "advanceSlotHighlight" to s.settings.advanceSlotHighlight,
             "nightBelongsToPrevious" to s.settings.nightBelongsToPrevious, "autoBackupEnabled" to s.settings.autoBackupEnabled,
             "recordScoringEnabled" to s.settings.recordScoringEnabled, "singleSlotScoreLimitEnabled" to s.settings.singleSlotScoreLimitEnabled,
             "priorityHighlight" to s.settings.priorityHighlight),
@@ -164,6 +165,7 @@ object BackupCodec {
                 nightBelongsToPrevious = settings.bool("nightBelongsToPrevious"), autoBackupEnabled = settings.bool("autoBackupEnabled"),
                 recordScoringEnabled = if (legacy) false else settings.bool("recordScoringEnabled"),
                 singleSlotScoreLimitEnabled = if (legacy) false else settings.bool("singleSlotScoreLimitEnabled"),
+                advanceSlotHighlight = settings.has("advanceSlotHighlight") && settings.bool("advanceSlotHighlight"),
                 priorityHighlight = if (settings.has("priorityHighlight")) settings.text("priorityHighlight") else "ORANGE"), revision)
         val enrichedBase = base.copy(completions = if (p.has("completions")) p.list("completions").map {
             NodeCompletionEntity(it.text("id"), it.text("nodeId"), it.text("name"), it.text("date"), it.nullText("completedAt"), it.text("createdAt"), it.text("sourcePath"))

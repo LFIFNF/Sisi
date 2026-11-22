@@ -19,10 +19,10 @@ class FullMigrationTest {
     @get:Rule val migration = MigrationTestHelper(instrumentation, SishiDatabase::class.java)
 
     @Test fun everySupportedSchemaOpensThroughProductionMigrations() {
-        for (version in 2..15) {
+        for (version in 2..16) {
             withDatabase(version) { name ->
                 SishiDatabase.builder(context, name).build().useRoom {
-                    assertEquals("Starting schema $version", 16, it.openHelper.writableDatabase.version)
+                    assertEquals("Starting schema $version", 17, it.openHelper.writableDatabase.version)
                 }
             }
         }
@@ -49,9 +49,9 @@ class FullMigrationTest {
 
     @Test fun failedFinalMigrationRollsBackEarlierChangesAndKeepsData() {
         withDatabase(2) { name ->
-            val failure = object : Migration(15, 16) {
+            val failure = object : Migration(16, 17) {
                 override fun migrate(db: SupportSQLiteDatabase) {
-                    SishiDatabase.MIGRATION_15_16.migrate(db)
+                    SishiDatabase.MIGRATION_16_17.migrate(db)
                     error("Injected migration failure")
                 }
             }
@@ -77,7 +77,7 @@ class FullMigrationTest {
                 }
             }
             SishiDatabase.builder(context, name).build().useRoom {
-                assertEquals(16, it.openHelper.writableDatabase.version)
+                assertEquals(17, it.openHelper.writableDatabase.version)
             }
         }
     }

@@ -7,12 +7,12 @@ import java.time.ZonedDateTime
 fun toIsoDate(d: LocalDate): String = d.toString() // 已是 YYYY-MM-DD
 
 /**
- * 逻辑今日：0:00–5:59 属于前一天的「夜」，默认逻辑今日仍是昨天；
+ * 逻辑今日：0:00–5:59 属于前一天的「夜」，开启夜归属前一天时逻辑今日仍是昨天；
  * 设置「夜」归属当天后，凌晨 0–5 点逻辑今日为当天。
  */
 fun logicalToday(
     now: ZonedDateTime = ZonedDateTime.now(),
-    nightBelongsToPrevious: Boolean = true
+    nightBelongsToPrevious: Boolean = false
 ): LocalDate {
     val d = now.toLocalDate()
     return if (nightBelongsToPrevious && now.hour < 6) d.minusDays(1) else d
@@ -68,3 +68,10 @@ fun weekdayCn(d: LocalDate): String = when (d.dayOfWeek.value) {
 
 /** 月份框年月：取日期条上紧挨月份框右侧（左缘可见）那一天的年月。 */
 fun monthFromStripLeft(leftDate: LocalDate): YearMonth = YearMonth.from(leftDate)
+
+fun slotHighlight(
+    now: ZonedDateTime, nightBelongsToPrevious: Boolean, advance: Boolean
+): Pair<LocalDate, Slot> {
+    val target = if (advance) now.plusHours(1) else now
+    return logicalToday(target, nightBelongsToPrevious) to currentSlot(target)
+}

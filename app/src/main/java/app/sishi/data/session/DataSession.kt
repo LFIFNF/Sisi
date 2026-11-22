@@ -78,7 +78,7 @@ class DataSession(val context: Context, private val databaseProvider: (String) -
                 dao.saveSettings(if (mode == "normal") ModeSettings(
                     widgetFontPercent = if (migrated) percent.takeIf { it in SettingsStore.fontPercentages } ?: 100 else SettingsStore.migratedFontPercent(percent),
                     widgetBaseSp = if (migrated) base.takeIf { it in 8..60 } ?: 27 else SettingsStore.migratedBaseSp(base),
-                    nightBelongsToPrevious = old.getBoolean("night_ownership", true)
+                    nightBelongsToPrevious = old.getBoolean("night_ownership", false)
                 ) else ModeSettings())
                 dao.saveMeta(DatasetMeta(settingsInitialized = true))
             }

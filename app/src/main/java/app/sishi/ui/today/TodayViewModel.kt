@@ -37,7 +37,7 @@ class TodayViewModel(
         val recurrences: List<RecurrenceEntity> = emptyList(),
         val policies: List<app.sishi.data.db.SlotScorePolicy> = emptyList(),
         val arrangementsBySlot: Map<Pair<String, String>, List<ArrangementEntity>> = emptyMap(),
-        val currentSlot: Slot = app.sishi.domain.currentSlot()
+        val highlightTarget: Pair<LocalDate, Slot>? = null
     ) {
         fun dayScore(date: LocalDate): Int =
             app.sishi.domain.dayScore(arrangements, date.toString(), policies)
@@ -93,7 +93,7 @@ class TodayViewModel(
             policies = snapshot.policies,
             arrangementsBySlot = arrangements.groupBy { it.date to it.slot }
                 .mapValues { (_, rows) -> rows.sortedBy { it.createdAt } },
-            currentSlot = app.sishi.domain.currentSlot(now)
+            highlightTarget = app.sishi.domain.slotHighlight(now, nightPrev, snapshot.settings.advanceSlotHighlight)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 

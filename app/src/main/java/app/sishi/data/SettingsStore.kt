@@ -45,6 +45,7 @@ object SettingsStore {
     fun setWidgetFontLevel(context: Context, level: Int) { require(level in fontPercentages); update(context) { it.copy(widgetFontPercent = level) } }
     fun setWidgetBaseSp(context: Context, baseSp: Int) { require(baseSp in 8..60); update(context) { it.copy(widgetBaseSp = baseSp) } }
     fun setNightBelongsToPrevious(context: Context, value: Boolean) = update(context) { it.copy(nightBelongsToPrevious = value) }
+    fun setAdvanceSlotHighlight(context: Context, enabled: Boolean) = update(context) { it.copy(advanceSlotHighlight = enabled) }
     fun priorityHighlight(context: Context) = session(context).settings.value.priorityHighlight
     fun priorityHighlightFlow(context: Context) = session(context).settings.map { it.priorityHighlight }.distinctUntilChanged()
     fun setPriorityHighlight(context: Context, value: String) { require(value in listOf("GREEN", "ORANGE")); update(context) { it.copy(priorityHighlight = value) } }

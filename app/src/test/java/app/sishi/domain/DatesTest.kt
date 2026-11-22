@@ -15,8 +15,9 @@ class DatesTest {
 
     @Test
     fun `logicalToday 0到5点仍是昨天`() {
-        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(0)))
-        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(5, day = 15)))
+        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(0), true))
+        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(5), true))
+        assertEquals(LocalDate.of(2026, 9, 15), logicalToday(z(5)))
     }
 
     @Test
@@ -30,7 +31,19 @@ class DatesTest {
         // 0–5 点 currentSlot = Night，且逻辑日是昨天
         assertEquals(Slot.Night, currentSlot(z(0)))
         assertEquals(Slot.Night, currentSlot(z(5)))
-        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(1)))
+        assertEquals(LocalDate.of(2026, 9, 14), logicalToday(z(1), true))
+    }
+
+    @Test fun advanceHighlightUsesTargetDateAndLeavesActualSlotIntact() {
+        val date = z(0).toLocalDate()
+        assertEquals(date to Slot.Morning, slotHighlight(z(11).minusMinutes(1), false, true))
+        assertEquals(date to Slot.Afternoon, slotHighlight(z(11), false, true))
+        assertEquals(date to Slot.Evening, slotHighlight(z(17), false, true))
+        assertEquals(date.plusDays(1) to Slot.Night, slotHighlight(z(23), false, true))
+        assertEquals(date to Slot.Night, slotHighlight(z(23), true, true))
+        assertEquals(date to Slot.Morning, slotHighlight(z(5), true, true))
+        assertEquals(date.minusDays(1) to Slot.Night, slotHighlight(z(5), true, false))
+        assertEquals(Slot.Night, currentSlot(z(5)))
     }
 
     @Test

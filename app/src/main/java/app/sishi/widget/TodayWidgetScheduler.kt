@@ -21,7 +21,10 @@ object TodayWidgetScheduler {
     fun scheduleNext(context: Context) {
         val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val now = ZonedDateTime.now()
-        val triggerAt = BOUNDARY_HOURS
+        val app = context.applicationContext as? app.sishi.SishiApp
+        val advance = app != null && app.startupError == null && app.container.session.settings.value.advanceSlotHighlight
+        val hours = if (advance) BOUNDARY_HOURS + intArrayOf(5, 11, 17, 23) else BOUNDARY_HOURS
+        val triggerAt = hours
             .map { hour ->
                 val day = if (now.hour < hour) now.toLocalDate() else now.toLocalDate().plusDays(1)
                 day.atTime(hour, 0).atZone(now.zone).toInstant().toEpochMilli()
