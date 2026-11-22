@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.sishi.domain.BackupPolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:47:53.917Z" hostname="DESKTOP-GQ9JSTA" time="0.0">
-  <properties/>
-  <testcase name="clockRollbackDoesNotCreateRepeatedBackups" classname="app.sishi.domain.BackupPolicyTest" time="0.0"/>
-  <testcase name="successIntervalIsAtLeastTwentyFourHours" classname="app.sishi.domain.BackupPolicyTest" time="0.0"/>
-  <testcase name="firstChangeIsEligibleAndCleanDataIsNot" classname="app.sishi.domain.BackupPolicyTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
